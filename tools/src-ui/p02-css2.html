@@ -1,0 +1,957 @@
+
+/* =========================================================
+   8. FOCUS MODE
+   ========================================================= */
+body.focus-mode .topbar{transform:translateY(-115%);opacity:0;pointer-events:none;}
+body.focus-mode .sidebar{opacity:0;pointer-events:none;}
+body.focus-mode .progress-track{opacity:0;}
+body.focus-mode .reader{padding-top:80px;}
+body.focus-mode,body.focus-mode.sidebar-open{--pad-start:0px;--pad-end:0px;}
+
+/* =========================================================
+   9. SEARCH BAR (نصوص + PDF)
+   ========================================================= */
+.search-bar{
+  position:fixed;
+  top:58px;
+  left:50%;
+  z-index:88;
+  display:flex;align-items:center;gap:4px;
+  padding:6px 6px 6px 14px;
+  background:var(--paper);
+  border:1px solid var(--border);
+  border-radius:12px;
+  box-shadow:var(--shadow);
+  opacity:0;
+  pointer-events:none;
+  transform:translate(-50%,-10px);
+  transition:opacity .2s var(--ease), transform .2s var(--ease);
+}
+.search-bar.is-open{opacity:1;pointer-events:auto;transform:translate(-50%,0);}
+.search-input{
+  border:none;background:transparent;color:var(--text);
+  font-size:14px;font-family:inherit;width:220px;
+  outline:none;padding:4px 0;
+}
+.search-input::placeholder{color:var(--muted);}
+.search-count{
+  font-size:11.5px;color:var(--muted);
+  font-variant-numeric:tabular-nums;
+  min-width:44px;text-align:center;
+}
+
+/* =========================================================
+   10. SETTINGS POPOVER + TOC PANEL
+   ========================================================= */
+.settings-popover,.toc-panel{
+  position:fixed;
+  z-index:95;
+  background:var(--paper);
+  border:1px solid var(--border);
+  border-radius:14px;
+  box-shadow:var(--shadow);
+  opacity:0;
+  pointer-events:none;
+  transform:translateY(-6px);
+  transition:opacity .2s var(--ease), transform .2s var(--ease);
+  max-height:calc(100vh - 100px);
+  overflow-y:auto;
+}
+.settings-popover.is-open,.toc-panel.is-open{
+  opacity:1;pointer-events:auto;transform:translateY(0);
+}
+
+.settings-popover{width:300px;padding:10px;}
+.settings-row{
+  display:flex;flex-direction:column;gap:6px;
+  padding:9px 4px;
+}
+.settings-row + .settings-row{border-top:1px solid var(--border);}
+.settings-label{
+  font-size:10.5px;font-weight:600;letter-spacing:.07em;
+  text-transform:uppercase;color:var(--muted);
+  padding-inline-start:4px;
+}
+.settings-options{display:flex;flex-wrap:wrap;gap:5px;}
+.settings-opt{
+  flex:1;
+  padding:7px 8px;
+  font-size:12.5px;
+  font-family:inherit;
+  border:1px solid var(--border);
+  border-radius:8px;
+  background:transparent;
+  color:var(--text);
+  cursor:pointer;
+  transition:background-color .2s, border-color .2s, color .2s;
+}
+.settings-opt:hover{background:var(--hover);}
+.settings-opt.is-active{
+  background:var(--accent);
+  border-color:var(--accent);
+  color:var(--bg);
+}
+.settings-opt:focus-visible{outline:2px solid var(--accent);outline-offset:1px;}
+.settings-hint{font-size:11px;color:var(--muted);padding:0 4px;line-height:1.6;}
+.save-dir-path{
+  font-size:11px;color:var(--text);background:var(--hover);
+  border-radius:8px;padding:6px 8px;word-break:break-all;direction:ltr;text-align:left;
+  min-height:1.2em;
+}
+.save-dir-path.is-empty{color:var(--muted);font-style:italic;}
+.settings-note-btn{
+  display:flex;align-items:center;gap:7px;width:100%;
+  padding:8px 10px;border:1px solid var(--border);border-radius:9px;
+  background:transparent;color:var(--text);cursor:pointer;font-size:12.5px;font-weight:600;
+  transition:background-color .2s, border-color .2s;
+}
+.settings-note-btn:hover{background:var(--hover);border-color:var(--accent);}
+.settings-note-btn svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;}
+
+.toc-panel{width:290px;padding:10px 8px 8px;}
+.toc-title{
+  font-size:10.5px;font-weight:600;letter-spacing:.07em;
+  text-transform:uppercase;color:var(--muted);
+  padding:4px 10px 10px;
+}
+.toc-list{display:flex;flex-direction:column;gap:1px;}
+.toc-item{
+  text-align:start;
+  padding:7px 10px;
+  font-size:13px;
+  font-family:inherit;
+  border:none;background:transparent;color:var(--text);
+  border-radius:7px;cursor:pointer;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  transition:background-color .15s;
+}
+.toc-item:hover{background:var(--hover);}
+.toc-item--h1{font-weight:600;}
+.toc-item--h2{padding-inline-start:22px;}
+.toc-item--h3{padding-inline-start:34px;font-size:12.5px;}
+.toc-item--h4,.toc-item--h5,.toc-item--h6{
+  padding-inline-start:46px;font-size:12px;color:var(--muted);
+}
+
+/* =========================================================
+   10b. HOME (شاشة البداية — آخر الملفات)
+   ========================================================= */
+.home-cards{display:flex;flex-direction:column;gap:10px;margin-top:26px;}
+.home-cards__label{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);text-align:start;}
+.home-card{
+  display:flex;align-items:center;gap:12px;width:100%;
+  padding:12px 16px;border:1px solid var(--border);border-radius:13px;
+  background:transparent;color:var(--text);cursor:pointer;text-align:start;
+  transition:background-color .2s, border-color .2s, transform .2s;
+}
+.home-card:hover{background:var(--hover);border-color:var(--accent);transform:translateY(-1px);}
+.home-card:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+.home-card__icon{flex:0 0 auto;width:18px;height:18px;fill:none;stroke:var(--accent);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;}
+.home-card__name{flex:1;font-size:14px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.home-card__meta{font-size:11px;color:var(--muted);}
+.home-actions{display:flex;gap:10px;justify-content:center;margin-top:22px;flex-wrap:wrap;}
+.home-btn{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:10px 18px;border-radius:12px;border:1px solid var(--border);
+  background:var(--paper);color:var(--text);cursor:pointer;font-size:13.5px;font-weight:600;
+  transition:background-color .2s, border-color .2s, transform .2s;
+}
+.home-btn:hover{border-color:var(--accent);transform:translateY(-1px);}
+.home-btn--primary{background:var(--accent);border-color:var(--accent);color:#fff;}
+.home-btn--primary:hover{background:var(--accent);}
+.home-btn svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;}
+.home-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+
+/* =========================================================
+   11. EDITOR MODE (وضع التعديل)
+   ========================================================= */
+.editor-wrap{
+  max-width:var(--rw);margin:0 auto;
+  background:var(--paper);border:1px solid var(--border);border-radius:18px;
+  box-shadow:var(--shadow);padding:18px;
+  display:flex;flex-direction:column;gap:10px;
+}
+body[data-font="serif"] .editor-wrap{font-family:'Newsreader','Amiri','Readex Pro',Georgia,serif;}
+.editor-area{
+  width:100%;height:auto;min-height:120px;
+  border:none;background:transparent;color:var(--text);
+  resize:none;overflow:hidden;
+  font-family:inherit;
+  /* نفس حجم خط القراءة تمامًا — زر القلم لا يغيّر المقاس */
+  font-size:var(--reading-size,20px);
+  line-height:var(--line-height,1.8);outline:none;padding:8px;
+  border-radius:10px;
+  overflow-wrap:break-word;
+  /* الارتفاع يتوسع تلقائيًا لكل النص (autoGrowEditor) — الصفحة تتمرر كوضع القراءة */
+}
+.editor-area::placeholder{color:var(--muted);}
+/* الملفات الضخمة: سقف ارتفاع مع تمرير عمودي داخلي — النص يلتف ولا تمرير أفقي */
+.editor-area.is-capped{height:calc(100vh - 140px)!important;overflow-y:auto;}
+/* أسطر مستحيلة اللفّ (>100 ألف حرف): بلا لفّ لتفادي تجميد المتصفح — تمرير أفقي داخل المحرر فقط */
+.editor-area.no-wrap{white-space:pre;overflow-x:auto;}
+/* لا تمرير أفقي إطلاقًا في القراءة: كل مقاطع النص الطويلة تلتف داخل الإطار */
+.paper{overflow-x:hidden;}
+.paper :is(p,h1,h2,h3,h4,h5,h6,li,blockquote,td,th,div){overflow-wrap:anywhere;word-break:break-word;}
+/* المعاينة القابلة للتحرير (القراءة والتعديل في نفس الوقت) */
+.paper[contenteditable="true"]{outline:none;cursor:text;}
+.paper[contenteditable="true"]:focus{outline:none;}
+/* تنبيه الملف الضخم في المعاينة الجزئية */
+.huge-note{
+  font-size:13px;color:var(--muted);background:var(--bg);
+  border:1px solid var(--border);border-radius:10px;
+  padding:10px 14px;margin:0 0 18px;
+}
+/* شريط سفلي دائم: عدد الكلمات والحروف لكل ملف نصي — قراءة وتعديل */
+.status-bar{
+  position:fixed;bottom:0;left:0;right:0;height:28px;z-index:55;
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:0 16px;background:var(--paper);border-top:1px solid var(--border);
+  font-size:11.5px;color:var(--muted);pointer-events:none;
+}
+body.status-on{padding-bottom:28px;}
+.status-bar__counts{font-variant-numeric:tabular-nums;white-space:nowrap;}
+.status-bar__hint{display:flex;align-items:center;gap:4px;}
+.status-bar__hint kbd{
+  font-family:inherit;font-size:10px;padding:1px 5px;border-radius:5px;
+  border:1px solid var(--border);background:var(--bg);color:var(--text);
+}
+
+/* =========================================================
+   12. MODAL (ملف جديد + حفظ باسم في المتصفح)
+   ========================================================= */
+.modal-scrim{
+  position:fixed;inset:0;z-index:160;display:flex;align-items:center;justify-content:center;
+  background:rgba(20,18,16,.45);
+  -webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);
+  opacity:0;pointer-events:none;transition:opacity .22s var(--ease);
+}
+.modal-scrim.is-open{opacity:1;pointer-events:auto;}
+.modal{
+  width:min(420px, calc(100vw - 32px));
+  background:var(--bg);border:1px solid var(--border);border-radius:18px;
+  box-shadow:var(--shadow);padding:22px;
+  display:flex;flex-direction:column;gap:14px;
+  transform:translateY(8px) scale(.98);transition:transform .22s var(--ease);
+}
+.modal-scrim.is-open .modal{transform:none;}
+.modal__msg{font-size:12.5px;color:var(--muted);line-height:1.8;margin-top:-6px;}
+.modal__title{margin:0;font-size:16px;font-weight:600;color:var(--text);}
+.modal__field{display:flex;flex-direction:column;gap:6px;}
+.modal__label{font-size:11px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);}
+.modal__input{
+  border:1px solid var(--border);border-radius:10px;background:var(--paper);
+  color:var(--text);font-size:14px;font-family:inherit;padding:10px 12px;outline:none;
+  transition:border-color .2s;
+}
+.modal__input:focus{border-color:var(--accent);}
+.modal__options{display:flex;gap:6px;}
+.modal__actions{display:flex;gap:8px;justify-content:flex-end;}
+.modal__btn{
+  padding:9px 16px;border-radius:10px;border:1px solid var(--border);
+  background:transparent;color:var(--text);cursor:pointer;font-size:13px;font-weight:600;
+  transition:background-color .2s, border-color .2s;
+}
+.modal__btn:hover{background:var(--hover);}
+.modal__btn--primary{background:var(--accent);border-color:var(--accent);color:#fff;}
+.modal__btn--primary:hover{background:var(--accent);}
+.modal__btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+
+/* =========================================================
+   13. PDF — القائمة، شريط الأدوات، الصفحات، التعليقات، المصغرات
+   ========================================================= */
+body[data-mode="pdf"] .reader{display:none;}
+body[data-mode="text"] .pdf-shell{display:none !important;}
+
+.pdf-shell{padding:64px 0 90px;}
+/* أدوات PDF: مجموعة وسط الشريط العلوي — بقاءها في المنتصف عند العرض الكافي */
+.topbar__group--center{
+  position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  flex:0 0 auto;
+}
+.topbar__pdf{
+  display:flex;align-items:center;gap:3px;
+  padding:3px;border-radius:11px;background:var(--hover);
+}
+.topbar__pdf .icon-btn{width:29px;height:29px;border-radius:7px;}
+.topbar__pdf .icon-btn svg{width:15px;height:15px;}
+.topbar__pdf .stepper__value{min-width:38px;font-size:11px;}
+#pdfFit .svg-fit-page{display:none;}
+#pdfFit[data-fit="page"] .svg-fit-width{display:none;}
+#pdfFit[data-fit="page"] .svg-fit-page{display:block;}
+@media (max-width:1060px){
+  .topbar__group--center{position:static;transform:none;margin-inline:auto;}
+  .doc-title{display:none;}
+}
+@media (max-width:760px){
+  .topbar__pdf .stepper__value{display:none;}
+  .topbar__pdf .icon-btn{width:27px;height:27px;}
+}
+body[data-mode="text"] .topbar__pdf{display:none !important;}
+
+/* قائمة سياق صفحة PDF */
+.pdf-ctx{
+  position:fixed;z-index:97;width:224px;
+  background:var(--paper);border:1px solid var(--border);border-radius:12px;
+  box-shadow:var(--shadow);padding:6px;display:none;flex-direction:column;gap:2px;
+  opacity:0;transform:scale(.97);transform-origin:top;
+  transition:opacity .15s var(--ease), transform .15s var(--ease);
+}
+.pdf-ctx.is-open{display:flex;opacity:1;transform:none;}
+.pdf-ctx__item{
+  display:flex;align-items:center;gap:9px;width:100%;
+  padding:9px 10px;border:none;border-radius:9px;
+  background:transparent;color:var(--text);cursor:pointer;font-size:12.5px;font-weight:600;
+  text-align:start;transition:background-color .15s;
+}
+.pdf-ctx__item:hover{background:var(--hover);}
+.pdf-ctx__item:focus-visible{outline:2px solid var(--accent);outline-offset:1px;}
+.pdf-ctx__item svg{width:15px;height:15px;flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;}
+.pdf-ctx__sep{height:1px;margin:3px 6px;background:var(--border);flex:0 0 auto;}
+
+.pdf-toolbar__group{
+  display:flex;align-items:center;gap:3px;
+  padding:2px;border-radius:11px;background:var(--hover);
+}
+.pdf-toolbar__sep{width:1px;height:22px;background:var(--border);margin:0 4px;}
+.pdf-toolbar .icon-btn{width:30px;height:30px;border-radius:8px;}
+.pdf-toolbar .icon-btn svg{width:16px;height:16px;}
+.pdf-page-box{
+  display:flex;align-items:center;gap:5px;font-size:12px;color:var(--muted);
+  font-variant-numeric:tabular-nums;
+}
+.pdf-page-input{
+  width:52px;border:1px solid var(--border);border-radius:8px;
+  background:var(--paper);color:var(--text);font-size:12.5px;
+  text-align:center;padding:5px 4px;outline:none;font-family:inherit;
+  font-variant-numeric:tabular-nums;
+}
+.pdf-page-input:focus{border-color:var(--accent);}
+
+.pdf-pages{
+  max-width:1480px;margin:0 auto;
+  padding:64px 16px 40px;
+  display:flex;flex-direction:column;align-items:center;gap:18px;
+}
+.pdf-page{
+  position:relative;
+  background:#fff;
+  border:1px solid var(--border);
+  border-radius:6px;
+  box-shadow:0 2px 10px -4px rgba(44,43,41,.18);
+  flex:0 0 auto;
+  overflow:visible;
+}
+.pdf-page canvas{display:block;border-radius:5px;}
+.pdf-page__num{
+  position:absolute;bottom:-24px;inset-inline-start:50%;transform:translateX(-50%);
+  font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums;user-select:none;
+}
+html[dir="rtl"] .pdf-page__num{transform:translateX(50%);}
+
+/* طبقة النص (اختيار وتظليل) — قواعد pdf.js */
+.textLayer{
+  position:absolute;text-align:initial;inset:0;overflow:clip;line-height:1;
+  text-size-adjust:none;forced-color-adjust:none;transform-origin:0 0;
+  caret-color:CanvasText;z-index:2;margin:0;pointer-events:auto;
+}
+.textLayer ::selection{background:rgba(0,100,255,.25);}
+.textLayer span{position:absolute;white-space:pre;cursor:text;transform-origin:0% 0%;color:transparent;}
+.textLayer .endOfWhitespace{display:inline-block;}
+
+.pdf-overlay{position:absolute;inset:0;z-index:3;pointer-events:none;}
+
+.pdf-search-hit{
+  position:absolute;background:rgba(180,134,75,.45);border-radius:2px;
+  mix-blend-mode:multiply;pointer-events:none;
+}
+.pdf-search-hit.is-current{background:rgba(230,120,40,.75);}
+
+
+/* لوحة المصغرات — في الجهة المقابلة لقائمة المكتبة (data-thumbs-side) */
+.pdf-thumbs{
+  position:fixed;top:0;bottom:0;left:0;width:190px;z-index:71;
+  background:var(--bg);border-right:1px solid var(--border);
+  display:flex;flex-direction:column;
+  transform:translateX(-105%);
+  transition:transform .35s var(--ease), background-color .45s var(--ease), border-color .45s var(--ease);
+  will-change:transform;
+}
+body[data-thumbs-side="right"] .pdf-thumbs{
+  left:auto;right:0;border-right:none;border-left:1px solid var(--border);
+  transform:translateX(105%);
+}
+body.thumbs-open .pdf-thumbs{transform:translateX(0);}
+.pdf-thumbs__head{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:60px 12px 8px;
+}
+.pdf-thumbs__title{font-size:10.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);}
+.pdf-thumbs__list{flex:1;overflow-y:auto;padding:4px 10px 16px;display:flex;flex-direction:column;gap:10px;}
+.pdf-thumb{
+  border:2px solid transparent;border-radius:8px;padding:0;background:transparent;
+  cursor:pointer;position:relative;width:100%;
+  transition:border-color .2s, transform .15s var(--ease);
+}
+.pdf-thumb:hover{transform:translateY(-1px);}
+.pdf-thumb:focus-visible{outline:2px solid var(--accent);outline-offset:1px;}
+.pdf-thumb.is-current{border-color:var(--accent);}
+.pdf-thumb canvas{width:100%;display:block;background:#fff;border-radius:5px;border:1px solid var(--border);}
+.pdf-thumb__num{
+  position:absolute;bottom:5px;inset-inline-end:5px;
+  font-size:10px;background:rgba(0,0,0,.55);color:#fff;border-radius:6px;padding:1px 6px;
+  font-variant-numeric:tabular-nums;
+}
+.pdf-thumb__placeholder{
+  width:100%;aspect-ratio:1/1.414;background:var(--hover);
+  border:1px dashed var(--border);border-radius:5px;
+}
+
+/* حالة تحميل PDF */
+.pdf-loading{
+  display:flex;flex-direction:column;align-items:center;gap:12px;
+  padding:120px 20px;color:var(--muted);font-size:13.5px;
+}
+.pdf-loading__spinner{
+  width:28px;height:28px;border-radius:50%;
+  border:3px solid var(--border);border-top-color:var(--accent);
+  animation:quiet-spin .8s linear infinite;
+}
+@keyframes quiet-spin{to{transform:rotate(360deg);}}
+.pdf-error{padding:80px 24px;text-align:center;color:var(--muted);}
+
+@media (min-width:1050px){
+  body[data-thumbs-side="left"].thumbs-open{--pad-start:206px;}
+  body[data-thumbs-side="right"].thumbs-open{--pad-start:0px;--pad-end:206px;}
+}
+@media (max-width:1049px){
+  .pdf-thumbs{z-index:75;box-shadow:0 0 40px rgba(0,0,0,.25);}
+}
+
+/* =========================================================
+   13b. القائمة الجانبية — أقسام واضحة (آخر الملفات / المجلدات /
+        المكتبة / الصفحات المحفوظة) مع زر تثبيت لكل قسم
+        الخلفيات من التصميم الجديد؛ الأيقونات واللون الذهبي كما هي
+   ========================================================= */
+body .sidebar{
+  background:var(--sidebar);
+}
+
+/* --- الأيقونات الموحدة (sprite داخل الصفحة) --- */
+.ico{width:14px;height:14px;display:block;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;}
+.sprite{position:absolute;width:0;height:0;overflow:hidden;}
+
+/* --- الجزء العلوي: الأزرار + التبويبات (بلا عنوان برنامج وبلا مفاتيح سمة) --- */
+.sidebar-top{
+  flex:0 0 auto;
+  padding:74px 14px 12px;   /* 74px لمساحة الشريط العلوي الثابت */
+  border-bottom:1px solid var(--line-soft);
+  transition:border-color .35s ease;
+}
+.actions{display:flex;gap:8px;}
+.btn{
+  flex:1 1 0;display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  height:35px;padding:0 10px;border-radius:10px;border:1px solid transparent;
+  font-size:12.5px;font-weight:600;cursor:pointer;white-space:nowrap;font-family:inherit;
+  transition:background-color .2s ease,border-color .2s ease,color .2s ease,box-shadow .2s ease,transform .1s ease;
+}
+.btn:active{transform:translateY(1px);}
+.btn .ico{width:14px;height:14px;}
+.btn--primary{background:var(--accent);color:var(--on-accent);box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 1px 2px rgba(0,0,0,.1);}
+.btn--primary:hover{background:var(--accent-deep);}
+.btn--ghost{background:var(--surface);color:var(--ink-soft);border-color:var(--line);}
+.btn--ghost:hover{border-color:var(--accent);color:var(--accent-deep);}
+/* زر أيقوني مربع (تغيير المجلد الرئيسي) بجانب الأزرار النصية */
+.btn--ico{flex:0 0 auto;width:35px;padding:0;}
+
+/* --- التبويبات الثلاثة: الملفات / المكتبة / المحفوظة --- */
+.segmented{
+  position:relative;display:grid;grid-template-columns:repeat(3,1fr);
+  margin-top:11px;padding:3px;border-radius:10px;
+  background:var(--seg-track);border:1px solid var(--line-soft);
+  isolation:isolate;
+  transition:background-color .35s ease,border-color .35s ease;
+}
+.segmented__ind{
+  position:absolute;top:3px;bottom:3px;left:0;width:0;border-radius:8px;
+  background:var(--seg-thumb);box-shadow:0 1px 2px rgba(0,0,0,.12);
+  transition:transform .28s cubic-bezier(.4,0,.2,1),width .28s cubic-bezier(.4,0,.2,1),background-color .35s ease;
+  z-index:0;
+}
+.segmented__btn{
+  position:relative;z-index:1;height:28px;border:0;border-radius:8px;background:none;
+  font-size:12.5px;font-weight:600;font-family:inherit;color:var(--ink-mute);cursor:pointer;
+  transition:color .2s ease;
+}
+.segmented__btn:hover{color:var(--ink-soft);}
+.segmented__btn.is-active{color:var(--accent-deep);}
+
+/* --- منطقة التمرير العمودي + اللوحات الثلاث --- */
+.sidebar-scroll{
+  flex:1 1 auto;min-height:0;
+  overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;
+  padding:12px 10px 20px;
+  scrollbar-width:thin;scrollbar-color:var(--line) transparent;
+}
+.sidebar-scroll::-webkit-scrollbar{width:10px;}
+.sidebar-scroll::-webkit-scrollbar-track{background:transparent;}
+.sidebar-scroll::-webkit-scrollbar-thumb{background:var(--line);border-radius:10px;border:3px solid var(--sidebar);}
+.sidebar-scroll::-webkit-scrollbar-thumb:hover{background:var(--ink-mute);}
+.panel{display:none;}
+.panel.is-active{display:block;animation:panelIn .25s ease both;}
+/* رأس المكتبة: العنوان + زر الاستيراد المتعدد */
+.lib-head{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:2px 2px 10px;border-bottom:1px solid var(--line-soft);margin-bottom:10px;
+}
+.lib-head__title{font-size:13px;font-weight:700;color:var(--side-fg);}
+.lib-import{
+  display:inline-flex;align-items:center;gap:5px;
+  padding:6px 10px;border-radius:9px;border:1px solid var(--line);
+  background:var(--side-surface);color:var(--accent-deep);
+  font-family:inherit;font-size:12px;font-weight:600;cursor:pointer;
+  transition:background-color .15s ease,border-color .15s ease;
+}
+.lib-import:hover{background:var(--accent-tint);border-color:color-mix(in srgb,var(--accent) 35%,transparent);}
+.lib-import .ico{width:13px;height:13px;}
+.lib-actions{display:flex;align-items:center;gap:6px;}
+/* زر حذف الجميع: نفس الشكل بلون تحذيري عند المرور */
+.lib-clear:hover{background:color-mix(in srgb,#c0392b 12%,var(--side-surface));border-color:color-mix(in srgb,#c0392b 40%,transparent);color:#a5281b;}
+@keyframes panelIn{
+  from{opacity:0;transform:translateY(6px);}
+  to{opacity:1;transform:none;}
+}
+
+/* --- الشجرة: بطاقات دائمة للملفات والمجلدات — كل صف مميز بخلفية وحدود حتى
+     بلا مرور ماوس، مع تباعد مريح بين البطاقات وخط توصيل عائلي بين الأجيال --- */
+.tree{margin:0;padding:4px 2px 10px;}
+.tree-item{margin-bottom:3px;} /* تباعد بسيط بين صفوف الشجرة */
+.tree-children{
+  margin-inline-start:14px;padding-inline-start:6px;
+  border-inline-start:1px solid var(--line);
+  transition:border-color .35s ease;
+}
+.tree-folder.is-collapsed > .tree-children{display:none;}
+.tree-item{position:relative;}
+.tree-row{
+  position:relative;display:flex;align-items:center;gap:6px;
+  min-height:34px;padding:4px 8px;border-radius:9px;
+  border:1px solid var(--line-soft);
+  background:var(--side-surface);
+  font-size:12.5px;font-family:inherit;line-height:1.5;width:100%;
+  color:var(--ink);cursor:pointer;text-align:start;user-select:none;
+  transition:background-color .16s ease,color .16s ease,border-color .16s ease;
+}
+/* المجلد: بطاقة بلون دافئ مميز عن الملف — تعرف النوع من الخلفية بلا مرور */
+.tree-folder > .tree-row{background:color-mix(in srgb,var(--accent) 8%,var(--side-surface));}
+.tree-folder > .tree-row:hover{background:color-mix(in srgb,var(--accent) 14%,var(--side-surface));}
+.tree-row:hover{background:var(--hover);}
+/* مؤشر جانبي: الملف المفتوح أو المجلد المحدد */
+.tree-row::before{
+  content:"";position:absolute;inset-inline-start:0;top:50%;
+  width:3px;height:16px;border-radius:3px;background:var(--accent);
+  transform:translateY(-50%) scaleY(0);transform-origin:center;
+  transition:transform .18s cubic-bezier(.4,0,.2,1);pointer-events:none;
+}
+.tree-row.is-active::before,.tree-row.is-selected::before,.tree-row.is-branch::before{transform:translateY(-50%) scaleY(1);}
+/* الملف المفتوح حاليًا */
+.tree-row.is-active{background:var(--accent-tint-2);border-color:color-mix(in srgb,var(--accent) 40%,transparent);color:var(--accent-deep);font-weight:600;}
+/* المجلد المحدد (وجهة الإنشاء الجديد) */
+.tree-row.is-selected{background:var(--accent-tint);border-color:color-mix(in srgb,var(--accent) 30%,transparent);color:var(--accent-deep);}
+/* المجلد الحاوي للملف المفتوح — تعرف دائمًا أين أنت داخل الشجرة */
+.tree-row.is-branch{background:var(--accent-tint);border-color:color-mix(in srgb,var(--accent) 30%,transparent);color:var(--accent-deep);}
+.tree-row:focus-visible{outline:2px solid var(--accent);outline-offset:-2px;}
+/* السهم */
+.tree-chev{
+  flex:0 0 16px;width:16px;height:16px;display:grid;place-items:center;color:var(--ink-mute);
+  transition:transform .22s cubic-bezier(.4,0,.2,1),color .18s ease;
+}
+.tree-chev .ico{width:12px;height:12px;}
+.tree-row:hover .tree-chev{color:var(--accent-deep);}
+.tree-folder.is-collapsed > .tree-row .tree-chev{transform:rotate(90deg);}
+/* أيقونة النوع */
+.tree-ico{flex:0 0 16px;width:16px;height:16px;display:grid;place-items:center;color:var(--ink-mute);}
+.tree-ico .ico{width:14px;height:14px;}
+.tree-ico--folder{color:var(--accent);}
+.tree-ico--md{color:var(--accent-deep);}
+.tree-ico--txt{color:var(--ink-soft);}
+.tree-ico--pdf{color:var(--danger);}
+.ico-folder-open{display:none;}
+.tree-folder:not(.is-collapsed) > .tree-row .ico-folder{display:none;}
+.tree-folder:not(.is-collapsed) > .tree-row .ico-folder-open{display:block;}
+/* الاسم: dir="auto" + unicode-bidi:plaintext — عربي وألماني كلٌّ باتجاهه */
+.tree-name{
+  flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  text-align:start;unicode-bidi:plaintext;line-height:1.5;
+}
+/* وسم PDF */
+.tag-pdf{
+  flex:0 0 auto;font-size:9px;font-weight:700;letter-spacing:.04em;
+  padding:1px 5px;border-radius:4px;line-height:1.4;
+  color:var(--danger);background:color-mix(in srgb,var(--danger) 14%,transparent);
+}
+/* أزرار الصف: عرض صفر يتوسع عند التمرير — الاسم ينكمش بدل التراكب */
+.tree-actions{
+  flex:0 0 auto;display:flex;align-items:center;gap:2px;
+  max-width:0;overflow:hidden;opacity:0;white-space:nowrap;margin-inline-start:0;
+  transition:max-width .22s cubic-bezier(.4,0,.2,1),opacity .16s ease,margin-inline-start .22s cubic-bezier(.4,0,.2,1);
+}
+.tree-row:hover .tree-actions,
+.tree-row:focus-within .tree-actions{max-width:160px;opacity:1;margin-inline-start:4px;}
+/* أثناء إعادة التسمية تختفي الأزرار تمامًا */
+.tree-row.is-renaming .tree-actions{max-width:0 !important;opacity:0 !important;margin-inline-start:0 !important;}
+@media (hover:none){ .tree-actions{max-width:160px;opacity:1;margin-inline-start:4px;} }
+.mini-btn{
+  flex:0 0 auto;width:22px;height:22px;display:grid;place-items:center;padding:0;
+  border:0;border-radius:6px;background:transparent;color:var(--ink-mute);cursor:pointer;
+  transition:background-color .14s ease,color .14s ease;
+}
+.mini-btn .ico{width:13px;height:13px;}
+.mini-btn:hover{background:var(--accent-tint);color:var(--accent-deep);}
+.mini-btn:hover[data-action="delete"]{background:color-mix(in srgb,var(--danger) 15%,transparent);color:var(--danger);}
+/* حقل إعادة التسمية */
+.tree-rename{
+  flex:1 1 auto;min-width:0;height:22px;padding:0 6px;
+  font:inherit;font-size:12.5px;color:var(--ink);
+  background:var(--surface);border:1px solid var(--accent);border-radius:5px;outline:none;
+  box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 18%,transparent);
+  unicode-bidi:plaintext;text-align:start;
+}
+/* حالة «لا مجلد رئيسي بعد» */
+.tree-empty{
+  display:flex;flex-direction:column;align-items:center;gap:10px;
+  padding:22px 12px;text-align:center;font-size:12.5px;color:var(--ink-mute);
+}
+.tree-empty__btn{min-width:150px;}
+.folder-empty{font-size:12px;color:var(--ink-mute);padding:12px 8px;text-align:center;line-height:1.8;}
+
+/* --- الحالة الفارغة الموحدة للوحات المكتبة والمحفوظة --- */
+.empty{
+  display:flex;flex-direction:column;align-items:center;text-align:center;gap:9px;
+  padding:50px 20px 38px;color:var(--ink-mute);
+}
+.empty__ico{
+  width:48px;height:48px;display:grid;place-items:center;border-radius:50%;
+  background:var(--surface-2);color:var(--accent);margin-bottom:2px;
+  transition:background-color .35s ease;
+}
+.empty__ico .ico{width:20px;height:20px;}
+.empty__title{font-size:12.5px;font-weight:700;color:var(--ink-soft);}
+.empty__text{font-size:11.5px;line-height:1.85;max-width:215px;margin:0;}
+
+/* --- الشريط السفلي: اختصارات + دليل المارك داون --- */
+.sidebar-bottom{
+  flex:0 0 auto;display:flex;gap:6px;padding:10px;
+  background:var(--sidebar);border-top:1px solid var(--line-soft);
+  transition:background-color .35s ease,border-color .35s ease;
+}
+.foot-btn{
+  flex:1 1 0;display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  height:30px;padding:0 8px;border-radius:8px;border:1px solid transparent;
+  background:none;font-size:11.5px;font-weight:600;font-family:inherit;
+  color:var(--ink-soft);cursor:pointer;white-space:nowrap;
+  transition:background-color .18s ease,border-color .18s ease,color .18s ease;
+}
+.foot-btn .ico{width:13px;height:13px;color:var(--ink-mute);transition:color .18s ease;}
+.foot-btn:hover{background:var(--surface);border-color:var(--line);color:var(--accent-deep);}
+.foot-btn:hover .ico{color:var(--accent);}
+
+/* --- المحفوظة: صفحات مصنّفة حسب الكتاب --- */
+.saved-group{margin-bottom:16px;}
+.saved-head{display:flex;align-items:center;gap:6px;padding:2px 6px 7px;}
+.saved-head .ico{width:13px;height:13px;color:var(--accent);}
+.saved-book{
+  flex:1 1 auto;min-width:0;font-size:11.5px;font-weight:700;color:var(--ink-soft);
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;unicode-bidi:plaintext;
+}
+.saved-count{
+  flex:none;font-size:10px;font-weight:700;color:var(--accent-deep);
+  background:var(--accent-tint);border-radius:20px;padding:1px 7px;
+  font-variant-numeric:tabular-nums;
+}
+.saved-list{margin:0;padding:0;list-style:none;}
+.saved-item{
+  position:relative;display:flex;gap:8px;align-items:center;
+  padding:8px;margin-bottom:5px;border-radius:9px;
+  background:var(--surface);border:1px solid var(--line-soft);
+  transition:background-color .2s ease,border-color .2s ease;
+}
+.saved-item:hover{border-color:var(--line);background:var(--surface-2);}
+.saved-page{
+  flex:none;min-width:26px;height:26px;padding:0 5px;display:grid;place-items:center;
+  border-radius:7px;font-size:10.5px;font-weight:700;color:var(--accent-deep);
+  background:var(--accent-tint);font-variant-numeric:tabular-nums;
+}
+.saved-body{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px;}
+.saved-text{
+  margin:0;font-size:11.5px;line-height:1.7;color:var(--ink-soft);
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+  unicode-bidi:plaintext;
+}
+.saved-date{font-size:10px;color:var(--ink-mute);}
+.saved-item .mini-btn{
+  position:absolute;inset-inline-end:5px;top:5px;opacity:0;
+  transition:opacity .15s ease,background-color .14s ease,color .14s ease;
+}
+.saved-item:hover .mini-btn,
+.saved-item:focus-within .mini-btn{opacity:1;}
+@media (hover:none){ .saved-item .mini-btn{opacity:.6;} }
+
+/* =========================================================
+   13c. لوحة «ملف جديد / حفظ» — اسم + مسار من شجرة المجلدات + نوع
+   ========================================================= */
+.nf-wrapper{
+  display:grid;grid-template-rows:0fr;
+  transition:grid-template-rows .28s var(--ease);
+  flex:0 0 auto;
+}
+.nf-wrapper.is-open{grid-template-rows:1fr;}
+.nf-inner{overflow:hidden;min-height:0;}
+.nf-sheet{
+  margin:0 0 2px;padding:12px;
+  background:var(--side-surface);border:1px solid var(--side-line);
+  border-radius:12px;box-shadow:var(--side-sm);
+  display:flex;flex-direction:column;gap:10px;
+}
+.nf-head{display:flex;align-items:center;justify-content:space-between;}
+.nf-head h3{margin:0;font-size:12.5px;font-weight:700;color:var(--side-fg);}
+.nf-close{
+  width:22px;height:22px;border:none;border-radius:6px;background:transparent;
+  color:var(--side-muted);cursor:pointer;display:grid;place-items:center;
+  transition:background-color .15s, color .15s;
+}
+.nf-close:hover{background:var(--hover);color:var(--side-fg);}
+.nf-close svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;}
+.nf-field{display:flex;flex-direction:column;gap:5px;}
+.nf-field > label{font-size:11px;font-weight:600;color:var(--side-muted);}
+.nf-field input[type="text"]{
+  width:100%;height:32px;padding:0 10px;font-size:12.5px;font-family:inherit;
+  color:var(--side-fg);background:var(--side-bg);
+  border:1px solid transparent;border-radius:6px;outline:none;
+  transition:background-color .15s, border-color .15s, box-shadow .15s;
+}
+.nf-field input[type="text"]:hover{background:var(--hover);}
+.nf-field input[type="text"]:focus{background:var(--side-surface);border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-soft);}
+.nf-path-btn{
+  width:100%;display:flex;align-items:center;gap:6px;height:32px;padding:0 10px;
+  background:var(--side-bg);border:1px solid transparent;border-radius:6px;
+  font-size:12.5px;font-family:inherit;color:var(--side-fg);text-align:start;
+  transition:background-color .15s, border-color .15s;
+}
+.nf-path-btn:hover{background:var(--hover);}
+.nf-path-btn .p-folder{width:13px;height:13px;fill:none;stroke:var(--accent);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto;}
+.nf-path-btn .p-name{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;color:var(--side-fg);min-width:0;}
+.nf-path-btn .p-chev{width:12px;height:12px;fill:none;stroke:var(--side-muted);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;transition:transform .15s var(--ease);}
+.nf-path-btn.open .p-chev{transform:rotate(180deg);}
+.nf-path-list{
+  display:flex;flex-direction:column;gap:2px;margin-top:2px;padding:4px;
+  background:var(--side-bg);border-radius:8px;max-height:150px;overflow-y:auto;
+}
+.nf-path-item{
+  display:flex;align-items:center;gap:6px;width:100%;
+  padding:6px 8px;border:none;border-radius:5px;background:transparent;
+  font-size:12px;font-family:inherit;color:var(--side-fg);text-align:start;cursor:pointer;
+  transition:background-color .15s, color .15s;
+}
+.nf-path-item:hover{background:var(--side-surface);}
+.nf-path-item.is-active{background:var(--accent-soft);color:var(--accent);font-weight:600;}
+.nf-path-item svg{width:11px;height:11px;fill:none;stroke:var(--accent);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto;}
+.nf-path-item span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;}
+.nf-segmented{display:flex;padding:2px;background:var(--side-bg);border-radius:8px;gap:2px;}
+.nf-segmented button{
+  flex:1;height:26px;padding:0 10px;border:none;border-radius:6px;
+  font-size:12px;font-weight:500;font-family:inherit;color:var(--side-muted);cursor:pointer;
+  transition:background-color .15s, color .15s;
+}
+.nf-segmented button.is-active{background:var(--side-surface);color:var(--side-fg);box-shadow:var(--side-xs);}
+.nf-segmented button:not(.is-active):hover{color:var(--side-fg);}
+.nf-actions{display:flex;gap:8px;justify-content:flex-end;padding-top:2px;}
+.nf-btn-sec,.nf-btn-primary{
+  height:30px;padding:0 14px;font-size:12.5px;font-weight:500;font-family:inherit;
+  border-radius:7px;cursor:pointer;transition:background-color .15s, transform .15s, box-shadow .15s;
+  border:none;
+}
+.nf-btn-sec{background:var(--side-bg);color:var(--side-fg);}
+.nf-btn-sec:hover{background:var(--hover);}
+.nf-btn-primary{
+  background:linear-gradient(180deg,#0d7fe8,var(--blue));color:#fff;font-weight:600;
+  box-shadow:0 1px 2px rgba(0,113,227,.3), inset 0 1px 0 rgba(255,255,255,.2);
+}
+.nf-btn-primary:hover{background:var(--blue-hover);}
+.nf-btn-primary:active{background:var(--blue-active);transform:scale(.98);}
+.nf-form{display:flex;flex-direction:column;gap:10px;}
+.nf-noroot{
+  display:flex;flex-direction:column;gap:10px;
+  font-size:12px;color:var(--side-muted);line-height:1.7;
+}
+/* صف «مجلد جديد…» داخل قائمة المسار */
+.nf-path-add{margin-top:2px;}
+.nf-path-add__btn{
+  width:100%;display:flex;align-items:center;gap:6px;height:28px;padding:0 8px;
+  background:transparent;border:1px dashed var(--side-line2);border-radius:6px;
+  font-size:11.5px;font-family:inherit;color:var(--side-muted);cursor:pointer;
+  transition:color .15s, border-color .15s, background-color .15s;
+}
+.nf-path-add__btn:hover{color:var(--accent);border-color:var(--accent);background:var(--accent-soft);}
+.nf-path-add__btn svg{width:11px;height:11px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;}
+.nf-path-add__btn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.nf-path-add{display:flex;gap:5px;align-items:center;}
+.nf-path-add__input{
+  flex:1;min-width:0;height:28px;padding:0 8px;font-size:12px;font-family:inherit;
+  background:var(--side-surface);border:1px solid var(--blue);border-radius:6px;color:var(--side-fg);outline:none;
+}
+.nf-path-add__ok{
+  flex:0 0 auto;width:28px;height:28px;border:none;border-radius:6px;cursor:pointer;
+  background:var(--blue);color:#fff;font-size:13px;font-family:inherit;display:grid;place-items:center;
+}
+.nf-path-add__ok:hover{background:var(--blue-hover);}
+
+/* =========================================================
+   13d. شريط السؤال: إضافة الكتاب إلى المكتبة؟
+   ========================================================= */
+.lib-ask{
+  position:fixed;top:56px;left:50%;transform:translate(-50%,-8px);
+  z-index:96;display:flex;align-items:center;gap:10px;
+  max-width:min(560px,calc(100vw - 32px));
+  padding:9px 12px;
+  background:var(--paper);border:1px solid var(--border);border-radius:12px;
+  box-shadow:var(--shadow);
+  opacity:0;pointer-events:none;
+  transition:opacity .22s var(--ease), transform .22s var(--ease);
+}
+.lib-ask.is-open{opacity:1;pointer-events:auto;transform:translate(-50%,0);}
+.lib-ask__text{font-size:12.5px;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;}
+.lib-ask__btn{
+  flex:0 0 auto;height:28px;padding:0 12px;border:none;border-radius:8px;
+  font-size:12px;font-weight:600;font-family:inherit;cursor:pointer;
+  transition:background-color .15s, transform .15s;
+}
+.lib-ask__btn--add{background:var(--accent);color:var(--bg);}
+.lib-ask__btn--add:hover{filter:brightness(1.06);}
+.lib-ask__btn--ro{background:var(--hover);color:var(--text);}
+.lib-ask__btn--ro:hover{background:var(--accent-soft);}
+
+/* =========================================================
+   13e. بطاقات الكتب في المكتبة — التصميم الجديد
+        غلاف بلون مشتق من العنوان + شريط تقدم + عدد الصفحات
+   ========================================================= */
+.book-card{
+  position:relative;
+  display:grid;grid-template-columns:38px 1fr;gap:10px;
+  padding:9px 10px;margin-bottom:8px;border-radius:12px;
+  background:var(--surface);border:1px solid var(--line-soft);
+  box-shadow:var(--shadow-card);
+  cursor:pointer;transition:background-color .25s ease,border-color .2s ease,
+             box-shadow .2s ease,transform .18s ease;
+}
+.book-card:hover{
+  border-color:var(--line);box-shadow:var(--shadow-pop);transform:translateY(-1px);
+}
+.book-card.is-active{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset, var(--shadow-card);}
+.book-cover{
+  width:38px;height:50px;border-radius:5px;
+  display:grid;place-items:center;
+  font-size:17px;font-weight:700;color:var(--cover-ink);
+  background:linear-gradient(155deg,
+    hsl(var(--h,30) var(--cover-s1) var(--cover-l1)),
+    hsl(var(--h,30) var(--cover-s2) var(--cover-l2)));
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.2),0 1px 2px rgba(0,0,0,.12);
+  transition:background .35s ease,color .35s ease;
+  unicode-bidi:plaintext;overflow:hidden;
+}
+.book-cover img{width:100%;height:100%;object-fit:cover;display:block;}
+.book-body{min-width:0;}
+.book-title{
+  margin:0;font-size:12.5px;font-weight:700;line-height:1.45;color:var(--ink);
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+  unicode-bidi:plaintext;
+}
+.book-author{
+  margin:1px 0 0;font-size:11px;color:var(--ink-mute);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;unicode-bidi:plaintext;
+}
+.book-meta{display:flex;align-items:center;gap:7px;margin-top:8px;}
+.bar{
+  flex:1 1 auto;height:3px;border-radius:3px;background:var(--surface-3);
+  overflow:hidden;transition:background-color .35s ease;
+}
+.bar > i{
+  display:block;height:100%;border-radius:3px;
+  background:linear-gradient(90deg,var(--accent),var(--accent-deep));
+}
+.book-pages{
+  flex:none;font-size:10.5px;color:var(--ink-mute);
+  font-variant-numeric:tabular-nums;direction:ltr;
+}
+.book-card .mini-btn{flex:none;}
+
+/* =========================================================
+   14. DROP OVERLAY + TOAST
+   ========================================================= */
+.drop-overlay{
+  position:fixed;inset:0;z-index:150;
+  display:flex;align-items:center;justify-content:center;padding:24px;
+  background:var(--bg);
+  background:color-mix(in srgb, var(--bg) 76%, transparent);
+  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+  opacity:0;pointer-events:none;transition:opacity .22s var(--ease);
+}
+.drop-overlay.is-visible{opacity:1;pointer-events:auto;}
+.drop-overlay__box{
+  padding:44px 60px;border:2px dashed var(--accent);border-radius:24px;
+  background:var(--paper);text-align:center;transform:scale(.96);
+  transition:transform .28s var(--ease);
+}
+.drop-overlay.is-visible .drop-overlay__box{transform:scale(1);}
+.drop-overlay__icon{width:40px;height:40px;fill:none;stroke:var(--accent);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;margin-bottom:12px;}
+.drop-overlay__title{margin:0;font-size:17px;font-weight:600;color:var(--text);}
+.drop-overlay__hint{margin:4px 0 0;font-size:13px;color:var(--muted);}
+
+.toast{
+  position:fixed;left:50%;bottom:28px;z-index:200;
+  padding:10px 18px;border-radius:99px;
+  background:var(--text);color:var(--paper);
+  font-size:13px;font-weight:500;
+  opacity:0;transform:translate(-50%,16px);pointer-events:none;
+  transition:opacity .28s var(--ease), transform .28s var(--ease);
+  max-width:80vw;
+}
+.toast.is-visible{opacity:1;transform:translate(-50%,0);}
+
+/* =========================================================
+   15. RESPONSIVE
+   ========================================================= */
+@media (min-width:900px){
+  body.sidebar-open[data-sidebar="left"]{--pad-start:316px;}
+  body.sidebar-open[data-sidebar="right"]{--pad-end:316px;}
+}
+@media (max-width:899px){
+  .scrim{display:block;}
+  body.sidebar-open .scrim{opacity:1;pointer-events:auto;}
+  .reader{padding-top:100px;padding-bottom:120px;}
+  .paper{padding:32px 26px;border-radius:14px;}
+}
+@media (max-width:720px){
+  .doc-title{display:none;}
+  #sideSwitch{display:none;}
+  .stepper__value{min-width:34px;}
+  .reader{padding-left:14px;padding-right:14px;}
+  .paper{padding:26px 20px;}
+  .search-input{width:160px;}
+  .pdf-toolbar{gap:3px;padding:5px 6px;}
+  .pdf-toolbar .color-dots{display:none;}
+}
+@media (max-width:520px){
+  .theme-dots{gap:5px;padding:0 2px;}
+  .theme-dot{width:16px;height:16px;}
+  .search-bar{left:12px;right:12px;transform:translateY(-10px);}
+  .search-bar.is-open{transform:translateY(0);}
+  .search-input{flex:1;width:auto;}
+  .pdf-pages{padding:66px 8px 30px;}
+  .pdf-thumbs{width:160px;}
+}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001ms !important;transition-duration:.001ms !important;}
+}
+</style>
+</head>

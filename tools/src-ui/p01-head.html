@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Quiet — قارئ هادئ</title>
+<meta name="color-scheme" content="light dark">
+
+<!-- أيقونة التطبيق في المتصفح (محلية بالكامل) -->
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="icons/favicon-16.png">
+<link rel="shortcut icon" href="icons/favicon.ico">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/favicon-180.png">
+<meta name="theme-color" content="#F5F3EE">
+
+<!-- كل الخطوط محلية (vendor/fonts) — يعمل التطبيق دون اتصال ولا يحمّل شيئًا من الإنترنت -->
+<link rel="stylesheet" href="vendor/fonts/fonts.css">
+  <style>
+/* =========================================================
+   1. THEME TOKENS
+   ========================================================= */
+:root{
+  --bg:#F5F3EE; --paper:#FAF8F5; --text:#2C2B29;
+  --muted:#7A7770; --border:#E6E2D8; --accent:#B4864B;
+  --accent-soft:rgba(180,134,75,.28);
+  --hover:rgba(44,43,41,.05);
+  --shadow:0 1px 2px rgba(44,43,41,.04), 0 14px 44px -16px rgba(44,43,41,.14);
+
+  --reading-size:20px;
+  --line-height:1.8;
+  /* عرض النص: نسبة ديناميكية من مساحة القراءة — تتبع حجم الشاشة تلقائيًا */
+  --rw:clamp(320px, 60%, 100%);
+  --rw-expanded:calc(var(--rw) + 14%);
+
+  --pad-start:0px; --pad-end:0px;
+  --ease:cubic-bezier(.4,0,.2,1);
+}
+body[data-theme="sand"]{
+  --bg:#EFE7D6; --paper:#F6EFE0; --text:#332B22;
+  --muted:#857968; --border:#DFD4BE; --accent:#A97F44;
+  --accent-soft:rgba(169,127,68,.30);
+  --hover:rgba(51,43,34,.055);
+  --shadow:0 1px 2px rgba(51,43,34,.05), 0 14px 44px -16px rgba(51,43,34,.16);
+}
+body[data-theme="night"]{
+  --bg:#1C1B19; --paper:#242320; --text:#DCD8D0;
+  --muted:#8A867E; --border:#33312D; --accent:#C9A26A;
+  --accent-soft:rgba(201,162,106,.32);
+  --hover:rgba(220,216,208,.07);
+  --shadow:0 1px 2px rgba(0,0,0,.25), 0 14px 44px -16px rgba(0,0,0,.55);
+}
+
+body[data-width="50"]{ --rw:clamp(320px, 50%, 100%); }
+body[data-width="60"]{ --rw:clamp(320px, 60%, 100%); }
+body[data-width="70"]{ --rw:clamp(320px, 70%, 100%); }
+body[data-width="80"]{ --rw:clamp(320px, 80%, 100%); }
+body[data-width="90"]{ --rw:clamp(320px, 90%, 100%); }
+body[data-width="100"]{ --rw:clamp(320px, 100%, 100%); }
+
+/* =========================================================
+   1b. ألوان الشريط الجانبي — مشتقة من ألوان كل سمة (عاجي/رملي/ليلي)
+   (الأسطح والخلفيات تتبع وضع البرنامج؛ الأزرق للزر الأساسي وزر التعديل)
+   ========================================================= */
+:root{
+  --side-bg-top:#FBFAF6; --side-bg:#F0EDE5; --side-surface:#FDFCFA;
+  --side-line:rgba(44,43,41,.07); --side-line2:rgba(44,43,41,.13);
+  --side-fg:#2C2B29; --side-muted:#7A7770;
+  --side-xs:0 1px 2px rgba(44,43,41,.04);
+  --side-sm:0 1px 3px rgba(44,43,41,.07), 0 1px 2px rgba(44,43,41,.04);
+  --side-md:0 4px 12px rgba(44,43,41,.08), 0 1px 3px rgba(44,43,41,.04);
+  --blue:#0071e3; --blue-hover:#0077ed; --blue-active:#006bcf;
+  --blue-soft:rgba(0,113,227,.09);
+}
+body[data-theme="sand"]{
+  --side-bg-top:#F8F2E3; --side-bg:#EDE3CD; --side-surface:#FDF8EE;
+  --side-line:rgba(51,43,34,.08); --side-line2:rgba(51,43,34,.15);
+  --side-fg:#332B22; --side-muted:#857968;
+  --side-xs:0 1px 2px rgba(51,43,34,.05);
+  --side-sm:0 1px 3px rgba(51,43,34,.07), 0 1px 2px rgba(51,43,34,.04);
+  --side-md:0 4px 12px rgba(51,43,34,.08), 0 1px 3px rgba(51,43,34,.04);
+}
+body[data-theme="night"]{
+  --side-bg-top:#262421; --side-bg:#1F1E1C; --side-surface:#2A2825;
+  --side-line:rgba(255,255,255,.07); --side-line2:rgba(255,255,255,.13);
+  --side-fg:#DCD8D0; --side-muted:#8A867E;
+  --side-xs:0 1px 2px rgba(0,0,0,.25);
+  --side-sm:0 1px 3px rgba(0,0,0,.3), 0 1px 2px rgba(0,0,0,.2);
+  --side-md:0 4px 12px rgba(0,0,0,.35), 0 1px 3px rgba(0,0,0,.25);
+  --blue-soft:rgba(0,113,227,.16);
+}
+
+/* =========================================================
+   1c. رموز القائمة الجانبية — التصميم الجديد
+       كل الرموز مرتبطة بـ body[data-theme] فتتبع سمة البرنامج
+       تلقائيًا من بقية الواجهة — لا مفاتيح تحكم سمة داخل القائمة
+   ========================================================= */
+:root{
+  --cover-s1:42%; --cover-l1:89%;
+  --cover-s2:34%; --cover-l2:74%;
+  --cover-ink:hsl(var(--h,30) 45% 28%);
+}
+body[data-theme="ivory"]{
+  --sidebar:#fbfaf5;
+  --surface:#ffffff; --surface-2:#f1efe7; --surface-3:#e9e6dc;
+  --ink:#2f2d27; --ink-soft:#5f5b51; --ink-mute:#95907f;
+  --line:#e3dfd3; --line-soft:#ece9df;
+  --accent-deep:#685535;
+  --accent-tint:#f0e9d8; --accent-tint-2:#e7ddc6;
+  --danger:#a95b3f; --on-accent:#fffdf6;
+  --seg-track:#eeebe1; --seg-thumb:#ffffff;
+  --shadow-card:0 1px 2px rgba(70,60,40,.06);
+  --shadow-pop:0 12px 26px -16px rgba(70,60,40,.4);
+}
+body[data-theme="sand"]{
+  --sidebar:#f8efdb;
+  --surface:#fffbf1; --surface-2:#f5ebd6; --surface-3:#eee0c4;
+  --ink:#3a3123; --ink-soft:#6d5f49; --ink-mute:#a3937a;
+  --line:#e6d8bd; --line-soft:#efe4ce;
+  --accent-deep:#845e2e;
+  --accent-tint:#f3e5cc; --accent-tint-2:#ebd9b8;
+  --danger:#b05f3c; --on-accent:#fffaf0;
+  --seg-track:#eee1c9; --seg-thumb:#fffbf1;
+  --shadow-card:0 1px 2px rgba(90,70,40,.09);
+  --shadow-pop:0 12px 26px -16px rgba(90,70,40,.48);
+}
+body[data-theme="night"]{
+  --sidebar:#19181d;
+  --surface:#24232b; --surface-2:#1e1d23; --surface-3:#2e2d37;
+  --ink:#e9e3d7; --ink-soft:#b3ac9e; --ink-mute:#817a6d;
+  --line:#35333d; --line-soft:#2a2931;
+  --accent-deep:#efcf9d;
+  --accent-tint:rgba(216,173,114,.13); --accent-tint-2:rgba(216,173,114,.22);
+  --danger:#e09373; --on-accent:#1a1712;
+  --seg-track:#201f26; --seg-thumb:#31303a;
+  --shadow-card:0 1px 3px rgba(0,0,0,.45);
+  --shadow-pop:0 14px 30px -18px rgba(0,0,0,.85);
+  --cover-s1:32%; --cover-l1:28%; --cover-s2:30%; --cover-l2:19%;
+  --cover-ink:hsl(var(--h,30) 58% 80%);
+}
+
+/* =========================================================
+   2. BASE
+   ========================================================= */
+*,*::before,*::after{box-sizing:border-box;}
+html{-webkit-text-size-adjust:100%;}
+body{
+  margin:0; min-height:100vh; background:var(--bg); color:var(--text);
+  font-family:'Readex Pro','Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+  -webkit-font-smoothing:antialiased;
+  transition:background-color .45s var(--ease), color .45s var(--ease);
+}
+*{scrollbar-width:thin;scrollbar-color:var(--border) transparent;}
+::-webkit-scrollbar{width:9px;height:9px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:99px;border:2px solid var(--bg);}
+::-webkit-scrollbar-thumb:hover{background:var(--muted);}
+button{font-family:inherit;}
+[hidden]{display:none !important;}
+
+/* =========================================================
+   3. PROGRESS BAR
+   ========================================================= */
+.progress-track{position:fixed;inset:0 0 auto 0;height:3px;z-index:90;pointer-events:none;transition:opacity .35s var(--ease);}
+.progress-bar{height:100%;width:0;background:var(--accent);transition:width .09s linear, background-color .45s var(--ease);}
+html[dir="rtl"] .progress-bar{margin-inline-start:auto;}
+
+/* =========================================================
+   4. HEADER
+   ========================================================= */
+.topbar{
+  position:fixed;inset:0 0 auto 0;z-index:85;
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:9px 16px;
+  background:var(--bg);
+  background:color-mix(in srgb, var(--bg) 82%, transparent);
+  -webkit-backdrop-filter:blur(16px) saturate(1.15);
+  backdrop-filter:blur(16px) saturate(1.15);
+  border-bottom:1px solid var(--border);
+  transition:transform .4s var(--ease), opacity .3s var(--ease),
+             background-color .45s var(--ease), border-color .45s var(--ease);
+  will-change:transform;
+}
+.topbar.is-hidden{transform:translateY(-115%);}
+.topbar__group{display:flex;align-items:center;gap:6px;min-width:0;}
+.topbar__group--start{flex:1 1 auto;min-width:0;}
+.topbar__group--end{flex:0 0 auto;}
+
+.doc-title{
+  font-size:14px;font-weight:500;letter-spacing:-.005em;color:var(--text);
+  max-width:30vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;opacity:.9;
+}
+.dirty-dot{
+  display:inline-block;width:8px;height:8px;border-radius:50%;
+  background:var(--accent);margin-inline-start:6px;vertical-align:middle;
+  opacity:0;transform:scale(.4);transition:opacity .2s, transform .2s;
+}
+.dirty-dot.is-visible{opacity:1;transform:scale(1);}
+
+.icon-btn{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:36px;height:36px;padding:0;border:1px solid transparent;border-radius:10px;
+  background:transparent;color:var(--muted);cursor:pointer;
+  transition:background-color .2s, color .2s, transform .2s;
+}
+.icon-btn:hover{background:var(--hover);color:var(--text);}
+.icon-btn:active{transform:scale(.94);}
+.icon-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+.icon-btn svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;}
+.icon-btn--sm{width:28px;height:28px;border-radius:8px;}
+.icon-btn--sm svg{width:15px;height:15px;}
+.icon-btn--text{font-size:13px;font-weight:600;letter-spacing:-.02em;}
+.icon-btn.is-on{background:var(--accent-soft);color:var(--text);}
+.icon-btn[disabled]{opacity:.35;pointer-events:none;}
+
+.stepper{display:flex;align-items:center;gap:2px;padding:2px;border-radius:11px;background:var(--hover);}
+.stepper__btn{
+  border:none;background:transparent;color:var(--muted);font-size:13px;font-weight:600;
+  padding:5px 8px;border-radius:8px;cursor:pointer;transition:background-color .2s, color .2s;
+}
+.stepper__btn:hover{background:var(--paper);color:var(--text);}
+.stepper__btn:active{transform:scale(.95);}
+.stepper__btn:focus-visible{outline:2px solid var(--accent);outline-offset:1px;}
+.stepper__value{font-size:11.5px;font-variant-numeric:tabular-nums;color:var(--muted);min-width:38px;text-align:center;user-select:none;}
+
+.theme-dots{display:flex;align-items:center;gap:7px;padding:0 4px;}
+.theme-dot{width:18px;height:18px;padding:0;border-radius:50%;border:1.5px solid var(--border);cursor:pointer;transition:transform .2s var(--ease), box-shadow .2s var(--ease);}
+.theme-dot:hover{transform:scale(1.14);}
+.theme-dot:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+.theme-dot--ivory{background:#F5F3EE;}
+.theme-dot--sand{background:#EFE7D6;}
+.theme-dot--night{background:#1C1B19;}
+.theme-dot.is-active{box-shadow:0 0 0 2px var(--bg), 0 0 0 3.5px var(--accent);}
+
+/* =========================================================
+   5. SIDEBAR — هيكل ثابت (الطبقة الخارجية)
+      المحتوى الداخلي (العلامة/الأزرار/التبويبات/الشجرة/المكتبة/المحفوظة)
+      بتنسيق التصميم الجديد في القسم 13b
+   ========================================================= */
+.sidebar{
+  position:fixed;top:0;bottom:0;left:0;width:var(--side-w,300px);z-index:70;
+  display:flex;flex-direction:column;min-height:0;
+  background:var(--sidebar);border-right:1px solid var(--border);
+  transform:translateX(-100%);
+  transition:transform .42s var(--ease), opacity .3s var(--ease),
+             background-color .45s var(--ease), border-color .45s var(--ease);
+  will-change:transform;
+}
+body[data-sidebar="right"] .sidebar{
+  left:auto;right:0;border-right:none;border-left:1px solid var(--border);
+  transform:translateX(100%);
+}
+body.sidebar-open .sidebar{transform:translateX(0);}
+
+/* مقبض سحب حافة القائمة — تكبير/تصغير العرض بالسحب (يوضع عند الحافة الداخلية) */
+.side-resizer{
+  position:absolute;top:0;bottom:0;width:9px;z-index:8;
+  cursor:col-resize;background:transparent;
+  transition:background-color .15s ease;
+  touch-action:none;
+}
+body[data-sidebar="left"] .side-resizer{left:100%;}
+body[data-sidebar="right"] .side-resizer{right:100%;}
+.side-resizer:hover,.side-resizer.is-dragging{background:color-mix(in srgb,var(--accent) 40%,transparent);}
+body.sidebar-resizing{cursor:col-resize;user-select:none;}
+
+/* قائمة اختصارات لوحة المفاتيح (تظهر/تخفى بزر «اختصارات» أسفل القائمة) */
+.sidebar__foot{display:flex;flex-direction:column;gap:5px;padding:10px 6px 2px;border-top:1px solid var(--line);}
+.sidebar__foot.is-hidden{display:none;}
+.shortcut-row{display:flex;align-items:center;justify-content:space-between;font-size:11px;color:var(--ink-soft);}
+.shortcut-row kbd{
+  font-family:inherit;font-size:10px;padding:1px 5px;border-radius:5px;
+  border:1px solid var(--line);background:var(--surface);color:var(--ink);
+  margin-inline-end:2px;
+}
+
+/* دليل المارك داون */
+.md-guide{
+  position:fixed;z-index:95;width:262px;max-width:calc(100vw - 24px);
+  background:var(--paper);border:1px solid var(--border);border-radius:14px;
+  box-shadow:var(--shadow);padding:14px;display:none;flex-direction:column;gap:8px;
+  opacity:0;transform:translateY(-6px);transition:opacity .2s var(--ease), transform .2s var(--ease);
+}
+.md-guide.is-open{display:flex;opacity:1;transform:translateY(0);}
+.md-guide__title{font-size:12px;font-weight:700;color:var(--text);}
+.md-guide__copy-all{
+  display:flex;align-items:center;justify-content:center;gap:6px;
+  width:100%;padding:7px 10px;border:1px solid var(--accent);border-radius:9px;
+  background:var(--accent-soft);color:var(--text);cursor:pointer;
+  font-family:inherit;font-size:12px;font-weight:600;
+  transition:background-color .2s, transform .2s;
+}
+.md-guide__copy-all:hover{background:var(--accent);color:#fff;}
+.md-guide__copy-all:active{transform:scale(.98);}
+.md-guide__copy-all:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+.md-guide__list{display:flex;flex-direction:column;gap:5px;max-height:min(320px, 50vh);overflow-y:auto;}
+.md-guide__row{display:flex;align-items:center;gap:8px;}
+.md-guide__sample{
+  flex:1;font-size:11.5px;background:var(--hover);border-radius:8px;
+  padding:5px 8px;font-family:ui-monospace,'Cascadia Mono',monospace;
+  color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;direction:ltr;text-align:left;
+}
+.md-guide__desc{font-size:10px;color:var(--muted);margin-top:2px;}
+.md-guide__copy{
+  flex:0 0 auto;width:26px;height:26px;padding:0;border:1px solid var(--border);border-radius:8px;
+  background:transparent;color:var(--muted);cursor:pointer;
+  display:inline-flex;align-items:center;justify-content:center;
+  transition:background-color .15s, color .15s, border-color .15s;
+}
+.md-guide__copy:hover{background:var(--hover);color:var(--text);border-color:var(--accent);}
+.md-guide__copy svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;}
+
+.scrim{position:fixed;inset:0;z-index:65;display:none;background:rgba(0,0,0,.34);opacity:0;pointer-events:none;transition:opacity .3s var(--ease);}
+
+/* =========================================================
+   6. READING CANVAS
+   ========================================================= */
+.reader{
+  padding:118px 24px 170px;
+  padding-left:calc(24px + var(--pad-start));
+  padding-right:calc(24px + var(--pad-end));
+  transition:padding .42s var(--ease);
+}
+body .paper,body .editor-area{font-family:var(--reading-font, sans-serif)!important;}
+.paper{
+  max-width:min(var(--rw),100%);
+  margin:0 auto;
+  padding:48px 64px;
+  background:var(--paper);
+  border:1px solid var(--border);
+  border-radius:18px;
+  box-shadow:var(--shadow);
+  font-family:'Readex Pro','Inter',system-ui,sans-serif;
+  font-size:var(--reading-size,20px);
+  line-height:var(--line-height,1.8);
+  letter-spacing:-.003em;
+  color:var(--text);
+  overflow-wrap:break-word;
+  transition:max-width .45s var(--ease), line-height .3s var(--ease),
+             background-color .45s var(--ease), border-color .45s var(--ease),
+             box-shadow .45s var(--ease), font-size .18s var(--ease);
+}
+body[data-font="serif"] .paper{
+  font-family:'Lora','Noto Naskh Arabic','Readex Pro',Georgia,serif;
+  letter-spacing:0;
+}
+body[data-font="serif"] .paper :is(code,pre){
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+
+@media (min-width:900px){
+  body:not(.sidebar-open) .paper,
+  body:not(.sidebar-open) .editor-wrap,
+  body.focus-mode .paper,
+  body.focus-mode .editor-wrap{ max-width:var(--rw-expanded); }
+}
+
+/* =========================================================
+   7. MARKDOWN TYPOGRAPHY
+   ========================================================= */
+.paper > *:first-child{margin-top:0;}
+.paper > *:last-child{margin-bottom:0;}
+
+.paper h1,.paper h2,.paper h3,.paper h4,.paper h5,.paper h6{
+  font-weight:600;line-height:1.35;letter-spacing:-.01em;color:var(--text);
+  margin:1.7em 0 .6em;
+  scroll-margin-top:80px;
+}
+.paper h1{font-size:1.65em;}
+.paper h2{font-size:1.35em;}
+.paper h3{font-size:1.15em;}
+.paper h4,.paper h5,.paper h6{font-size:1em;}
+
+.paper p{margin:0 0 1.25em;text-align:start;}
+.paper p:last-child{margin-bottom:0;}
+
+.paper ul,.paper ol{margin:0 0 1.25em;padding-inline-start:1.55em;}
+.paper li{margin:0 0 .5em;text-align:start;}
+.paper li > ul,.paper li > ol{margin:.5em 0 0;}
+.paper li::marker{color:var(--muted);}
+
+.paper li.md-task{list-style:none;margin-inline-start:-1.4em;}
+.paper li.md-task label{display:inline-flex;align-items:flex-start;gap:.55em;}
+/* مربّع المهمة المرسوم: عنصر عادي بذوق CSS — الحقول الأصلية يلغيها Chrome
+   داخل contenteditable، وهذا يبقى كما نضبطه ويكتب حالته في المصدر */
+.paper li.md-task .md-check{
+  flex:0 0 auto;margin-top:.42em;width:.95em;height:.95em;border-radius:3px;
+  border:1.5px solid var(--muted);cursor:pointer;display:inline-block;
+  position:relative;transition:background-color .12s ease,border-color .12s ease;
+}
+.paper li.md-task .md-check:hover{border-color:var(--accent);transform:scale(1.15);}
+.paper li.md-task .md-check[aria-checked="true"]{background:var(--accent);border-color:var(--accent);}
+.paper li.md-task .md-check[aria-checked="true"]::after{
+  content:'✓';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  color:#fff;font-size:.75em;font-weight:700;line-height:1;
+}
+.paper li.md-task li.md-task{margin-inline-start:.6em;}
+
+.paper blockquote{
+  margin:0 0 1.25em;padding:.15em 1.1em;
+  border-inline-start:3px solid var(--accent);
+  color:var(--muted);
+}
+.paper blockquote p:last-child{margin-bottom:0;}
+
+.paper pre{
+  margin:0 0 1.25em;padding:14px 16px;border-radius:10px;
+  background:var(--hover);
+  background:color-mix(in srgb, var(--text) 6%, var(--paper));
+  border:1px solid var(--border);
+  /* لا تمرير أفقي: الكود يلتف والتمرير عمودي فقط */
+  overflow-x:hidden;white-space:pre-wrap;overflow-wrap:anywhere;direction:ltr;text-align:start;
+}
+.paper pre code{
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  font-size:.82em;line-height:1.6;background:none;padding:0;border:none;border-radius:0;
+}
+.paper code{
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  font-size:.86em;
+  background:var(--hover);
+  background:color-mix(in srgb, var(--text) 7%, var(--paper));
+  padding:.12em .4em;border-radius:5px;
+}
+
+.paper a{color:var(--accent);text-decoration:underline;text-underline-offset:2px;text-decoration-thickness:1px;}
+.paper a:hover{text-decoration-thickness:2px;}
+
+.paper hr{border:0;border-top:1px solid var(--border);margin:2.2em 0;}
+
+.paper img{max-width:100%;height:auto;border-radius:10px;display:block;margin:0 0 1.25em;}
+
+.paper .md-table-wrap{overflow-x:auto;margin:0 0 1.25em;}
+.paper table{border-collapse:collapse;width:100%;font-size:.92em;}
+.paper th,.paper td{border:1px solid var(--border);padding:.5em .8em;text-align:start;vertical-align:top;}
+.paper th{
+  background:var(--hover);
+  background:color-mix(in srgb, var(--text) 5%, var(--paper));
+  font-weight:600;
+}
+.paper del{color:var(--muted);}
+
+/* Plain-text mode (ملفات نصية غير Markdown) */
+.paper .md-plain{white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;margin:0;text-align:start;}
+.paper-empty{color:var(--muted);text-align:center;padding:90px 24px;font-size:.95em;}
+
+mark.search-hit{
+  background:var(--accent-soft);
+  color:inherit;
+  border-radius:2px;
+  padding:0;
+  transition:background-color .15s;
+}
+mark.search-hit.is-current{
+  background:var(--accent);
+  color:var(--bg);
+}
