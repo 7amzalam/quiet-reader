@@ -1,0 +1,1210 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-theme="ivory">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiet Reader — Read deeply. Write freely.</title>
+<meta name="description" content="A beautiful, distraction-free workspace for reading PDFs, writing Markdown, and building your personal vocabulary. Free, open source, and designed to work offline.">
+<link rel="canonical" href="https://7amzalam.github.io/quiet-reader/">
+<meta property="og:title" content="Quiet Reader — Read deeply. Write freely.">
+<meta property="og:description" content="A beautiful, distraction-free workspace for reading PDFs, writing Markdown, and building your personal vocabulary.">
+<meta property="og:url" content="https://7amzalam.github.io/quiet-reader/">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%23EDE6D8'/><path d='M9 8h9c2.5 0 4 1.5 4 4v12c0 .6-.4 1-1 1H13c-2.5 0-4-1.5-4-4V8z' fill='none' stroke='%2320201E' stroke-width='1.8'/><path d='M12 12h7M12 16h5' stroke='%2320201E' stroke-width='1.6' stroke-linecap='round'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --font-sans:'Inter','IBM Plex Sans Arabic',system-ui,-apple-system,sans-serif;
+  --font-serif:'Newsreader','IBM Plex Sans Arabic',Georgia,serif;
+  --bg:#F5F3EE; --surface:#FCFBF8; --surface-2:#EDE6D8;
+  --text:#20201E; --text-2:#71716B; --border:#DEDCD5;
+  --accent:#0071E3; --accent-hover:#005BB5; --accent-soft:rgba(0,113,227,.08);
+  --shadow-sm:0 1px 2px rgba(32,32,30,.04),0 1px 3px rgba(32,32,30,.06);
+  --shadow-md:0 4px 12px rgba(32,32,30,.06),0 12px 28px rgba(32,32,30,.08);
+  --shadow-lg:0 12px 32px rgba(32,32,30,.10),0 32px 64px rgba(32,32,30,.12);
+  --radius:10px; --radius-lg:16px; --max:1120px;
+  --nav-h:60px;
+}
+[data-theme="sand"]{
+  --bg:#EDE6D8; --surface:#F7F2E8; --surface-2:#E3DAC8;
+  --text:#1F1D19; --text-2:#6B655B; --border:#D5CCBB;
+}
+[data-theme="night"]{
+  --bg:#171818; --surface:#1E1F1F; --surface-2:#262828;
+  --text:#F0EEE9; --text-2:#9B9B94; --border:#333535;
+  --accent:#4DA3FF; --accent-hover:#6DB5FF; --accent-soft:rgba(77,163,255,.10);
+  --shadow-sm:0 1px 2px rgba(0,0,0,.3); --shadow-md:0 4px 12px rgba(0,0,0,.3);
+  --shadow-lg:0 12px 32px rgba(0,0,0,.4);
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:calc(var(--nav-h) + 24px)}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.001ms!important;transition-duration:.001ms!important}}
+body{
+  margin:0;font-family:var(--font-sans);background:var(--bg);color:var(--text);
+  font-size:16px;line-height:1.65;-webkit-font-smoothing:antialiased;
+  transition:background .35s ease,color .35s ease;
+  overflow-x:hidden;
+}
+body[dir="rtl"]{font-family:'IBM Plex Sans Arabic',var(--font-sans)}
+img,svg{display:block;max-width:100%}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+button{font:inherit;cursor:pointer;border:none;background:none;color:inherit}
+h1,h2,h3,h4{line-height:1.15;letter-spacing:-.025em;margin:0;font-weight:600}
+p{margin:0}
+.serif{font-family:var(--font-serif);font-weight:400;letter-spacing:-.01em}
+.wrap{max-width:var(--max);margin:0 auto;padding:0 24px}
+@media(max-width:600px){.wrap{padding:0 18px}}
+
+/* ---------- NAV ---------- */
+.nav{
+  position:sticky;top:0;z-index:100;height:var(--nav-h);
+  background:color-mix(in srgb,var(--bg) 82%,transparent);
+  backdrop-filter:blur(18px) saturate(1.2);
+  -webkit-backdrop-filter:blur(18px) saturate(1.2);
+  border-bottom:1px solid transparent;
+  transition:border-color .3s ease,background .3s ease;
+}
+.nav.scrolled{border-bottom-color:var(--border)}
+.nav-inner{max-width:var(--max);margin:0 auto;padding:0 24px;height:100%;display:flex;align-items:center;gap:8px}
+.brand{display:flex;align-items:center;gap:9px;font-weight:600;font-size:15px;letter-spacing:-.02em;color:var(--text);text-decoration:none;margin-right:auto}
+.brand:hover{text-decoration:none}
+.brand-mark{width:26px;height:26px;border-radius:7px;background:var(--surface-2);display:grid;place-items:center;border:1px solid var(--border)}
+.brand-mark svg{width:15px;height:15px;stroke:var(--text);stroke-width:1.8;fill:none}
+.nav-links{display:flex;align-items:center;gap:2px}
+.nav-links a{padding:7px 11px;font-size:13.5px;font-weight:500;color:var(--text-2);border-radius:7px;text-decoration:none;transition:color .2s,background .2s}
+.nav-links a:hover{color:var(--text);background:var(--surface-2);text-decoration:none}
+.nav-actions{display:flex;align-items:center;gap:5px;margin-left:6px}
+.icon-btn{width:34px;height:34px;border-radius:8px;display:grid;place-items:center;color:var(--text-2);transition:color .2s,background .2s}
+.icon-btn:hover{color:var(--text);background:var(--surface-2)}
+.icon-btn svg{width:17px;height:17px;stroke:currentColor;stroke-width:1.7;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.lang-btn{font-size:12.5px;font-weight:600;width:auto;padding:0 10px;letter-spacing:.02em}
+.menu-toggle{display:none}
+@media(max-width:860px){
+  .nav-links{display:none;position:absolute;top:var(--nav-h);left:0;right:0;background:var(--surface);border-bottom:1px solid var(--border);flex-direction:column;align-items:stretch;padding:8px 16px 12px;gap:2px;box-shadow:var(--shadow-md)}
+  .nav-links.open{display:flex}
+  .nav-links a{padding:11px 12px;font-size:15px}
+  .menu-toggle{display:grid}
+  .nav-actions{margin-left:0}
+}
+
+/* ---------- HERO ---------- */
+.hero{padding:72px 0 0;position:relative;overflow:hidden}
+.hero-copy{max-width:640px;margin:0 auto;text-align:center;position:relative;z-index:2}
+.eyebrow{display:inline-flex;align-items:center;gap:7px;font-size:11.5px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--text-2);background:var(--surface);border:1px solid var(--border);padding:5px 11px;border-radius:100px;margin-bottom:26px}
+.eyebrow .dot{width:6px;height:6px;border-radius:50%;background:var(--accent)}
+h1{font-size:clamp(38px,6vw,64px);font-weight:600;letter-spacing:-.035em;line-height:1.05}
+h1 .serif{font-weight:400;letter-spacing:-.025em}
+.hero-sub{margin:22px auto 0;font-size:17px;line-height:1.7;color:var(--text-2);max-width:560px}
+.hero-cta{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:32px}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  padding:12px 22px;border-radius:9px;font-size:14.5px;font-weight:600;
+  letter-spacing:-.01em;text-decoration:none;transition:transform .18s ease,background .2s,box-shadow .2s,color .2s;
+  border:1px solid transparent;white-space:nowrap;
+}
+.btn:hover{text-decoration:none;transform:translateY(-1px)}
+.btn:active{transform:translateY(0)}
+.btn-primary{background:var(--text);color:var(--bg)}
+.btn-primary:hover{background:var(--text);box-shadow:var(--shadow-md)}
+.btn-secondary{background:var(--surface);color:var(--text);border-color:var(--border);box-shadow:var(--shadow-sm)}
+.btn-secondary:hover{background:var(--surface-2)}
+.btn-ghost{background:transparent;color:var(--text-2);padding:12px 14px}
+.btn-ghost:hover{color:var(--text)}
+.btn svg{width:16px;height:16px;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.hero-meta{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 18px;margin-top:18px;font-size:12.5px;color:var(--text-2)}
+.hero-meta span{display:inline-flex;align-items:center;gap:5px}
+.hero-meta svg{width:13px;height:13px;stroke:currentColor;stroke-width:1.7;fill:none;stroke-linecap:round;stroke-linejoin:round}
+
+/* App window preview */
+.hero-visual{margin-top:56px;position:relative;z-index:1;perspective:1600px}
+.app-window{
+  max-width:980px;margin:0 auto;background:var(--surface);border:1px solid var(--border);
+  border-radius:14px;box-shadow:var(--shadow-lg);overflow:hidden;
+  transform:rotateX(1.2deg);transform-origin:center bottom;
+  transition:transform .6s cubic-bezier(.22,1,.36,1);
+}
+.hero-visual:hover .app-window{transform:rotateX(0deg)}
+.app-chrome{display:flex;align-items:center;gap:10px;padding:9px 14px;background:var(--surface-2);border-bottom:1px solid var(--border)}
+.app-dots{display:flex;gap:6px}
+.app-dots i{width:10px;height:10px;border-radius:50%;background:var(--border);display:block}
+.app-dots i:nth-child(1){background:#E8786E}.app-dots i:nth-child(2){background:#E6C05A}.app-dots i:nth-child(3){background:#6BBF7A}
+.app-title{font-size:11.5px;font-weight:500;color:var(--text-2);margin:0 auto;letter-spacing:.01em}
+.app-toolbar{display:flex;align-items:center;gap:4px;padding:6px 12px;border-bottom:1px solid var(--border);background:var(--surface);overflow-x:auto;scrollbar-width:none}
+.app-toolbar::-webkit-scrollbar{display:none}
+.app-toolbar .tool{display:inline-flex;align-items:center;gap:5px;padding:5px 9px;border-radius:6px;font-size:11px;font-weight:500;color:var(--text-2);white-space:nowrap}
+.app-toolbar .tool svg{width:13px;height:13px;stroke:currentColor;stroke-width:1.7;fill:none}
+.app-toolbar .tool.active{background:var(--surface-2);color:var(--text)}
+.app-body{display:grid;grid-template-columns:220px 1fr;min-height:430px}
+@media(max-width:720px){.app-body{grid-template-columns:1fr}.app-side{display:none}}
+.app-side{border-right:1px solid var(--border);padding:12px;background:var(--bg);display:flex;flex-direction:column;gap:10px}
+[dir="rtl"] .app-side{border-right:none;border-left:1px solid var(--border)}
+.app-side .search{display:flex;align-items:center;gap:6px;padding:6px 9px;border:1px solid var(--border);border-radius:7px;background:var(--surface);font-size:11px;color:var(--text-2)}
+.app-side .search svg{width:13px;height:13px;stroke:currentColor;stroke-width:1.6;fill:none}
+.side-item{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:6px;font-size:11.5px;color:var(--text-2);font-weight:500}
+.side-item.active{background:var(--surface-2);color:var(--text)}
+.side-item svg{width:13px;height:13px;stroke:currentColor;stroke-width:1.6;fill:none;flex-shrink:0}
+.side-group{margin-top:4px;font-size:10px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--text-2);padding:0 8px}
+.app-doc{padding:30px 36px;background:var(--surface);overflow:hidden}
+@media(max-width:600px){.app-doc{padding:22px 18px}}
+.doc-heading{font-size:clamp(18px,3vw,26px);font-weight:600;letter-spacing:-.02em;margin-bottom:6px}
+.doc-sub{font-size:13px;color:var(--text-2);margin-bottom:20px;line-height:1.6}
+.doc-rule{height:2px;background:var(--accent);width:36px;margin-bottom:18px;border-radius:2px}
+.vocab-line{font-size:14px;line-height:2;color:var(--text)}
+.vocab-word{border-bottom:1.5px solid var(--accent);cursor:pointer;font-weight:500;transition:color .2s,background .2s;padding:1px 2px;border-radius:3px}
+.vocab-word:hover,.vocab-word.open{background:var(--accent-soft);color:var(--accent)}
+.vocab-meaning{display:none;font-size:12px;color:var(--accent);font-weight:500;margin:0 4px}
+.vocab-word.open+.vocab-meaning{display:inline}
+.doc-table{width:100%;border-collapse:collapse;margin:18px 0;font-size:12.5px}
+.doc-table th,.doc-table td{border:1px solid var(--border);padding:7px 10px;text-align:left;vertical-align:top}
+[dir="rtl"] .doc-table th,[dir="rtl"] .doc-table td{text-align:right}
+.doc-table th{background:var(--surface-2);font-weight:600;font-size:11px;color:var(--text-2)}
+.doc-table td{color:var(--text)}
+.doc-note{font-size:11.5px;color:var(--text-2);border-inline-start:2px solid var(--accent);padding-inline-start:12px;margin-top:16px;line-height:1.6}
+
+/* ---------- SECTIONS ---------- */
+section{padding:96px 0}
+@media(max-width:600px){section{padding:64px 0}}
+.section-head{max-width:640px;margin-bottom:48px}
+.section-head.center{margin-inline:auto;text-align:center}
+.kicker{font-size:11.5px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);margin-bottom:12px}
+h2{font-size:clamp(28px,4vw,42px);letter-spacing:-.03em}
+.section-head p{margin-top:14px;color:var(--text-2);font-size:16.5px;line-height:1.7}
+
+/* Feature alternating */
+.feature{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center}
+.feature.reverse .feature-visual{order:-1}
+@media(max-width:860px){.feature{grid-template-columns:1fr;gap:32px}.feature.reverse .feature-visual{order:0}}
+.feature + .feature{margin-top:88px}
+.feature h3{font-size:clamp(22px,3vw,30px);letter-spacing:-.025em;margin-bottom:14px}
+.feature p{color:var(--text-2);font-size:15.5px;line-height:1.75;margin-bottom:18px}
+.feature-list{list-style:none;padding:0;margin:0;display:grid;gap:9px}
+.feature-list li{display:flex;align-items:flex-start;gap:9px;font-size:14px;color:var(--text-2);line-height:1.55}
+.feature-list svg{width:15px;height:15px;stroke:var(--accent);stroke-width:2;fill:none;flex-shrink:0;margin-top:3px}
+.feature-visual{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:20px;box-shadow:var(--shadow-md)}
+.mini-doc{background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:20px;font-size:12.5px;line-height:1.8;color:var(--text)}
+.mini-doc .hl{background:var(--accent-soft);color:var(--accent);padding:1px 4px;border-radius:4px;font-weight:500}
+.mini-doc .muted{color:var(--text-2)}
+.mini-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--border);font-size:12px}
+.mini-row:last-child{border-bottom:none}
+.mini-row .tag{font-size:10px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--text-2);background:var(--surface-2);padding:2px 7px;border-radius:100px}
+.mini-row .name{font-weight:500;color:var(--text)}
+.mini-row .meta{color:var(--text-2);font-size:11px}
+
+/* ---------- SHOWCASE ---------- */
+.showcase{background:var(--surface);border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+.showcase-tabs{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:24px;background:var(--bg);border:1px solid var(--border);padding:4px;border-radius:11px;width:fit-content}
+.showcase-tabs button{padding:8px 15px;border-radius:8px;font-size:13.5px;font-weight:500;color:var(--text-2);transition:background .2s,color .2s}
+.showcase-tabs button.active{background:var(--surface);color:var(--text);box-shadow:var(--shadow-sm)}
+.showcase-themes{display:flex;align-items:center;gap:8px;margin-left:auto}
+.theme-dot{width:22px;height:22px;border-radius:50%;border:2px solid var(--border);cursor:pointer;transition:transform .18s,border-color .2s}
+.theme-dot:hover{transform:scale(1.12)}
+.theme-dot.active{border-color:var(--accent)}
+.theme-dot[data-t="ivory"]{background:#F5F3EE}
+.theme-dot[data-t="sand"]{background:#EDE6D8}
+.theme-dot[data-t="night"]{background:#171818}
+.showcase-bar{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-bottom:24px}
+.showcase-panel{display:none;animation:fadeUp .35s ease}
+.showcase-panel.active{display:block}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.showcase-stage{background:var(--bg);border:1px solid var(--border);border-radius:var(--radius-lg);padding:22px;box-shadow:var(--shadow-md)}
+.showcase-copy{margin-top:18px;display:flex;flex-wrap:wrap;gap:8px 24px;font-size:13.5px;color:var(--text-2)}
+.showcase-copy strong{color:var(--text);font-weight:600}
+
+/* ---------- DOWNLOAD ---------- */
+.download-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+@media(max-width:860px){.download-grid{grid-template-columns:1fr}}
+.dl-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:24px;box-shadow:var(--shadow-sm);display:flex;flex-direction:column;gap:16px;transition:border-color .25s,box-shadow .25s}
+.dl-card:hover{border-color:color-mix(in srgb,var(--accent) 35%,var(--border));box-shadow:var(--shadow-md)}
+.dl-card.recommended{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent),var(--shadow-md)}
+.dl-head{display:flex;align-items:center;gap:11px}
+.dl-icon{width:40px;height:40px;border-radius:10px;background:var(--surface-2);display:grid;place-items:center;flex-shrink:0}
+.dl-icon svg{width:21px;height:21px;stroke:var(--text);stroke-width:1.6;fill:none}
+.dl-name{font-size:15px;font-weight:600}
+.dl-arch{font-size:11.5px;color:var(--text-2)}
+.dl-main .btn{width:100%}
+.dl-formats{display:flex;flex-direction:column;gap:6px}
+.dl-format{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 10px;border:1px solid var(--border);border-radius:7px;font-size:12px;color:var(--text-2);background:var(--bg)}
+.dl-format .fname{font-weight:500;color:var(--text);font-family:ui-monospace,'SF Mono',monospace;font-size:11px;word-break:break-all}
+.dl-format .fsize{font-size:11px;white-space:nowrap;color:var(--text-2)}
+.dl-format a{font-size:11.5px;font-weight:600;white-space:nowrap}
+.dl-unavailable{font-size:11.5px;color:var(--text-2);font-style:italic}
+.dl-note{font-size:12px;color:var(--text-2);margin-top:14px;text-align:center}
+.dl-secondary{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 20px;margin-top:22px;font-size:13px}
+.dl-secondary a{color:var(--text-2);font-weight:500}
+.dl-secondary a:hover{color:var(--accent)}
+.version-pill{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:600;color:var(--text-2);background:var(--surface);border:1px solid var(--border);padding:4px 10px;border-radius:100px}
+.version-pill .live{width:6px;height:6px;border-radius:50%;background:#5BBF6A}
+
+/* ---------- OPEN SOURCE ---------- */
+.os-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;max-width:720px;margin:0 auto}
+@media(max-width:600px){.os-grid{grid-template-columns:1fr}}
+.os-link{display:flex;align-items:center;gap:12px;padding:16px;background:var(--surface);border:1px solid var(--border);border-radius:12px;text-decoration:none;transition:border-color .2s,transform .18s}
+.os-link:hover{text-decoration:none;border-color:var(--accent);transform:translateY(-2px)}
+.os-link svg{width:20px;height:20px;stroke:var(--text-2);stroke-width:1.6;fill:none;flex-shrink:0}
+.os-link .t{font-size:14px;font-weight:600;color:var(--text)}
+.os-link .d{font-size:11.5px;color:var(--text-2)}
+
+/* ---------- FAQ ---------- */
+.faq{max-width:720px;margin:0 auto;display:grid;gap:8px}
+.faq details{background:var(--surface);border:1px solid var(--border);border-radius:11px;overflow:hidden;transition:border-color .2s}
+.faq details[open]{border-color:color-mix(in srgb,var(--accent) 30%,var(--border))}
+.faq summary{padding:16px 20px;font-size:14.5px;font-weight:600;cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:'+';font-size:18px;font-weight:400;color:var(--text-2);line-height:1;transition:transform .2s}
+.faq details[open] summary::after{transform:rotate(45deg)}
+.faq .faq-a{padding:0 20px 18px;font-size:14px;line-height:1.7;color:var(--text-2)}
+.faq .faq-a code{background:var(--surface-2);padding:1px 5px;border-radius:4px;font-size:12.5px;color:var(--text)}
+
+/* ---------- FOOTER ---------- */
+footer{border-top:1px solid var(--border);padding:44px 0 36px;background:var(--surface)}
+.foot-top{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:28px;margin-bottom:32px}
+.foot-brand{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.foot-brand .brand-mark{width:28px;height:28px}
+.foot-brand span{font-weight:600;font-size:15px}
+.foot-desc{font-size:13px;color:var(--text-2);max-width:320px;line-height:1.65}
+.foot-cols{display:flex;flex-wrap:wrap;gap:36px}
+.foot-col h4{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--text-2);margin-bottom:10px}
+.foot-col a{display:block;font-size:13px;color:var(--text-2);padding:3px 0;text-decoration:none}
+.foot-col a:hover{color:var(--accent);text-decoration:none}
+.foot-bottom{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding-top:22px;border-top:1px solid var(--border);font-size:12px;color:var(--text-2)}
+.foot-bottom .closing{font-family:var(--font-serif);font-style:italic;font-size:13.5px}
+.foot-controls{display:flex;align-items:center;gap:6px}
+.foot-controls select{font:inherit;font-size:12px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:4px 8px;cursor:pointer}
+
+/* utility */
+.reveal{opacity:0;transform:translateY(16px);transition:opacity .6s ease,transform .6s cubic-bezier(.22,1,.36,1)}
+.reveal.in{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none}}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<header class="nav" id="nav">
+  <div class="nav-inner">
+    <a href="#" class="brand" aria-label="Quiet Reader home">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M6 4h8a4 4 0 0 1 4 4v12H10a4 4 0 0 1-4-4V4z"/><path d="M9 9h6M9 13h4"/></svg>
+      </span>
+      Quiet Reader
+    </a>
+    <nav class="nav-links" id="navLinks" aria-label="Primary">
+      <a href="#features" data-i18n="nav.features">Features</a>
+      <a href="#preview" data-i18n="nav.preview">Preview</a>
+      <a href="#download" data-i18n="nav.download">Download</a>
+      <a href="https://github.com/7amzalam/quiet-reader" target="_blank" rel="noopener">GitHub</a>
+    </nav>
+    <div class="nav-actions">
+      <button class="icon-btn lang-btn" id="langToggle" aria-label="Switch language">ع</button>
+      <button class="icon-btn" id="themeToggle" aria-label="Toggle theme">
+        <svg id="themeIcon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      </button>
+      <button class="icon-btn menu-toggle" id="menuToggle" aria-label="Menu" aria-expanded="false">
+        <svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main>
+<!-- HERO -->
+<section class="hero">
+  <div class="wrap">
+    <div class="hero-copy">
+      <div class="eyebrow"><span class="dot"></span><span data-i18n="hero.eyebrow">Free &amp; open source · v1.5.0</span></div>
+      <h1><span data-i18n="hero.h1a">Read deeply.</span><br><span class="serif" data-i18n="hero.h1b">Write freely.</span></h1>
+      <p class="hero-sub" data-i18n="hero.sub">A beautiful, distraction-free workspace for reading PDFs, writing Markdown, and building your personal vocabulary. Free, open source, and designed to work offline.</p>
+      <div class="hero-cta">
+        <a class="btn btn-primary" id="heroDownload" href="#download">
+          <svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>
+          <span data-i18n="hero.download">Download for your OS</span>
+        </a>
+        <a class="btn btn-secondary" href="#download" data-i18n="hero.allDownloads">View all downloads</a>
+        <a class="btn btn-ghost" href="https://github.com/7amzalam/quiet-reader" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24"><path d="M9 19c-4 1.5-4-2.5-6-3M15 21v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12 12 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></svg>
+          GitHub
+        </a>
+      </div>
+      <div class="hero-meta">
+        <span><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5"/></svg><span data-i18n="hero.metaSize">~4.7 MB installer</span></span>
+        <span><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 2v4M16 2v4"/></svg><span data-i18n="hero.metaVersion">Latest stable: v1.5.0</span></span>
+        <span><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span data-i18n="hero.metaLicense">MIT License</span></span>
+      </div>
+    </div>
+
+    <!-- App window -->
+    <div class="hero-visual">
+      <div class="app-window" aria-hidden="true">
+        <div class="app-chrome">
+          <div class="app-dots"><i></i><i></i><i></i></div>
+          <div class="app-title">15 | Pronominaladverbien (B1).md — Quiet Reader</div>
+        </div>
+        <div class="app-toolbar">
+          <span class="tool active"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Files</span>
+          <span class="tool"><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4zM4 9h16"/></svg>Library</span>
+          <span class="tool"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>New</span>
+          <span class="tool"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h10M4 17h7"/></svg>Aa</span>
+          <span class="tool"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></span>
+        </div>
+        <div class="app-body">
+          <aside class="app-side">
+            <div class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>Find a file…</div>
+            <div class="side-group">Files</div>
+            <div class="side-item"><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4z"/></svg>lektion-11-uebungen-perfekt.md</div>
+            <div class="side-item"><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4z"/></svg>lektion-12-mischverben.md</div>
+            <div class="side-item"><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4z"/></svg>lektion-13-verben-mit-praepositionen.md</div>
+            <div class="side-item active"><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4z"/></svg>15 | Pronominaladverbien (B1).md</div>
+            <div class="side-item"><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4z"/></svg>123.md</div>
+            <div class="side-group">Folders</div>
+            <div class="side-item"><svg viewBox="0 0 24 24"><path d="M3 7h7l2 2h9v10H3z"/></svg>Deutsch-Ide</div>
+            <div class="side-item"><svg viewBox="0 0 24 24"><path d="M3 7h7l2 2h9v10H3z"/></svg>Deutsch-lernen</div>
+            <div class="side-item"><svg viewBox="0 0 24 24"><path d="M3 7h7l2 2h9v10H3z"/></svg>Prompt</div>
+          </aside>
+          <div class="app-doc">
+            <div class="doc-heading">Pronominaladverbien (B1) | الدرس 15</div>
+            <div class="doc-sub">كيف أقول «عنه، عليه، فيه، بذلك» بالألمانية؟ ابدأ بالفعل الألماني وحرف الجر الذي يرافقه. ثم حدّد ما تشير إليه.</div>
+            <div class="doc-rule"></div>
+            <p class="vocab-line">
+              Ich spreche <span class="vocab-word" data-meaning="يتحدث عن">darüber</span><span class="vocab-meaning">يتحدث عن</span>.
+              Ich denke <span class="vocab-word" data-meaning="يفكر في">darüber</span><span class="vocab-meaning">يفكر في</span> nach.
+            </p>
+            <table class="doc-table">
+              <thead><tr><th>المعنى بالعربية</th><th>مع الاختصار</th><th>مع ذكر الاقتراح</th></tr></thead>
+              <tbody>
+                <tr><td>أُحدّث عنه.</td><td>Ich spreche darüber.</td><td>Ich spreche über den Vorschlag.</td></tr>
+                <tr><td>أُفكّر فيه مليًا.</td><td>Ich denke darüber nach.</td><td>Ich denke über den Vorschlag nach.</td></tr>
+              </tbody>
+            </table>
+            <div class="doc-note">في الجملتين بقيت <strong>darüber</strong> لأن الفعلين يأخذان <strong>über</strong>. بالعربية نقول «أتحدث عن» و«أفكر في».</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section id="features">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="kicker" data-i18n="features.kicker">Features</div>
+      <h2 data-i18n="features.h2">Everything you need. Nothing you don’t.</h2>
+      <p data-i18n="features.p">Quiet Reader brings reading, writing, and vocabulary together in a calm, local-first environment.</p>
+    </div>
+
+    <div class="feature reveal">
+      <div>
+        <h3 data-i18n="f1.h3">Designed for long reading sessions.</h3>
+        <p data-i18n="f1.p">Adjustable typography, generous spacing, and focus mode keep your attention on the text. Choose ivory, sand, or night — or set your own comfortable width.</p>
+        <ul class="feature-list">
+          <li><svg viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></svg><span data-i18n="f1.li1">Distraction-free reading with focus mode</span></li>
+          <li><svg viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></svg><span data-i18n="f1.li2">Adjustable font size, line spacing, and reading width</span></li>
+          <li><svg viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></svg><span data-i18n="f1.li3">Ivory, sand, and night themes</span></li>
+          <li><svg viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></svg><span data-i18n="f1.li4">Full Arabic and English support, RTL and LTR</span></li>
+        </ul>
+      </div>
+      <div class="feature-visual">
+        <div class="mini-doc">
+          <div style="font-weight:600;margin-bottom:8px;font-size:14px">Focus mode</div>
+          <div class="muted" style="font-size:11.5px;margin-bottom:14px">A quiet page, centered, with nothing competing for your attention.</div>
+          <div style="line-height:1.9;font-size:13px">
+            Reading is not a race. It is a conversation with someone else’s mind, held at your own pace.
+          </div>
+          <div style="margin-top:16px;display:flex;gap:6px">
+            <span class="tag" style="font-size:10px;font-weight:600;padding:3px 8px;border-radius:100px;background:var(--surface-2);color:var(--text-2)">22px</span>
+            <span class="tag" style="font-size:10px;font-weight:600;padding:3px 8px;border-radius:100px;background:var(--surface-2);color:var(--text-2)">1.9 line</span>
+            <span class="tag" style="font-size:10px;font-weight:600;padding:3px 8px;border-radius:100px;background:var(--surface-2);color:var(--text-2)">640px</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="feature reverse reveal">
+      <div>
+        <h3 data-i18n="f2.h3">Your books, beautifully organized.</h3>
+        <p data-i18n="f2.p">Read PDFs with page thumbnails, search, zoom, and reading progress. Annotate with drawings and highlights — stored locally, never modifying the original file.</p>
+        <ul class="feature-list">
+          <li><svg viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></svg><span data-i18n="f2.li1">Page thumbnails, search, zoom, and saved pages</span></li>
+          <li><svg viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></svg><span data-i18n="f2.li2">Drawing, highlighting, and adjustable page colors</span></li>
+          <li><svg viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></svg><span data-i18n="f2.li3">Export annotated pages as PNG</span></li>
+          <li><svg viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></svg><span data-i18n="f2.li4">Personal PDF library stored locally</span></li>
+        </ul>
+      </div>
+      <div class="feature-visual">
+        <div class="mini-doc">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+            <div style="font-weight:600;font-size:13px">The Pragmatic Programmer</div>
+            <span class="tag" style="font-size:10px;font-weight:600;padding:3px 8px;border-radius:100px;background:var(--surface-2);color:var(--text-2)">PDF · 42%</span>
+          </div>
+          <div style="height:6px;border-radius:100px;background:var(--surface-2);overflow:hidden;margin-bottom:14px"><div style="height:100%;width:42%;background:var(--accent)"></div></div>
+          <div style="font-size:12px;color:var(--text-2);line-height:1.8">“Care about your craft. Why spend your life making bad software?”</div>
+          <div style="margin-top:12px;display:flex;gap:6px">
+            <span class="tag" style="font-size:10px;padding:3px 8px;border-radius:6px;background:var(--accent-soft);color:var(--accent)">Highlighted</span>
+            <span class="tag" style="font-size:10px;padding:3px 8px;border-radius:6px;background:var(--surface-2);color:var(--text-2)">Page 84</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- VOCABULARY -->
+    <div class="feature reveal" id="vocabulary">
+      <div>
+        <h3 data-i18n="f3.h3">Turn every word into something you remember.</h3>
+        <p data-i18n="f3.p">Write <code>warten==ينتظر</code> at the end of a line in plain text or Markdown. The word stays in your file, appears underlined in the formatted view, and reveals its meaning when clicked.</p>
+        <ul class="feature-list">
+          <li><svg viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></svg><span data-i18n="f3.li1">Personal dictionary with click-to-reveal meanings</span></li>
+          <li><svg viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></svg><span data-i18n="f3.li2">Phrase support (e.g. <code>sich freuen auf</code>)</span></li>
+          <li><svg viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></svg><span data-i18n="f3.li3">Works in plain text and Markdown — not inside PDF pages</span></li>
+          <li><svg viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></svg><span data-i18n="f3.li4">Export and import as <code>Quiet-Words.json</code></span></li>
+          <li><svg viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></svg><span data-i18n="f3.li5">Stored locally, separate from your files</span></li>
+        </ul>
+      </div>
+      <div class="feature-visual">
+        <div class="mini-doc">
+          <div style="font-size:11px;color:var(--text-2);margin-bottom:10px">Click a word to reveal its meaning</div>
+          <div style="display:grid;gap:6px;font-size:13px">
+            <div><span class="vocab-word" data-meaning="ينتظر">warten</span><span class="vocab-meaning">ينتظر</span></div>
+            <div><span class="vocab-word" data-meaning="يتطلع إلى">sich freuen auf</span><span class="vocab-meaning">يتطلع إلى</span></div>
+            <div><span class="vocab-word" data-meaning="يكتشف">entdecken</span><span class="vocab-meaning">يكتشف</span></div>
+            <div><span class="vocab-word" data-meaning="التجربة">die Erfahrung</span><span class="vocab-meaning">التجربة</span></div>
+          </div>
+          <div style="margin-top:14px;font-size:11px;color:var(--text-2);border-top:1px solid var(--border);padding-top:10px">
+            Source stays clean: <code style="font-size:11px">warten==ينتظر</code>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="feature reverse reveal">
+      <div>
+        <h3 data-i18n="f4.h3">Write without breaking your flow.</h3>
+        <p data-i18n="f4.p">Markdown with tables, task lists, code blocks, syntax highlighting, KaTeX equations, footnotes, and text highlighting. Toggle between source and preview with <code>Ctrl+E</code>.</p>
+        <ul class="feature-list">
+          <li><svg viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></svg><span data-i18n="f4.li1">Markdown editing with formatted preview</span></li>
+          <li><svg viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></svg><span data-i18n="f4.li2">Tables, task lists, code blocks, equations, footnotes</span></li>
+          <li><svg viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></svg><span data-i18n="f4.li3">Automatic saving and local document history</span></li>
+          <li><svg viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></svg><span data-i18n="f4.li4">Keyboard shortcuts for everything</span></li>
+        </ul>
+      </div>
+      <div class="feature-visual">
+        <div class="mini-doc">
+          <div style="font-family:ui-monospace,monospace;font-size:11.5px;color:var(--text-2);margin-bottom:10px"># Weekly review</div>
+          <div class="mini-row"><span class="name">- [x] Read chapter 4</span><span class="tag">done</span></div>
+          <div class="mini-row"><span class="name">- [ ] Write summary</span><span class="tag">todo</span></div>
+          <div class="mini-row"><span class="name">```rust</span><span class="meta">code block</span></div>
+          <div class="mini-row"><span class="name">let quiet = true;</span><span class="meta">highlighted</span></div>
+          <div class="mini-row"><span class="name">```</span><span class="meta"></span></div>
+          <div style="margin-top:12px;font-size:11px;color:var(--text-2)">Preview renders tables, tasks, and syntax — locally, with KaTeX and Highlight.js.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="feature reveal">
+      <div>
+        <h3 data-i18n="f5.h3">Your documents stay with you.</h3>
+        <p data-i18n="f5.p">Everything works offline. Documents, vocabulary, annotations, and history are stored locally. No account is required for the desktop application.</p>
+        <ul class="feature-list">
+          <li><svg viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></svg><span data-i18n="f5.li1">Offline reading and writing</span></li>
+          <li><svg viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></svg><span data-i18n="f5.li2">Locally bundled fonts and libraries</span></li>
+          <li><svg viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></svg><span data-i18n="f5.li3">Personal vocabulary and annotations stored locally</span></li>
+          <li><svg viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></svg><span data-i18n="f5.li4">Open-source transparency (MIT)</span></li>
+        </ul>
+      </div>
+      <div class="feature-visual">
+        <div class="mini-doc">
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px">
+            <span style="width:34px;height:34px;border-radius:50%;background:var(--accent-soft);display:grid;place-items:center;font-size:16px">🔒</span>
+            <div><div style="font-weight:600;font-size:13px">Local-first by design</div><div style="font-size:11px;color:var(--text-2)">No account. No cloud. No telemetry.</div></div>
+          </div>
+          <div class="mini-row"><span class="name">Documents</span><span class="meta">IndexedDB / disk</span></div>
+          <div class="mini-row"><span class="name">Vocabulary</span><span class="meta">Local app data</span></div>
+          <div class="mini-row"><span class="name">Annotations</span><span class="meta">Linked to PDF fingerprint</span></div>
+          <div class="mini-row"><span class="name">History</span><span class="meta">Up to 12 local versions</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SHOWCASE -->
+<section class="showcase" id="preview">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="kicker" data-i18n="show.kicker">Interactive preview</div>
+      <h2 data-i18n="show.h2">See it in action.</h2>
+      <p data-i18n="show.p">Explore the reading, writing, and vocabulary workflows. Switch themes to see how Quiet Reader adapts.</p>
+    </div>
+
+    <div class="showcase-bar">
+      <div class="showcase-tabs" role="tablist" aria-label="Product previews">
+        <button class="active" data-tab="pdf" role="tab" aria-selected="true" data-i18n="show.tabPdf">PDF Reader</button>
+        <button data-tab="md" role="tab" aria-selected="false" data-i18n="show.tabMd">Markdown Editor</button>
+        <button data-tab="vocab" role="tab" aria-selected="false" data-i18n="show.tabVocab">Vocabulary</button>
+        <button data-tab="lib" role="tab" aria-selected="false" data-i18n="show.tabLib">Library</button>
+      </div>
+      <div class="showcase-themes" aria-label="Preview theme">
+        <button class="theme-dot active" data-t="ivory" aria-label="Ivory theme"></button>
+        <button class="theme-dot" data-t="sand" aria-label="Sand theme"></button>
+        <button class="theme-dot" data-t="night" aria-label="Night theme"></button>
+      </div>
+    </div>
+
+    <div class="showcase-panel active" data-panel="pdf">
+      <div class="showcase-stage">
+        <div class="mini-doc" style="padding:24px">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:8px">
+            <div><div style="font-weight:600;font-size:15px">Designing Data-Intensive Applications</div><div style="font-size:11.5px;color:var(--text-2)">Chapter 3 · Storage and Retrieval</div></div>
+            <span class="tag" style="font-size:10px;font-weight:600;padding:4px 10px;border-radius:100px;background:var(--surface-2);color:var(--text-2)">Page 68 / 612</span>
+          </div>
+          <div style="height:1px;background:var(--border);margin:12px 0"></div>
+          <div style="font-size:13px;line-height:1.9;color:var(--text)">
+            A database is an organized collection of data. Many databases internally use a <span class="hl">log</span> — an append-only sequence of records. Logs are incredibly useful for many purposes.
+          </div>
+          <div style="margin-top:14px;display:flex;gap:6px;flex-wrap:wrap">
+            <span class="tag" style="font-size:10px;padding:3px 8px;border-radius:6px;background:var(--accent-soft);color:var(--accent)">Highlight</span>
+            <span class="tag" style="font-size:10px;padding:3px 8px;border-radius:6px;background:var(--surface-2);color:var(--text-2)">Draw</span>
+            <span class="tag" style="font-size:10px;padding:3px 8px;border-radius:6px;background:var(--surface-2);color:var(--text-2)">Thumbnails</span>
+            <span class="tag" style="font-size:10px;padding:3px 8px;border-radius:6px;background:var(--surface-2);color:var(--text-2)">Search</span>
+          </div>
+        </div>
+      </div>
+      <div class="showcase-copy"><span><strong data-i18n="show.pdfB">PDF Reader</strong> — <span data-i18n="show.pdfD">Thumbnails, search, zoom, progress, and local annotations.</span></span></div>
+    </div>
+
+    <div class="showcase-panel" data-panel="md">
+      <div class="showcase-stage">
+        <div class="mini-doc" style="padding:24px">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+            <div style="font-weight:600;font-size:14px">notes.md</div>
+            <span class="tag" style="font-size:10px;padding:3px 8px;border-radius:6px;background:var(--surface-2);color:var(--text-2)">Ctrl+E to preview</span>
+          </div>
+          <div style="font-family:ui-monospace,monospace;font-size:12px;line-height:1.9;color:var(--text-2)">
+            # Reading log<br>
+            - [x] Finish chapter 2<br>
+            - [ ] Write notes<br><br>
+            | Book | Status |<br>
+            |------|--------|<br>
+            | Quiet | Reading |
+          </div>
+          <div style="margin-top:14px;font-size:12px;color:var(--text-2)">Preview renders tables, task lists, and code blocks — locally, instantly.</div>
+        </div>
+      </div>
+      <div class="showcase-copy"><span><strong data-i18n="show.mdB">Markdown Editor</strong> — <span data-i18n="show.mdD">Tables, tasks, code blocks, equations, and automatic saving.</span></span></div>
+    </div>
+
+    <div class="showcase-panel" data-panel="vocab">
+      <div class="showcase-stage">
+        <div class="mini-doc" style="padding:24px">
+          <div style="font-size:12px;color:var(--text-2);margin-bottom:12px">Click any word:</div>
+          <div style="display:grid;gap:8px;font-size:14px">
+            <div><span class="vocab-word" data-meaning="ينتظر">warten</span><span class="vocab-meaning">ينتظر</span></div>
+            <div><span class="vocab-word" data-meaning="يتطلع إلى">sich freuen auf</span><span class="vocab-meaning">يتطلع إلى</span></div>
+            <div><span class="vocab-word" data-meaning="يكتشف">entdecken</span><span class="vocab-meaning">يكتشف</span></div>
+            <div><span class="vocab-word" data-meaning="التجربة">die Erfahrung</span><span class="vocab-meaning">التجربة</span></div>
+          </div>
+          <div style="margin-top:16px;font-size:11.5px;color:var(--text-2);border-top:1px solid var(--border);padding-top:10px">
+            Source: <code>warten==ينتظر</code> · Export: <code>Quiet-Words.json</code>
+          </div>
+        </div>
+      </div>
+      <div class="showcase-copy"><span><strong data-i18n="show.vocabB">Personal Vocabulary</strong> — <span data-i18n="show.vocabD">Write a word and its meaning, then click it in the formatted view.</span></span></div>
+    </div>
+
+    <div class="showcase-panel" data-panel="lib">
+      <div class="showcase-stage">
+        <div class="mini-doc" style="padding:24px">
+          <div style="font-weight:600;font-size:14px;margin-bottom:12px">Library</div>
+          <div class="mini-row"><span class="name">Pronominaladverbien (B1).md</span><span class="tag">Markdown</span></div>
+          <div class="mini-row"><span class="name">Designing Data-Intensive Applications.pdf</span><span class="tag">PDF</span></div>
+          <div class="mini-row"><span class="name">Weekly review.md</span><span class="tag">Markdown</span></div>
+          <div class="mini-row"><span class="name">ChatGPT-DE-info.txt</span><span class="tag">Text</span></div>
+          <div style="margin-top:14px;font-size:11.5px;color:var(--text-2)">Files, folders, saved pages, and reading progress — all local.</div>
+        </div>
+      </div>
+      <div class="showcase-copy"><span><strong data-i18n="show.libB">Library</strong> — <span data-i18n="show.libD">Your documents and PDFs, organized and stored locally.</span></span></div>
+    </div>
+  </div>
+</section>
+
+<!-- DOWNLOAD -->
+<section id="download">
+  <div class="wrap">
+    <div class="section-head center reveal">
+      <div class="kicker" data-i18n="dl.kicker">Download</div>
+      <h2 data-i18n="dl.h2">Get Quiet Reader.</h2>
+      <p data-i18n="dl.p">Free and open source. Choose your platform — we’ll match the right installer for your system.</p>
+      <div style="margin-top:14px"><span class="version-pill"><span class="live" id="dlLive"></span><span id="dlVersion">v1.5.0</span> · <span id="dlDate">Dec 2026</span></span></div>
+    </div>
+
+    <div class="download-grid" id="downloadGrid">
+      <!-- Windows -->
+      <div class="dl-card" data-os="windows">
+        <div class="dl-head">
+          <div class="dl-icon"><svg viewBox="0 0 24 24"><path d="M3 5.5L10.5 4v7.5H3zM12 3.8L21 2.5v9.5h-9zM3 12.5h7.5V20L3 18.5zM12 12.5h9V21l-9-1.3z"/></svg></div>
+          <div><div class="dl-name">Windows</div><div class="dl-arch">x64</div></div>
+        </div>
+        <div class="dl-main"><a class="btn btn-primary dl-btn" data-os="windows" href="https://github.com/7amzalam/quiet-reader/releases/latest" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg><span data-i18n="dl.winBtn">Download for Windows</span></a></div>
+        <div class="dl-formats" data-formats="windows"></div>
+      </div>
+      <!-- Linux -->
+      <div class="dl-card" data-os="linux">
+        <div class="dl-head">
+          <div class="dl-icon"><svg viewBox="0 0 24 24"><path d="M12 2c-2.5 0-4 2-4 4.5 0 1.5.5 2.5 1 3.5-2 1.5-3.5 4-3.5 7 0 3 2.5 5 6.5 5s6.5-2 6.5-5c0-3-1.5-5.5-3.5-7 .5-1 1-2 1-3.5C16 4 14.5 2 12 2z"/><circle cx="10" cy="7" r="1"/><circle cx="14" cy="7" r="1"/></svg></div>
+          <div><div class="dl-name">Linux</div><div class="dl-arch">x86_64</div></div>
+        </div>
+        <div class="dl-main"><a class="btn btn-primary dl-btn" data-os="linux" href="https://github.com/7amzalam/quiet-reader/releases/latest" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg><span data-i18n="dl.linBtn">Download for Linux</span></a></div>
+        <div class="dl-formats" data-formats="linux"></div>
+      </div>
+      <!-- macOS -->
+      <div class="dl-card" data-os="macos">
+        <div class="dl-head">
+          <div class="dl-icon"><svg viewBox="0 0 24 24"><path d="M16.5 3c.2 1.5-.5 3-1.5 4-1 1-2.5 1.5-4 1.5-.2-1.5.5-3 1.5-4 1-1 2.5-1.5 4-1.5z"/><path d="M12 10c-2.5 0-4.5 1.5-5.5 3.5-1 2-1 5 .5 7.5 1 1.5 2.5 2 4 2 1 0 1.5-.5 2-.5s1 .5 2 .5c1.5 0 3-.5 4-2 1.5-2.5 1.5-5.5.5-7.5C17.5 11.5 15.5 10 13 10h-1z"/></svg></div>
+          <div><div class="dl-name">macOS</div><div class="dl-arch" id="macArch">Architecture not specified</div></div>
+        </div>
+        <div class="dl-main"><a class="btn btn-primary dl-btn" data-os="macos" href="https://github.com/7amzalam/quiet-reader/releases/latest" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg><span data-i18n="dl.macBtn">Download for macOS</span></a></div>
+        <div class="dl-formats" data-formats="macos"></div>
+      </div>
+    </div>
+
+    <p class="dl-note" data-i18n="dl.note">Download links are loaded dynamically from the latest stable GitHub release. If a specific installer is unavailable, you’ll be taken to the full release list.</p>
+
+    <div class="dl-secondary">
+      <a href="https://github.com/7amzalam/quiet-reader/releases" target="_blank" rel="noopener" data-i18n="dl.all">All releases</a>
+      <a href="https://github.com/7amzalam/quiet-reader/releases/tag/v1.5.0" target="_blank" rel="noopener" data-i18n="dl.notes">Release notes</a>
+      <a href="https://github.com/7amzalam/quiet-reader" target="_blank" rel="noopener" data-i18n="dl.source">Source code</a>
+      <a href="https://github.com/7amzalam/quiet-reader/issues" target="_blank" rel="noopener" data-i18n="dl.issue">Report an issue</a>
+    </div>
+  </div>
+</section>
+
+<!-- OPEN SOURCE -->
+<section id="opensource">
+  <div class="wrap">
+    <div class="section-head center reveal">
+      <div class="kicker" data-i18n="os.kicker">Open source</div>
+      <h2 data-i18n="os.h2">Open source. Built for everyone.</h2>
+      <p data-i18n="os.p">Quiet Reader is released under the MIT License. Inspect the code, suggest improvements, or report an issue — it’s all public.</p>
+    </div>
+    <div class="os-grid reveal">
+      <a class="os-link" href="https://github.com/7amzalam/quiet-reader" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24"><path d="M9 19c-4 1.5-4-2.5-6-3M15 21v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12 12 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></svg>
+        <div><div class="t" data-i18n="os.source">View source code</div><div class="d" data-i18n="os.sourceD">github.com/7amzalam/quiet-reader</div></div>
+      </a>
+      <a class="os-link" href="https://github.com/7amzalam/quiet-reader/issues" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>
+        <div><div class="t" data-i18n="os.issue">Report an issue</div><div class="d" data-i18n="os.issueD">Help make Quiet Reader better</div></div>
+      </a>
+    </div>
+    <div style="text-align:center;margin-top:20px" class="reveal">
+      <a class="btn btn-secondary" href="https://github.com/7amzalam/quiet-reader" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24"><path d="M12 2l2.9 6.9 7.1.6-5.4 4.7 1.6 7-6.2-3.8L6.8 21l1.6-7L3 9.5l7.1-.6z"/></svg>
+        <span data-i18n="os.star">Star on GitHub</span>
+      </a>
+      <div style="margin-top:10px;font-size:12px;color:var(--text-2)"><span data-i18n="os.license">MIT License</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section id="faq">
+  <div class="wrap">
+    <div class="section-head center reveal">
+      <div class="kicker" data-i18n="faq.kicker">FAQ</div>
+      <h2 data-i18n="faq.h2">Questions, answered.</h2>
+    </div>
+    <div class="faq reveal">
+      <details open>
+        <summary data-i18n="faq.q1">Is Quiet Reader free?</summary>
+        <div class="faq-a" data-i18n="faq.a1">Yes. Quiet Reader is free and open source under the MIT License. There is no paid tier and no account required for the desktop application.</div>
+      </details>
+      <details>
+        <summary data-i18n="faq.q2">Can I use it offline?</summary>
+        <div class="faq-a" data-i18n="faq.a2">Yes. Reading, writing, vocabulary, and annotations all work offline. Fonts and libraries are bundled locally.</div>
+      </details>
+      <details>
+        <summary data-i18n="faq.q3">Does it support Arabic?</summary>
+        <div class="faq-a" data-i18n="faq.a3">Yes. Quiet Reader supports Arabic and English interfaces, RTL and LTR text, and local Arabic typography.</div>
+      </details>
+      <details>
+        <summary data-i18n="faq.q4">Which operating systems are supported?</summary>
+        <div class="faq-a" data-i18n="faq.a4">Windows, Linux, and macOS. The latest release provides installers for each platform where available. Check the download section for the current assets.</div>
+      </details>
+      <details>
+        <summary data-i18n="faq.q5">Can I read and annotate PDF files?</summary>
+        <div class="faq-a" data-i18n="faq.a5">Yes. You can read PDFs, search, zoom, draw, highlight, and export annotated pages as PNG. Annotations are stored locally and do not modify the original PDF. Full PDF editing and OCR are not supported.</div>
+      </details>
+      <details>
+        <summary data-i18n="faq.q6">How does the vocabulary feature work?</summary>
+        <div class="faq-a" data-i18n="faq.a6">In plain text or Markdown, write <code>word==meaning</code> at the end of a line and press Enter. The word stays in your file, appears underlined in the formatted view, and reveals its meaning when clicked. Phrases are supported with Ctrl+Shift+L.</div>
+      </details>
+      <details>
+        <summary data-i18n="faq.q7">Where are my vocabulary entries stored?</summary>
+        <div class="faq-a" data-i18n="faq.a7">In local application data, separate from your documents. You can export them as <code>Quiet-Words.json</code> and import them later.</div>
+      </details>
+      <details>
+        <summary data-i18n="faq.q8">Can I export my vocabulary?</summary>
+        <div class="faq-a" data-i18n="faq.a8">Yes. Use the book icon at the bottom of the window to review vocabulary and export to <code>Quiet-Words.json</code>.</div>
+      </details>
+      <details>
+        <summary data-i18n="faq.q9">Does Quiet Reader support Markdown?</summary>
+        <div class="faq-a" data-i18n="faq.a9">Yes. It supports tables, task lists, code blocks, syntax highlighting, KaTeX equations, footnotes, and text highlighting. Press <code>Ctrl+E</code> to toggle between source and preview.</div>
+      </details>
+      <details>
+        <summary data-i18n="faq.q10">How do I install it on Linux?</summary>
+        <div class="faq-a" data-i18n="faq.a10">Download the <code>.deb</code>, <code>.rpm</code>, or <code>.AppImage</code> package from the releases page. For the AppImage, make it executable and run it. The README also describes running from source with Python 3 and a modern browser.</div>
+      </details>
+    </div>
+  </div>
+</section>
+</main>
+
+<!-- FOOTER -->
+<footer>
+  <div class="wrap">
+    <div class="foot-top">
+      <div>
+        <div class="foot-brand">
+          <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 4h8a4 4 0 0 1 4 4v12H10a4 4 0 0 1-4-4V4z"/><path d="M9 9h6M9 13h4"/></svg></span>
+          <span>Quiet Reader</span>
+        </div>
+        <p class="foot-desc" data-i18n="foot.desc">A calmer place to read, write, and remember what you learn.</p>
+      </div>
+      <div class="foot-cols">
+        <div class="foot-col">
+          <h4 data-i18n="foot.product">Product</h4>
+          <a href="#features" data-i18n="nav.features">Features</a>
+          <a href="#preview" data-i18n="nav.preview">Preview</a>
+          <a href="#download" data-i18n="nav.download">Download</a>
+        </div>
+        <div class="foot-col">
+          <h4 data-i18n="foot.community">Community</h4>
+          <a href="https://github.com/7amzalam/quiet-reader" target="_blank" rel="noopener">GitHub</a>
+          <a href="https://github.com/7amzalam/quiet-reader/issues" target="_blank" rel="noopener" data-i18n="foot.issues">Issues</a>
+          <a href="https://github.com/7amzalam/quiet-reader/blob/main/LICENSE" target="_blank" rel="noopener" data-i18n="foot.license">License</a>
+        </div>
+        <div class="foot-col">
+          <h4 data-i18n="foot.resources">Resources</h4>
+          <a href="https://github.com/7amzalam/quiet-reader/releases" target="_blank" rel="noopener" data-i18n="dl.all">All releases</a>
+          <a href="https://github.com/7amzalam/quiet-reader/blob/main/README.md" target="_blank" rel="noopener" data-i18n="foot.docs">Documentation</a>
+        </div>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span class="closing" data-i18n="foot.closing">Made for quiet minds.</span>
+      <div class="foot-controls">
+        <select id="footLang" aria-label="Language">
+          <option value="en">English</option>
+          <option value="ar">العربية</option>
+        </select>
+        <select id="footTheme" aria-label="Theme">
+          <option value="ivory">Ivory</option>
+          <option value="sand">Sand</option>
+          <option value="night">Night</option>
+        </select>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  'use strict';
+  const $ = (s, r=document) => r.querySelector(s);
+  const $$ = (s, r=document) => Array.from(r.querySelectorAll(s));
+
+  /* ---------- i18n ---------- */
+  const I18N = {
+    en: {
+      'nav.features':'Features','nav.preview':'Preview','nav.download':'Download',
+      'hero.eyebrow':'Free & open source · v1.5.0',
+      'hero.h1a':'Read deeply.','hero.h1b':'Write freely.',
+      'hero.sub':'A beautiful, distraction-free workspace for reading PDFs, writing Markdown, and building your personal vocabulary. Free, open source, and designed to work offline.',
+      'hero.download':'Download for your OS','hero.allDownloads':'View all downloads',
+      'hero.metaSize':'~4.7 MB installer','hero.metaVersion':'Latest stable: v1.5.0','hero.metaLicense':'MIT License',
+      'features.kicker':'Features','features.h2':'Everything you need. Nothing you don’t.',
+      'features.p':'Quiet Reader brings reading, writing, and vocabulary together in a calm, local-first environment.',
+      'f1.h3':'Designed for long reading sessions.',
+      'f1.p':'Adjustable typography, generous spacing, and focus mode keep your attention on the text. Choose ivory, sand, or night — or set your own comfortable width.',
+      'f1.li1':'Distraction-free reading with focus mode','f1.li2':'Adjustable font size, line spacing, and reading width',
+      'f1.li3':'Ivory, sand, and night themes','f1.li4':'Full Arabic and English support, RTL and LTR',
+      'f2.h3':'Your books, beautifully organized.',
+      'f2.p':'Read PDFs with page thumbnails, search, zoom, and reading progress. Annotate with drawings and highlights — stored locally, never modifying the original file.',
+      'f2.li1':'Page thumbnails, search, zoom, and saved pages','f2.li2':'Drawing, highlighting, and adjustable page colors',
+      'f2.li3':'Export annotated pages as PNG','f2.li4':'Personal PDF library stored locally',
+      'f3.h3':'Turn every word into something you remember.',
+      'f3.p':'Write <code>warten==ينتظر</code> at the end of a line in plain text or Markdown. The word stays in your file, appears underlined in the formatted view, and reveals its meaning when clicked.',
+      'f3.li1':'Personal dictionary with click-to-reveal meanings','f3.li2':'Phrase support (e.g. <code>sich freuen auf</code>)',
+      'f3.li3':'Works in plain text and Markdown — not inside PDF pages','f3.li4':'Export and import as <code>Quiet-Words.json</code>',
+      'f3.li5':'Stored locally, separate from your files',
+      'f4.h3':'Write without breaking your flow.',
+      'f4.p':'Markdown with tables, task lists, code blocks, syntax highlighting, KaTeX equations, footnotes, and text highlighting. Toggle between source and preview with <code>Ctrl+E</code>.',
+      'f4.li1':'Markdown editing with formatted preview','f4.li2':'Tables, task lists, code blocks, equations, footnotes',
+      'f4.li3':'Automatic saving and local document history','f4.li4':'Keyboard shortcuts for everything',
+      'f5.h3':'Your documents stay with you.',
+      'f5.p':'Everything works offline. Documents, vocabulary, annotations, and history are stored locally. No account is required for the desktop application.',
+      'f5.li1':'Offline reading and writing','f5.li2':'Locally bundled fonts and libraries',
+      'f5.li3':'Personal vocabulary and annotations stored locally','f5.li4':'Open-source transparency (MIT)',
+      'show.kicker':'Interactive preview','show.h2':'See it in action.',
+      'show.p':'Explore the reading, writing, and vocabulary workflows. Switch themes to see how Quiet Reader adapts.',
+      'show.tabPdf':'PDF Reader','show.tabMd':'Markdown Editor','show.tabVocab':'Vocabulary','show.tabLib':'Library',
+      'show.pdfB':'PDF Reader','show.pdfD':'Thumbnails, search, zoom, progress, and local annotations.',
+      'show.mdB':'Markdown Editor','show.mdD':'Tables, tasks, code blocks, equations, and automatic saving.',
+      'show.vocabB':'Personal Vocabulary','show.vocabD':'Write a word and its meaning, then click it in the formatted view.',
+      'show.libB':'Library','show.libD':'Your documents and PDFs, organized and stored locally.',
+      'dl.kicker':'Download','dl.h2':'Get Quiet Reader.',
+      'dl.p':'Free and open source. Choose your platform — we’ll match the right installer for your system.',
+      'dl.winBtn':'Download for Windows','dl.linBtn':'Download for Linux','dl.macBtn':'Download for macOS',
+      'dl.note':'Download links are loaded dynamically from the latest stable GitHub release. If a specific installer is unavailable, you’ll be taken to the full release list.',
+      'dl.all':'All releases','dl.notes':'Release notes','dl.source':'Source code','dl.issue':'Report an issue',
+      'os.kicker':'Open source','os.h2':'Open source. Built for everyone.',
+      'os.p':'Quiet Reader is released under the MIT License. Inspect the code, suggest improvements, or report an issue — it’s all public.',
+      'os.source':'View source code','os.sourceD':'github.com/7amzalam/quiet-reader',
+      'os.issue':'Report an issue','os.issueD':'Help make Quiet Reader better',
+      'os.star':'Star on GitHub','os.license':'MIT License',
+      'faq.kicker':'FAQ','faq.h2':'Questions, answered.',
+      'faq.q1':'Is Quiet Reader free?','faq.a1':'Yes. Quiet Reader is free and open source under the MIT License. There is no paid tier and no account required for the desktop application.',
+      'faq.q2':'Can I use it offline?','faq.a2':'Yes. Reading, writing, vocabulary, and annotations all work offline. Fonts and libraries are bundled locally.',
+      'faq.q3':'Does it support Arabic?','faq.a3':'Yes. Quiet Reader supports Arabic and English interfaces, RTL and LTR text, and local Arabic typography.',
+      'faq.q4':'Which operating systems are supported?','faq.a4':'Windows, Linux, and macOS. The latest release provides installers for each platform where available. Check the download section for the current assets.',
+      'faq.q5':'Can I read and annotate PDF files?','faq.a5':'Yes. You can read PDFs, search, zoom, draw, highlight, and export annotated pages as PNG. Annotations are stored locally and do not modify the original PDF. Full PDF editing and OCR are not supported.',
+      'faq.q6':'How does the vocabulary feature work?','faq.a6':'In plain text or Markdown, write <code>word==meaning</code> at the end of a line and press Enter. The word stays in your file, appears underlined in the formatted view, and reveals its meaning when clicked. Phrases are supported with Ctrl+Shift+L.',
+      'faq.q7':'Where are my vocabulary entries stored?','faq.a7':'In local application data, separate from your documents. You can export them as <code>Quiet-Words.json</code> and import them later.',
+      'faq.q8':'Can I export my vocabulary?','faq.a8':'Yes. Use the book icon at the bottom of the window to review vocabulary and export to <code>Quiet-Words.json</code>.',
+      'faq.q9':'Does Quiet Reader support Markdown?','faq.a9':'Yes. It supports tables, task lists, code blocks, syntax highlighting, KaTeX equations, footnotes, and text highlighting. Press <code>Ctrl+E</code> to toggle between source and preview.',
+      'faq.q10':'How do I install it on Linux?','faq.a10':'Download the <code>.deb</code>, <code>.rpm</code>, or <code>.AppImage</code> package from the releases page. For the AppImage, make it executable and run it. The README also describes running from source with Python 3 and a modern browser.',
+      'foot.desc':'A calmer place to read, write, and remember what you learn.',
+      'foot.product':'Product','foot.community':'Community','foot.resources':'Resources',
+      'foot.issues':'Issues','foot.license':'License','foot.docs':'Documentation','foot.closing':'Made for quiet minds.'
+    },
+    ar: {
+      'nav.features':'الميزات','nav.preview':'معاينة','nav.download':'تحميل',
+      'hero.eyebrow':'مجاني ومفتوح المصدر · v1.5.0',
+      'hero.h1a':'اقرأ بعمق.','hero.h1b':'اكتب بحرية.',
+      'hero.sub':'مساحة عمل جميلة وخالية من التشتيت لقراءة ملفات PDF، وكتابة Markdown، وبناء مفرداتك الشخصية. مجاني، مفتوح المصدر، ومصمم للعمل دون اتصال.',
+      'hero.download':'حمّل لنظامك','hero.allDownloads':'جميع التحميلات',
+      'hero.metaSize':'مثبّت ~4.7 ميغابايت','hero.metaVersion':'أحدث إصدار مستقر: v1.5.0','hero.metaLicense':'رخصة MIT',
+      'features.kicker':'الميزات','features.h2':'كل ما تحتاجه. ولا شيء زائد.',
+      'features.p':'يجمع Quiet Reader القراءة والكتابة والمفردات في بيئة هادئة تعمل محليًا أولًا.',
+      'f1.h3':'مصمم لجلسات القراءة الطويلة.',
+      'f1.p':'طباعة قابلة للتعديل، وتباعد سخي، ووضع تركيز يبقي انتباهك على النص. اختر العاجي أو الرملي أو الليلي — أو اضبط العرض المريح لك.',
+      'f1.li1':'قراءة خالية من التشتيت مع وضع التركيز','f1.li2':'حجم خط وتباعد أسطر وعرض قراءة قابل للتعديل',
+      'f1.li3':'سمات عاجية ورملية وليلية','f1.li4':'دعم كامل للعربية والإنجليزية، RTL وLTR',
+      'f2.h3':'كتبك، منظمة بجمال.',
+      'f2.p':'اقرأ ملفات PDF مع مصغرات الصفحات والبحث والتكبير وتقدم القراءة. علّق بالرسم والتظليل — يُخزَّن محليًا دون تعديل الملف الأصلي.',
+      'f2.li1':'مصغرات الصفحات، البحث، التكبير، والصفحات المحفوظة','f2.li2':'الرسم والتظليل وألوان الصفحات القابلة للتعديل',
+      'f2.li3':'تصدير الصفحات المعلّقة كـ PNG','f2.li4':'مكتبة PDF شخصية مخزنة محليًا',
+      'f3.h3':'حوّل كل كلمة إلى شيء تتذكره.',
+      'f3.p':'اكتب <code>warten==ينتظر</code> في نهاية سطر في نص عادي أو Markdown. تبقى الكلمة في ملفك، وتظهر بخط سفلي في العرض المنسّق، وتكشف معناها عند النقر.',
+      'f3.li1':'قاموس شخصي مع كشف المعاني بالنقر','f3.li2':'دعم العبارات (مثل <code>sich freuen auf</code>)',
+      'f3.li3':'يعمل في النصوص العادية وMarkdown — وليس داخل صفحات PDF','f3.li4':'تصدير واستيراد كـ <code>Quiet-Words.json</code>',
+      'f3.li5':'يُخزَّن محليًا، منفصلًا عن ملفاتك',
+      'f4.h3':'اكتب دون أن ينقطع تدفقك.',
+      'f4.p':'Markdown مع الجداول وقوائم المهام وكتل الكود وتلوين النحو ومعادلات KaTeX والحواشي وتظليل النص. بدّل بين المصدر والمعاينة عبر <code>Ctrl+E</code>.',
+      'f4.li1':'تحرير Markdown مع معاينة منسّقة','f4.li2':'جداول، قوائم مهام، كتل كود، معادلات، حواشي',
+      'f4.li3':'حفظ تلقائي وسجل محلي للمستندات','f4.li4':'اختصارات لوحة مفاتيح لكل شيء',
+      'f5.h3':'مستنداتك تبقى معك.',
+      'f5.p':'كل شيء يعمل دون اتصال. المستندات والمفردات والتعليقات والسجل تُخزَّن محليًا. لا حاجة إلى حساب لتطبيق سطح المكتب.',
+      'f5.li1':'قراءة وكتابة دون اتصال','f5.li2':'خطوط ومكتبات مجمّعة محليًا',
+      'f5.li3':'مفردات وتعليقات شخصية مخزنة محليًا','f5.li4':'شفافية مفتوحة المصدر (MIT)',
+      'show.kicker':'معاينة تفاعلية','show.h2':'شاهده أثناء العمل.',
+      'show.p':'استكشف مسارات القراءة والكتابة والمفردات. بدّل السمات لترى كيف يتكيف Quiet Reader.',
+      'show.tabPdf':'قارئ PDF','show.tabMd':'محرر Markdown','show.tabVocab':'المفردات','show.tabLib':'المكتبة',
+      'show.pdfB':'قارئ PDF','show.pdfD':'مصغرات، بحث، تكبير، تقدم، وتعليقات محلية.',
+      'show.mdB':'محرر Markdown','show.mdD':'جداول، مهام، كتل كود، معادلات، وحفظ تلقائي.',
+      'show.vocabB':'المفردات الشخصية','show.vocabD':'اكتب كلمة ومعناها، ثم انقر عليها في العرض المنسّق.',
+      'show.libB':'المكتبة','show.libD':'مستنداتك وملفات PDF، منظمة ومخزنة محليًا.',
+      'dl.kicker':'تحميل','dl.h2':'احصل على Quiet Reader.',
+      'dl.p':'مجاني ومفتوح المصدر. اختر منصتك — سنطابق المثبّت المناسب لنظامك.',
+      'dl.winBtn':'حمّل لويندوز','dl.linBtn':'حمّل للينكس','dl.macBtn':'حمّل لماك',
+      'dl.note':'تُحمَّل روابط التحميل ديناميكيًا من أحدث إصدار مستقر على GitHub. إذا لم يتوفر مثبّت معين، فستنتقل إلى قائمة الإصدارات الكاملة.',
+      'dl.all':'جميع الإصدارات','dl.notes':'ملاحظات الإصدار','dl.source':'الكود المصدري','dl.issue':'الإبلاغ عن مشكلة',
+      'os.kicker':'مفتوح المصدر','os.h2':'مفتوح المصدر. مبني للجميع.',
+      'os.p':'صدر Quiet Reader تحت رخصة MIT. افحص الكود، أو اقترح تحسينات، أو أبلغ عن مشكلة — كل شيء علني.',
+      'os.source':'عرض الكود المصدري','os.sourceD':'github.com/7amzalam/quiet-reader',
+      'os.issue':'الإبلاغ عن مشكلة','os.issueD':'ساعد في تحسين Quiet Reader',
+      'os.star':'أعجب به على GitHub','os.license':'رخصة MIT',
+      'faq.kicker':'الأسئلة الشائعة','faq.h2':'أسئلة، وأجوبة.',
+      'faq.q1':'هل Quiet Reader مجاني؟','faq.a1':'نعم. Quiet Reader مجاني ومفتوح المصدر تحت رخصة MIT. لا توجد خطة مدفوعة ولا حساب مطلوب لتطبيق سطح المكتب.',
+      'faq.q2':'هل يمكنني استخدامه دون اتصال؟','faq.a2':'نعم. القراءة والكتابة والمفردات والتعليقات تعمل جميعها دون اتصال. الخطوط والمكتبات مجمّعة محليًا.',
+      'faq.q3':'هل يدعم العربية؟','faq.a3':'نعم. يدعم Quiet Reader واجهات عربية وإنجليزية، ونصوص RTL وLTR، وطباعة عربية محلية.',
+      'faq.q4':'ما أنظمة التشغيل المدعومة؟','faq.a4':'ويندوز ولينكس وماك. يوفر أحدث إصدار مثبّتات لكل منصة حيثما توفرت. راجع قسم التحميل للأصول الحالية.',
+      'faq.q5':'هل يمكنني قراءة ملفات PDF والتعليق عليها؟','faq.a5':'نعم. يمكنك قراءة PDF والبحث والتكبير والرسم والتظليل وتصدير الصفحات المعلّقة كـ PNG. تُخزَّن التعليقات محليًا ولا تعدّل PDF الأصلي. تحرير PDF الكامل وOCR غير مدعومين.',
+      'faq.q6':'كيف تعمل ميزة المفردات؟','faq.a6':'في نص عادي أو Markdown، اكتب <code>word==meaning</code> في نهاية سطر واضغط Enter. تبقى الكلمة في ملفك، وتظهر بخط سفلي في العرض المنسّق، وتكشف معناها عند النقر. تُدعم العبارات عبر Ctrl+Shift+L.',
+      'faq.q7':'أين تُخزَّن مدخلات المفردات؟','faq.a7':'في بيانات التطبيق المحلية، منفصلة عن مستنداتك. يمكنك تصديرها كـ <code>Quiet-Words.json</code> واستيرادها لاحقًا.',
+      'faq.q8':'هل يمكنني تصدير مفرداتي؟','faq.a8':'نعم. استخدم أيقونة الكتاب أسفل النافذة لمراجعة المفردات وتصديرها إلى <code>Quiet-Words.json</code>.',
+      'faq.q9':'هل يدعم Quiet Reader Markdown؟','faq.a9':'نعم. يدعم الجداول وقوائم المهام وكتل الكود وتلوين النحو ومعادلات KaTeX والحواشي وتظليل النص. اضغط <code>Ctrl+E</code> للتبديل بين المصدر والمعاينة.',
+      'faq.q10':'كيف أثبّته على لينكس؟','faq.a10':'حمّل حزمة <code>.deb</code> أو <code>.rpm</code> أو <code>.AppImage</code> من صفحة الإصدارات. بالنسبة لـ AppImage، اجعله قابلًا للتنفيذ وشغّله. يشرح README أيضًا التشغيل من المصدر باستخدام Python 3 ومتصفح حديث.',
+      'foot.desc':'مكان أهدأ للقراءة والكتابة وتذكّر ما تتعلمه.',
+      'foot.product':'المنتج','foot.community':'المجتمع','foot.resources':'الموارد',
+      'foot.issues':'المشكلات','foot.license':'الرخصة','foot.docs':'التوثيق','foot.closing':'صُنع لعقول هادئة.'
+    }
+  };
+
+  let lang = (navigator.language || 'en').toLowerCase().startsWith('ar') ? 'ar' : 'en';
+  const applyLang = (l) => {
+    lang = l;
+    document.documentElement.lang = l;
+    document.documentElement.dir = l === 'ar' ? 'rtl' : 'ltr';
+    $$('[data-i18n]').forEach(el => {
+      const k = el.getAttribute('data-i18n');
+      if (I18N[l] && I18N[l][k] !== undefined) el.innerHTML = I18N[l][k];
+    });
+    $('#langToggle').textContent = l === 'ar' ? 'EN' : 'ع';
+    $('#footLang').value = l;
+    try { localStorage.setItem('qr-lang', l); } catch(e){}
+  };
+  $('#langToggle').addEventListener('click', () => applyLang(lang === 'ar' ? 'en' : 'ar'));
+  $('#footLang').addEventListener('change', (e) => applyLang(e.target.value));
+  try { const saved = localStorage.getItem('qr-lang'); if (saved) lang = saved; } catch(e){}
+  applyLang(lang);
+
+  /* ---------- THEME ---------- */
+  const themeIcon = $('#themeIcon');
+  const themeCycle = ['ivory','sand','night'];
+  let theme = 'ivory';
+  const applyTheme = (t) => {
+    theme = t;
+    document.documentElement.setAttribute('data-theme', t);
+    $('#footTheme').value = t;
+    themeIcon.innerHTML = t === 'night'
+      ? '<path d="M21 12.8A8.5 8.5 0 0 1 11.2 3 7 7 0 1 0 21 12.8z"/>'
+      : '<circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>';
+    $$('.theme-dot').forEach(d => d.classList.toggle('active', d.dataset.t === t));
+    try { localStorage.setItem('qr-theme', t); } catch(e){}
+  };
+  $('#themeToggle').addEventListener('click', () => {
+    const i = themeCycle.indexOf(theme);
+    applyTheme(themeCycle[(i + 1) % themeCycle.length]);
+  });
+  $('#footTheme').addEventListener('change', (e) => applyTheme(e.target.value));
+  try { const st = localStorage.getItem('qr-theme'); if (st) theme = st; } catch(e){}
+  applyTheme(theme);
+
+  /* ---------- MOBILE MENU ---------- */
+  const navLinks = $('#navLinks');
+  const menuToggle = $('#menuToggle');
+  menuToggle.addEventListener('click', () => {
+    const open = navLinks.classList.toggle('open');
+    menuToggle.setAttribute('aria-expanded', open);
+  });
+  navLinks.addEventListener('click', (e) => {
+    if (e.target.tagName === 'A') navLinks.classList.remove('open');
+  });
+
+  /* ---------- NAV SCROLL ---------- */
+  const nav = $('#nav');
+  let ticking = false;
+  window.addEventListener('scroll', () => {
+    if (!ticking) {
+      requestAnimationFrame(() => {
+        nav.classList.toggle('scrolled', window.scrollY > 8);
+        ticking = false;
+      });
+      ticking = true;
+    }
+  }, { passive: true });
+
+  /* ---------- VOCAB CLICK ---------- */
+  $$('.vocab-word').forEach(w => {
+    w.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const wasOpen = w.classList.contains('open');
+      $$('.vocab-word.open').forEach(o => o.classList.remove('open'));
+      if (!wasOpen) w.classList.add('open');
+    });
+  });
+  document.addEventListener('click', () => {
+    $$('.vocab-word.open').forEach(o => o.classList.remove('open'));
+  });
+
+  /* ---------- SHOWCASE TABS ---------- */
+  $$('.showcase-tabs button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      $$('.showcase-tabs button').forEach(b => { b.classList.remove('active'); b.setAttribute('aria-selected','false'); });
+      btn.classList.add('active'); btn.setAttribute('aria-selected','true');
+      const tab = btn.dataset.tab;
+      $$('.showcase-panel').forEach(p => p.classList.toggle('active', p.dataset.panel === tab));
+    });
+  });
+
+  /* ---------- SHOWCASE THEME DOTS (preview only) ---------- */
+  const showcase = $('.showcase');
+  $$('.showcase-themes .theme-dot').forEach(dot => {
+    dot.addEventListener('click', () => {
+      $$('.showcase-themes .theme-dot').forEach(d => d.classList.remove('active'));
+      dot.classList.add('active');
+      showcase.setAttribute('data-preview-theme', dot.dataset.t);
+      showcase.style.setProperty('--bg', dot.dataset.t === 'night' ? '#171818' : dot.dataset.t === 'sand' ? '#EDE6D8' : '#F5F3EE');
+      showcase.style.setProperty('--surface', dot.dataset.t === 'night' ? '#1E1F1F' : dot.dataset.t === 'sand' ? '#F7F2E8' : '#FCFBF8');
+      showcase.style.setProperty('--surface-2', dot.dataset.t === 'night' ? '#262828' : dot.dataset.t === 'sand' ? '#E3DAC8' : '#EDE6D8');
+      showcase.style.setProperty('--text', dot.dataset.t === 'night' ? '#F0EEE9' : '#20201E');
+      showcase.style.setProperty('--text-2', dot.dataset.t === 'night' ? '#9B9B94' : '#71716B');
+      showcase.style.setProperty('--border', dot.dataset.t === 'night' ? '#333535' : '#DEDCD5');
+      showcase.style.setProperty('--accent-soft', dot.dataset.t === 'night' ? 'rgba(77,163,255,.10)' : 'rgba(0,113,227,.08)');
+    });
+  });
+
+  /* ---------- REVEAL ---------- */
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach(en => { if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } });
+    }, { threshold: 0.12 });
+    $$('.reveal').forEach(el => io.observe(el));
+  } else {
+    $$('.reveal').forEach(el => el.classList.add('in'));
+  }
+
+  /* ---------- DOWNLOAD (GitHub Releases API) ---------- */
+  const API = 'https://api.github.com/repos/7amzalam/quiet-reader/releases/latest';
+  const RELEASES = 'https://github.com/7amzalam/quiet-reader/releases/latest';
+  const grid = $('#downloadGrid');
+  const dlVersion = $('#dlVersion');
+  const dlDate = $('#dlDate');
+
+  const fmtSize = (b) => {
+    if (b == null || isNaN(b)) return '';
+    if (b < 1024 * 1024) return (b / 1024).toFixed(0) + ' KB';
+    return (b / (1024 * 1024)).toFixed(1) + ' MB';
+  };
+  const fmtDate = (iso) => {
+    if (!iso) return '';
+    try { return new Date(iso).toLocaleDateString(lang === 'ar' ? 'ar-EG' : 'en-US', { month: 'short', year: 'numeric' }); }
+    catch(e){ return ''; }
+  };
+  const classify = (name) => {
+    const n = name.toLowerCase();
+    if (n.endsWith('.exe') || n.endsWith('.msi')) return { os: 'windows', fmt: n.endsWith('.msi') ? 'MSI Installer' : 'EXE Installer' };
+    if (n.endsWith('.deb')) return { os: 'linux', fmt: 'Debian / Ubuntu (.deb)' };
+    if (n.endsWith('.appimage')) return { os: 'linux', fmt: 'AppImage (.AppImage)' };
+    if (n.endsWith('.rpm')) return { os: 'linux', fmt: 'Fedora / RPM (.rpm)' };
+    if (n.endsWith('.dmg')) return { os: 'macos', fmt: 'DMG Installer' };
+    return null;
+  };
+
+  let latestData = null;
+
+  async function loadRelease() {
+    try {
+      const res = await fetch(API, { headers: { 'Accept': 'application/vnd.github+json' } });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      latestData = await res.json();
+      renderRelease(latestData);
+      detectOS(latestData);
+    } catch (err) {
+      // Fallback: keep v1.5.0 hardcoded links but mark dynamically loaded state
+      dlVersion.textContent = 'v1.5.0';
+      dlDate.textContent = 'Dec 2026';
+      dlLive.style.background = '#E6A23C';
+      renderFallback();
+      detectOS(null);
+    }
+  }
+
+  function renderRelease(data) {
+    const tag = data.tag_name || 'v1.5.0';
+    dlVersion.textContent = tag;
+    dlDate.textContent = fmtDate(data.published_at);
+    dlLive.style.background = '#5BBF6A';
+
+    const assets = (data.assets || []).map(a => ({ ...a, ...classify(a.name) })).filter(a => a.os);
+    const byOS = { windows: [], linux: [], macos: [] };
+    assets.forEach(a => byOS[a.os].push(a));
+
+    ['windows','linux','macos'].forEach(os => {
+      const card = grid.querySelector(`.dl-card[data-os="${os}"]`);
+      const btn = card.querySelector('.dl-btn');
+      const fmtBox = card.querySelector(`[data-formats="${os}"]`);
+      const list = byOS[os];
+
+      // Primary button: pick first asset for the OS
+      if (list.length) {
+        btn.href = list[0].browser_download_url;
+        btn.target = '_self';
+        btn.removeAttribute('target');
+      } else {
+        btn.href = RELEASES;
+        btn.target = '_blank';
+      }
+
+      // Formats
+      fmtBox.innerHTML = '';
+      if (list.length) {
+        list.forEach(a => {
+          const row = document.createElement('div');
+          row.className = 'dl-format';
+          row.innerHTML = `<span class="fname">${a.name}</span>
+            <span class="fsize">${fmtSize(a.size)}</span>
+            <a href="${a.browser_download_url}">${lang === 'ar' ? 'تحميل' : 'Download'}</a>`;
+          fmtBox.appendChild(row);
+        });
+      } else {
+        const row = document.createElement('div');
+        row.className = 'dl-format';
+        row.innerHTML = `<span class="dl-unavailable">${lang === 'ar' ? 'غير متوفر في هذا الإصدار' : 'Not available in this release'}</span>`;
+        fmtBox.appendChild(row);
+      }
+    });
+
+    // macOS arch hint
+    const macAssets = byOS.macos || [];
+    const macArch = $('#macArch');
+    if (macAssets.length) {
+      const names = macAssets.map(a => a.name.toLowerCase()).join(' ');
+      if (names.includes('aarch64') || names.includes('arm64')) macArch.textContent = 'Apple Silicon (arm64)';
+      else if (names.includes('x64') || names.includes('x86_64')) macArch.textContent = 'Intel (x64)';
+      else macArch.textContent = 'Architecture not specified';
+    } else {
+      macArch.textContent = lang === 'ar' ? 'غير متوفر حاليًا' : 'Not available yet';
+    }
+  }
+
+  function renderFallback() {
+    ['windows','linux','macos'].forEach(os => {
+      const card = grid.querySelector(`.dl-card[data-os="${os}"]`);
+      const btn = card.querySelector('.dl-btn');
+      const fmtBox = card.querySelector(`[data-formats="${os}"]`);
+      btn.href = RELEASES;
+      btn.target = '_blank';
+      fmtBox.innerHTML = '';
+      const row = document.createElement('div');
+      row.className = 'dl-format';
+      row.innerHTML = `<span class="dl-unavailable">${lang === 'ar' ? 'تعذّر تحميل بيانات الإصدار. افتح صفحة الإصدارات.' : 'Could not load release data. Open the releases page.'}</span>`;
+      fmtBox.appendChild(row);
+    });
+  }
+
+  function detectOS(data) {
+    const ua = navigator.userAgent.toLowerCase();
+    let os = null;
+    if (ua.includes('win')) os = 'windows';
+    else if (ua.includes('mac')) os = 'macos';
+    else if (ua.includes('linux') || ua.includes('x11')) os = 'linux';
+
+    $$('.dl-card').forEach(c => c.classList.remove('recommended'));
+    if (!os) return;
+
+    const card = grid.querySelector(`.dl-card[data-os="${os}"]`);
+    if (!card) return;
+    card.classList.add('recommended');
+
+    // Hero button scrolls to download; refine its label if possible
+    const heroBtn = $('#heroDownload span');
+    if (heroBtn) {
+      const map = { windows: lang === 'ar' ? 'حمّل لويندوز' : 'Download for Windows',
+                    linux: lang === 'ar' ? 'حمّل للينكس' : 'Download for Linux',
+                    macos: lang === 'ar' ? 'حمّل لماك' : 'Download for macOS' };
+      heroBtn.textContent = map[os];
+    }
+  }
+
+  loadRelease();
+})();
+</script>
+</body>
+</html>
