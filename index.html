@@ -661,16 +661,20 @@ footer{border-top:1px solid var(--border);padding:44px 0 36px;background:var(--s
         <div class="dl-main"><a class="btn btn-primary dl-btn" data-os="linux" href="https://github.com/7amzalam/quiet-reader/releases/latest" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg><span data-i18n="dl.linBtn">Download for Linux</span></a></div>
         <div class="dl-formats" data-formats="linux"></div>
       </div>
-      <!-- macOS -->
+        <!-- macOS (pinned to v1.4.4 — the last working macOS build) -->
       <div class="dl-card" data-os="macos">
         <div class="dl-head">
           <div class="dl-icon"><svg viewBox="0 0 24 24"><path d="M16.5 3c.2 1.5-.5 3-1.5 4-1 1-2.5 1.5-4 1.5-.2-1.5.5-3 1.5-4 1-1 2.5-1.5 4-1.5z"/><path d="M12 10c-2.5 0-4.5 1.5-5.5 3.5-1 2-1 5 .5 7.5 1 1.5 2.5 2 4 2 1 0 1.5-.5 2-.5s1 .5 2 .5c1.5 0 3-.5 4-2 1.5-2.5 1.5-5.5.5-7.5C17.5 11.5 15.5 10 13 10h-1z"/></svg></div>
-          <div><div class="dl-name">macOS</div><div class="dl-arch" id="macArch">Architecture not specified</div></div>
+          <div><div class="dl-name">macOS</div><div class="dl-arch" id="macArch">Apple Silicon (arm64) · v1.4.4</div></div>
         </div>
-        <div class="dl-main"><a class="btn btn-primary dl-btn" data-os="macos" href="https://github.com/7amzalam/quiet-reader/releases/latest" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg><span data-i18n="dl.macBtn">Download for macOS</span></a></div>
-        <div class="dl-formats" data-formats="macos"></div>
+        <div class="dl-main"><a class="btn btn-primary dl-btn" data-os="macos" href="https://github.com/7amzalam/quiet-reader/releases/download/v1.4.4/Quiet.Reader_1.4.4_aarch64.dmg"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg><span data-i18n="dl.macBtn">Download for macOS</span></a></div>
+        <div class="dl-formats" data-formats="macos">
+          <div class="dl-format">
+            <span class="fname">Quiet.Reader_1.4.4_aarch64.dmg</span>
+            <a href="https://github.com/7amzalam/quiet-reader/releases/download/v1.4.4/Quiet.Reader_1.4.4_aarch64.dmg">Download</a>
+          </div>
+        </div>
       </div>
-    </div>
 
     <p class="dl-note" data-i18n="dl.note">Download links are loaded dynamically from the latest stable GitHub release. If a specific installer is unavailable, you’ll be taken to the full release list.</p>
 
@@ -1063,6 +1067,12 @@ footer{border-top:1px solid var(--border);padding:44px 0 36px;background:var(--s
   /* ---------- DOWNLOAD (GitHub Releases API) ---------- */
   const API = 'https://api.github.com/repos/7amzalam/quiet-reader/releases/latest';
   const RELEASES = 'https://github.com/7amzalam/quiet-reader/releases/latest';
+   // macOS pinned to v1.4.4 — the last working macOS DMG until 1.5.0 ships one.
+  const PINNED_MAC = {
+    url: 'https://github.com/7amzalam/quiet-reader/releases/download/v1.4.4/Quiet.Reader_1.4.4_aarch64.dmg',
+    name: 'Quiet.Reader_1.4.4_aarch64.dmg',
+    label: 'Apple Silicon (arm64) · v1.4.4'
+  };
   const grid = $('#downloadGrid');
   const dlVersion = $('#dlVersion');
   const dlDate = $('#dlDate');
