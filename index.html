@@ -1153,12 +1153,8 @@ footer{border-top:1px solid var(--border);padding:44px 0 36px;background:var(--s
             <a href="${a.browser_download_url}">${lang === 'ar' ? 'تحميل' : 'Download'}</a>`;
           fmtBox.appendChild(row);
         });
-      } else {
-        const row = document.createElement('div');
-        row.className = 'dl-format';
-        row.innerHTML = `<span class="dl-unavailable">${lang === 'ar' ? 'غير متوفر في هذا الإصدار' : 'Not available in this release'}</span>`;
-        fmtBox.appendChild(row);
-      }
+      } else 
+      
     });
 
     // macOS arch hint
@@ -1170,8 +1166,7 @@ footer{border-top:1px solid var(--border);padding:44px 0 36px;background:var(--s
       else if (names.includes('x64') || names.includes('x86_64')) macArch.textContent = 'Intel (x64)';
       else macArch.textContent = 'Architecture not specified';
     } else {
-      macArch.textContent = lang === 'ar' ? 'غير متوفر حاليًا' : 'Not available yet';
-    }
+      
   }
 
   function renderFallback() {
