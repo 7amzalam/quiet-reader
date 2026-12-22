@@ -9,7 +9,7 @@
         acceptNode(node) {
           const p = node.parentElement;
           if (!p) return NodeFilter.FILTER_REJECT;
-          if (p.closest('pre, code, script, style')) return NodeFilter.FILTER_REJECT;
+          if (p.closest('button, script, style, .katex-mathml')) return NodeFilter.FILTER_REJECT;
           if (!node.nodeValue || !node.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
           return NodeFilter.FILTER_ACCEPT;
         }
@@ -46,6 +46,18 @@
 
     if (!query || !query.length) { updateSearchUI(); return; }
 
+    if (state.editing) {
+      const hay = buildNorm(editorArea.value), needle = buildNorm(query).norm;
+      if (needle) {
+        let start=0, pos;
+        while ((pos=hay.norm.indexOf(needle,start))>=0 && searchState.matches.length<4000) {
+          searchState.matches.push([hay.map[pos],hay.map[pos+needle.length-1]+1]);
+          start=pos+needle.length;
+        }
+      }
+      if(searchState.matches.length) focusMatch(0);
+      updateSearchUI();return;
+    }
     const { items, full } = buildTextMap();
     const q = buildNorm(query).norm;
     if (!q || !items.length) { updateSearchUI(); return; }
@@ -72,7 +84,7 @@
         const nodeLen = it.node.nodeValue.length;
         const s = it.start, e = it.start + nodeLen;
         if (r[1] <= s || r[0] >= e) continue;
-        spans.push({ node: it.node, s: r[0] - s, e: Math.min(r[1], e) - s, idx: it.idx });
+        spans.push({ node: it.node, s: Math.max(0,r[0] - s), e: Math.min(r[1], e) - s, idx: it.idx });
       }
     }
 
@@ -100,10 +112,16 @@
 
   function focusMatch(index) {
     const prev = searchState.matches[searchState.current];
-    if (prev) prev.classList.remove('is-current');
+    if (prev?.classList) prev.classList.remove('is-current');
     searchState.current = index;
     const mark = searchState.matches[index];
-    if (mark) {
+    if (Array.isArray(mark)) {
+      editorArea.setSelectionRange(...mark);
+      const n=editorArea.value.slice(0,mark[0]).split('\n').length;
+      const y=n*parseFloat(getComputedStyle(editorArea).lineHeight);
+      if(editorArea.classList.contains('is-capped')) editorArea.scrollTop=y-editorArea.clientHeight/2;
+      else window.scrollBy(0,editorArea.getBoundingClientRect().top+y-innerHeight/2);
+    } else if (mark) {
       mark.classList.add('is-current');
       const r = mark.getBoundingClientRect();
       const top = window.scrollY + r.top - (window.innerHeight / 2) + (r.height / 2);
@@ -267,6 +285,7 @@
     const dir = await Bridge.pickFolder();
     if (dir) {
       state.saveDir = dir;
+      treeSelectedPath='';resetFilter();
       savePrefs();
       updateSaveDirUI();
       renderFolderTree();
@@ -283,6 +302,7 @@
     else delete state.dirty[doc.id];
     dirtyDot.classList.toggle('is-visible', !!dirty && doc.id === state.activeId);
     updateEditButtons();
+    refreshControls();
   }
 
   function updateEditButtons() {
@@ -291,15 +311,17 @@
     const isHome = !doc;
     const showText = !isHome && !isPdf && doc.kind === 'text';
     newBtn.hidden = false;
+    $('qCopy').hidden = !showText;
     editBtn.hidden = !showText;
     saveAsBtn.hidden = !showText;
-    saveBtn.hidden = !(isPdf || (showText && (state.editing || state.dirty[doc.id])));
+    saveBtn.hidden = !showText;
     editBtn.classList.toggle('is-on', state.editing);
     dirtyDot.classList.toggle('is-visible', !!(doc && !isPdf && state.dirty[doc.id]));
   }
 
   function enterEditor(doc) {
-    if (!doc || doc.kind === 'pdf') return;
+    if (!doc || doc !== currentDoc() || doc.kind === 'pdf') return;
+    prepareDoc(doc);
     disablePaperEditing();
     state.editing = true;
     bodyEl.setAttribute('data-mode', 'text');
@@ -320,7 +342,8 @@
     updateEditButtons();
     if (searchState.isOpen) closeSearch();
     /* preventScroll: لا يُسحب التمرير إلى أعلى عند دخول المحرر — حفاظًا على موضع القراءة */
-    setTimeout(() => { autoGrowEditor(); editorArea.focus({ preventScroll: true }); }, 30);
+    editorArea.focus({ preventScroll:true });
+    requestAnimationFrame(() => { if (state.editing && currentDoc() === doc) autoGrowEditor(); });
   }
 
   /* أطول سطر في النص — مسح واحد سريع (يحدد هل الالتفاف ممكن أداءً) */
@@ -366,8 +389,8 @@
     if (!state.editing) return;
     const doc = currentDoc();
     if (doc && apply) {
-      if (editorArea.value !== doc.body) {
-        doc.body = editorArea.value;
+      if (editorArea.value !== normalLF(doc.body)) {
+        doc.body = editorText(doc);
         markDirty(doc, true);
       }
     }
@@ -386,6 +409,7 @@
     updateEditButtons();
     updateEditorCount();
     enablePaperEditing();
+    updateStatusBar(doc?.body);
     if (!silent) toast(t('editor.hint'));
   }
 
@@ -423,7 +447,7 @@
     const w = v.length > HUGE_FILE ? wordCountFast(v) : wordCount(v);
     $('sbCounts').textContent = t('editor.words', { n: fmtCount(w), c: fmtCount(v.length) });
     const hint = $('sbHint');
-    if (hint) hint.hidden = !state.editing;
+    if (hint) hint.hidden = true;
   }
 
   /* ===== المعاينة القابلة للتحرير (WYSIWYG): القراءة والتعديل في نفس الوقت =====
@@ -443,6 +467,13 @@
     if (!doc || doc.kind !== 'text' || state.editing || paper.hidden) { if (!doc || doc.kind !== 'text') disablePaperEditing(); return; }
     /* الملفات الضخمة: معاينة للقراءة فقط — الكتابة داخل DOM ضخم تجمد الصفحة */
     if ((doc.body || '').length > HUGE_FILE) { disablePaperEditing(); return; }
+    preparePaper(doc);
+    if (currentMode(doc)==='markdown' && (lockedPaper || lastBlocks.length!==paper.children.length)) {
+      disablePaperEditing();
+      paper.title=L('حرّر المراجع والحواشي في المصدر باستخدام Ctrl+E','Edit references and footnotes in source with Ctrl+E');
+      return;
+    }
+    paper.removeAttribute('title');
     paper.contentEditable = 'true';
     paper.classList.add('is-wysiwyg');
     try { document.execCommand('defaultParagraphSeparator', false, 'p'); } catch (e) {}
@@ -455,7 +486,9 @@
     const d = doc || currentDoc();
     if (!d || !wysiwygActive()) return;
     if (paper.getAttribute('data-doc-id') !== d.id) return; /* ملف آخر ظهر — لا تفسد الملف السابق */
-    d.body = paperToMarkdown(paper);
+    if (!d.paperPending) return;
+    d.paperPending = false;
+    d.body = readPaper(d);
     markDirty(d, true);
     updateStatusBar(d.body);
   }
@@ -463,8 +496,10 @@
   /* أول حرف قوي يحدد الاتجاه: عربي/عبري → rtl، لاتيني → ltr، لا شيء → null */
   function firstStrongDir(text) {
     const s = String(text || '');
-    if (/[\u0590-\u05FF\u0600-\u06FF\u0700-\u074F\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]/.test(s)) return 'rtl';
-    if (/[A-Za-z\u00C0-\u024F]/.test(s)) return 'ltr';
+    for (const ch of s) {
+      if (!/\p{L}/u.test(ch)) continue;
+      return /[\p{Script=Hebrew}\p{Script=Arabic}\p{Script=Syriac}\p{Script=Thaana}]/u.test(ch)?'rtl':'ltr';
+    }
     return null;
   }
 
@@ -472,6 +507,7 @@
      واللاتينية تبقى يسارًا — بلا تدخل يدوي */
   function applyPerBlockDir(root) {
     if (!root) return;
+    root.querySelectorAll('pre,code,[data-equation]').forEach(el=>el.dir='ltr');
     root.querySelectorAll('p,li,td,th,h1,h2,h3,h4,h5,h6,blockquote,dt,dd,figcaption')
       .forEach((el) => {
         if (el.closest('pre')) return;
@@ -506,74 +542,6 @@
     setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 800);
   }
 
-  async function saveTextDoc(doc, opts) {
-    const auto = !!(opts && opts.auto);
-    if (!doc || doc.kind === 'pdf') return;
-    if (!doc.path) {
-      /* الحفظ التلقائي لملف بلا مسار: في المتصفح يذهب دائمًا إلى المجلد الرئيسي */
-      if (Bridge.kind === 'browser') {
-        if (!doc.targetDir) doc.targetDir = nfRootPath();
-        await saveBrowserDownload(doc);
-        return;
-      }
-      await saveTextDocAs(doc);
-      return;
-    }
-
-    /* متصفح حديث: مقبض ملف حقيقي إن وُجد */
-    if (Bridge.kind === 'browser' && doc.fileHandle) {
-      try {
-        const w = await doc.fileHandle.createWritable();
-        await w.write(new Blob([doc.body], { type: 'text/plain;charset=utf-8' }));
-        await w.close();
-        markDirty(doc, false);
-        doc.savedAt = Date.now();
-        clearSnapshotIf(doc);
-        pushRecentName(doc);
-        renderFileList();
-        renderRecentsUI();
-        bsStoreDoc(doc);
-        vfsRegisterDoc(doc);
-        if (!auto) toast(t('toast.saved'));
-        return;
-      } catch (e) { /* سقط إلى الطرق الأخرى */ }
-    }
-
-    if (Bridge.kind === 'browser') {
-      downloadBlob(suggestFileName(doc, doc.ext || '.md'), new Blob([doc.body], { type: 'text/plain;charset=utf-8' }));
-      markDirty(doc, false);
-      doc.savedAt = Date.now();
-      clearSnapshotIf(doc);
-      pushRecentName(doc);
-      renderFileList();
-      renderRecentsUI();
-      bsStoreDoc(doc);
-      vfsRegisterDoc(doc);
-      toast(t('toast.savedDownload'));
-      return;
-    }
-
-    const ok = await Bridge.writeFile(doc.path, doc.body);
-    if (ok) {
-      markDirty(doc, false);
-      doc.savedAt = Date.now();
-      clearSnapshotIf(doc);
-      pushRecentName(doc);
-      renderFileList();
-      renderRecentsUI();
-      /* تحديث فوري للشجرة: الملف الجديد على القرص يظهر تحت مجلده دون إعادة تشغيل */
-      if (treeParent(doc.path)) {
-        openTreeDirs.add(treeParent(doc.path));
-        renderFolderTree();
-      }
-      toast(auto ? t('toast.autosaved') : t('toast.savedTo', { p: doc.path }));
-    } else {
-      /* رسالة فشل واضحة: السبب الفعلي من الطبقة الخلفية إن وُجد */
-      const why = await Bridge.lastError();
-      toast(t('toast.saveFail', { e: why || doc.path }));
-    }
-  }
-
   /* تسجيل ملف نصي محفوظ داخل مجلد افتراضي (المتصفح) ثم تحديث الشجرة */
   function vfsRegisterDoc(doc) {
     if (Bridge.kind !== 'browser' || !doc) return;
@@ -582,91 +550,6 @@
     FS.registerFile(treeJoin(doc.targetDir || '', name), doc.id,
       doc.kind === 'text' ? (doc.body || '').length : (doc.size || 0));
     renderFolderTree();
-  }
-
-  async function saveTextDocAs(doc) {
-    if (!doc || doc.kind === 'pdf') return;
-    const ext = doc.ext || (isMarkdownName(doc.title) ? '.md' : '.txt');
-    const suggested = suggestFileName(doc, ext);
-
-    /* متصفح حديث: مربع حوار حفظ حقيقي — يبدأ من مجلد الحفظ المختار إن وُجد */
-    if (Bridge.kind === 'browser' && typeof window.showSaveFilePicker === 'function') {
-      try {
-        const opts = {
-          suggestedName: suggested,
-          types: [{ description: ext === '.txt' ? 'Text' : 'Markdown', accept: { 'text/plain': [ext] } }]
-        };
-        if (state.dirHandle) opts.startIn = state.dirHandle;
-        const handle = await window.showSaveFilePicker(opts);
-        const w = await handle.createWritable();
-        await w.write(new Blob([doc.body], { type: 'text/plain;charset=utf-8' }));
-        await w.close();
-        doc.fileHandle = handle;
-        doc.path = handle.name;
-        doc.title = handle.name;
-        markDirty(doc, false);
-        doc.savedAt = Date.now();
-        clearSnapshotIf(doc);
-        pushRecentName(doc);
-        renderRecentsUI();
-        renderFileList();
-        bsStoreDoc(doc);
-        vfsRegisterDoc(doc);
-        docTitleText.textContent = doc.title;
-        toast(t('toast.savedTo', { p: handle.name }));
-        return;
-      } catch (e) {
-        if (e && e.name === 'AbortError') return;
-        /* سقط إلى التنزيل */
-      }
-    }
-
-    if (Bridge.kind !== 'browser') {
-      const startDir = doc.targetDir || state.saveDir;
-      const startName = startDir ? joinDir(startDir, suggested) : suggested;
-      const path = await Bridge.saveDialog(startName, ext);
-      if (!path) return;
-      const ok = await Bridge.writeFile(path, doc.body);
-      if (!ok) {
-        /* سبب الفشل الفعلي من الطبقة الخلفية بدل رسالة عامة */
-        const why = await Bridge.lastError();
-        toast(t('toast.saveFail', { e: why || path }));
-        return;
-      }
-      doc.path = path;
-      doc.title = baseName(path);
-      doc.savedAt = Date.now();
-      clearSnapshotIf(doc);
-      markDirty(doc, false);
-      renderFileList();
-      renderFolderTree();
-      docTitleText.textContent = doc.title;
-      document.title = doc.title + ' — Quiet';
-      if (state.desktop) { Bridge.noteOpen(path); Bridge.setTitle(doc.title); }
-      pushRecentName(doc);
-      renderRecentsUI();
-      toast(t('toast.savedTo', { p: path }));
-      return;
-    }
-
-    /* حفظ باسم: تظهر لوحة الحفظ لاختيار المسار من شجرة المجلدات */
-    openSaveSheet(doc);
-  }
-
-  /* التنزيل + التسجيل في المجلد الافتراضي المختار (المتصفح) */
-  function saveBrowserDownload(doc) {
-    const suggested = suggestFileName(doc, doc.ext || '.md');
-    downloadBlob(suggested, new Blob([doc.body], { type: 'text/plain;charset=utf-8' }));
-    markDirty(doc, false);
-    doc.savedAt = Date.now();
-    clearSnapshotIf(doc);
-    pushRecentName(doc);
-    renderFileList();
-    renderRecentsUI();
-    bsStoreDoc(doc);
-    vfsRegisterDoc(doc);
-    docTitleText.textContent = doc.title;
-    toast(t('toast.savedDownload'));
   }
 
   /* =====================================================
@@ -689,8 +572,8 @@
     /* وضع المعاينة القابلة للتحرير: زامن الورقة إلى ماركداون المصدر أولًا */
     syncFromPaper(doc);
     /* وضع المحرر النصي: اسحب النص الحالي كما هو — إضافة/تعديل/حذف كلها قيمة واحدة */
-    if (state.editing && doc.id === state.activeId && editorArea.value !== doc.body) {
-      doc.body = editorArea.value;
+    if (state.editing && doc.id === state.activeId && editorArea.value !== normalLF(doc.body)) {
+      doc.body = editorText(doc);
       markDirty(doc, true);
     }
     return doc;
@@ -712,100 +595,8 @@
   }
 
   /* كاش الطوارئ — متزامن (localStorage) يعمل حتى لحظة إغلاق النافذة */
-  function snapshotNow(doc) {
-    try {
-      const d = doc || currentDoc();
-      if (!d || d.kind !== 'text') return;
-      /* في المحرر النصي قد يتقدم editorArea على doc.body — خذ الأحدث */
-      const body = (state.editing && d.id === state.activeId) ? editorArea.value : (d.body || '');
-      if (body.length > SNAP_MAX_CHARS) return;
-      localStorage.setItem(SNAP_KEY, JSON.stringify({
-        id: d.id, path: d.path || '', title: d.title || '', ext: d.ext || '', body, ts: Date.now()
-      }));
-    } catch (e) { /* localStorage ممتلئ أو محجوب — الكاش أفضل جهد */ }
-  }
-
-  function clearSnapshotIf(doc) {
-    try {
-      const raw = localStorage.getItem(SNAP_KEY);
-      if (!raw) return;
-      const s = JSON.parse(raw);
-      if (s && (s.id === doc.id || (s.path && doc.path && s.path === doc.path))) localStorage.removeItem(SNAP_KEY);
-    } catch (e) { try { localStorage.removeItem(SNAP_KEY); } catch (_e) {} }
-  }
-
-  async function autoSaveActive() {
-    const doc = currentDoc();
-    if (!doc || doc.kind !== 'text') return;
-    if (typeof PDF !== 'undefined' && PDF.active) return;
-    pullEditorInto(doc);
-    if (!doc.path && Bridge.kind !== 'browser') {
-      /* سطح المكتب بلا مسار: لا نفتح حوارًا تلقائيًا — الكاش المتزامن يغطي التعديلات */
-      snapshotNow(doc);
-      return;
-    }
-    if (Bridge.kind === 'browser' && !doc.fileHandle) {
-      /* المتصفح بلا مقبض: «القرص» هنا IndexedDB — ثبّت المحتوى بلا تنزيل ولا حوار */
-      try {
-        await bsStoreDoc(doc);
-        markDirty(doc, false);
-        doc.savedAt = Date.now();
-        clearSnapshotIf(doc); /* التثبيت نجح — لا حاجة للكاش */
-      } catch (e) { /* فشل التثبيت — يبقى الكاش المتزامن حاجزًا */ }
-      return;
-    }
-    await saveTextDoc(doc, { auto: true });
-  }
-
-  async function restoreSnapshot() {
-    let s = null;
-    try {
-      const raw = localStorage.getItem(SNAP_KEY);
-      if (!raw) return;
-      s = JSON.parse(raw);
-      if (!s || typeof s.body !== 'string') throw new Error('bad snap');
-    } catch (e) { try { localStorage.removeItem(SNAP_KEY); } catch (_e) {} return; }
-    const consume = () => { try { localStorage.removeItem(SNAP_KEY); } catch (_e) {} };
-    if (s.body.length > HUGE_FILE) { consume(); return; }
-    const d = state.docs.find((x) => x.id === s.id || (s.path && x.path === s.path) ||
-      (!s.path && !x.path && (x.title || '') === s.title));
-    if (!d || d.kind !== 'text') return; /* مستندُه لم يُحمَّل بعد — يبقى الكاش للإقلاع القادم */
-    if ((d.savedAt || 0) >= s.ts || s.body === d.body) { consume(); return; }
-    d.body = s.body;
-    d.savedAt = s.ts;
-    markDirty(d, true);
-    if (state.activeId === d.id && !state.editing) {
-      const mode = currentMode(d);
-      const hugeMode = d.body.length > HUGE_FILE;
-      paper.innerHTML = hugeMode ? renderHugePreview(d.body)
-        : (mode === 'markdown') ? renderMarkdown(d.body) : renderPlain(d.body);
-      applyDirection(d);
-      if (!hugeMode) buildTOC();
-    } else if (state.editing && state.activeId === d.id) {
-      editorArea.value = d.body;
-      updateEditorCount();
-    }
-    consume();
-    toast(t('toast.restored'));
-  }
-
-  /* تصريف فوري عند الإخفاء/الإغلاق: زامن المحرر + اكتب الكاش المتزامن
-     + اطلب حفظًا فوريًا (أفضل جهد — الكاش يضمن عدم الضياع حتى لو لم يكتمل) */
-  function flushEditorNow() {
-    const doc = currentDoc();
-    if (!doc || doc.kind !== 'text') return;
-    clearAutoTimers();
-    pullEditorInto(doc);
-    snapshotNow(doc);
-    if (Bridge.kind === 'browser' && !doc.fileHandle) {
-      try { bsStoreDoc(doc); markDirty(doc, false); doc.savedAt = Date.now(); } catch (e) {}
-      return;
-    }
-    if (doc.path || doc.fileHandle) saveTextDoc(doc, { auto: true }); /* دون انتظار */
-  }
-
   async function saveActive() {
-    if (typeof PDF !== 'undefined' && PDF.active) { toast(t('toast.pdfReadOnly')); return; }
+    if (typeof PDF !== 'undefined' && PDF.active) { toast(L('يُحفظ الرسم محليًا. انقر بزر الفأرة الأيمن لتصدير الصفحة.','Ink is saved locally. Right-click to export the page.')); return; }
     const doc = currentDoc();
     if (!doc || doc.kind !== 'text') { toast(t('toast.nothingToSave')); return; }
     /* الحفظ المباشر: زامن كل واجهات الكتابة (محرر/ورقة) مع المستند الفعلي أولًا */
@@ -858,12 +649,14 @@
     openNewFileSheet(targetDir);
   }
 
-  async function createNewFileIn(targetDir, name, ext) {
+  async function createNewFileIn(targetDir, name, ext, initial = '') {
+    if (!validLeaf(name)) { toast(L('اسم غير صالح','Invalid name')); return; }
+    if (FS.virtual) name = uniqueVirtualName(targetDir, name);
     docCounter++;
     const doc = {
-      id: 'doc-new-' + docCounter,
+      id: freshId('doc-new-'),
       title: name,
-      body: '',
+      body: initial,
       path: '',
       md: ext === '.md',
       ext: ext,
@@ -890,14 +683,17 @@
         doc.title = finalName;
         const full = treeJoin(dir, finalName);
         let ok = false;
-        try { ok = await Bridge.writeFile(full, ''); } catch (e) { ok = false; }
+        try { ok = await Bridge.writeChecked(full, '', null); } catch (e) { ok = false; }
         if (ok) {
+          if (initial && !await Bridge.writeChecked(full, initial, '')) {
+            toast(t('toast.saveFail',{e:await Bridge.lastError()}));return;
+          }
           doc.path = full;
           doc.targetDir = dir;
           doc.savedAt = Date.now();
         } else {
           const why = await Bridge.lastError();
-          toast(t('toast.saveFail', { e: why || full }));
+          toast(t('toast.saveFail', { e: why || full })); return;
         }
       }
     } else {
@@ -909,6 +705,7 @@
       } else {
         openTreeDirs.add('');
       }
+      if (!await bsStoreDoc(doc)) { toast(storageError()); return; }
       vfsRegisterDoc(doc);
     }
     state.docs.push(doc);
@@ -963,7 +760,7 @@
           }
           docCounter++;
           const doc = {
-            id: 'pdf-' + docCounter,
+            id: freshId('pdf-'),
             title: file.name || 'document.pdf',
             path: '',
             kind: 'pdf',
@@ -985,7 +782,7 @@
         if (!dec) { binary++; continue; }
         const nd = addBrowserDoc(file.name || 'Untitled', dec.text);
         pushRecentName(nd);
-        bsStoreDoc(nd);
+        if (!await bsStoreDoc(nd)) markDirty(nd,true);
         /* ملف نصي = داخل شجرة المجلدات (الجذر) لا المكتبة */
         vfsRegisterDoc(nd);
         loaded++;
@@ -1018,6 +815,7 @@
     for (const r of recs) {
       if (!r) continue;
       if (r.error) { toast(r.error); continue; }
+      untombstonePath(r.path);
       /* تاوري يعيد isPdf (camelCase) و pywebview يعيد is_pdf — نقبل الاثنين */
       const rIsPdf = !!(r.is_pdf || r.isPdf);
       if (rIsPdf) {
@@ -1074,7 +872,7 @@
           if (isPdfName(file.name) || file.type === 'application/pdf') {
             docCounter++;
             const doc = {
-              id: 'pdf-' + docCounter, title: file.name, path: '', kind: 'pdf',
+              id: freshId('pdf-'), title: file.name, path: '', kind: 'pdf',
               bytes: await fileArrayBuffer(file), size: file.size, fileHandle: handle
             };
             doc.addedAt = Date.now();
@@ -1090,6 +888,7 @@
             if (!dec) continue;
             const doc = addBrowserDoc(file.name, dec.text);
             doc.fileHandle = handle;
+            if (!await bsStoreDoc(doc)) markDirty(doc,true);
             /* ملف نصي = ملف داخل شجرة المجلدات (الجذر) لا المكتبة */
             vfsRegisterDoc(doc);
           }
@@ -1140,7 +939,7 @@
           if (!isPdfName(file.name) && file.type !== 'application/pdf') continue;
           docCounter++;
           const doc = {
-            id: 'pdf-' + docCounter, title: file.name, path: '', kind: 'pdf',
+            id: freshId('pdf-'), title: file.name, path: '', kind: 'pdf',
             bytes: await fileArrayBuffer(file), size: file.size, fileHandle: handle
           };
           doc.addedAt = Date.now();
@@ -1189,13 +988,23 @@
     return bsDb;
   }
 
-  async function bsPut(rec) {
+  async function bsPut(rec, expected) {
     const db = await bsOpen();
-    if (!db) return;
-    try {
-      const tx = db.transaction('files', 'readwrite');
-      tx.objectStore('files').put(rec);
-    } catch (e) { /* التخزين ممتلئ أو مقفل */ }
+    if (!db) return false;
+    return new Promise((resolve) => {
+      const tx = db.transaction('files','readwrite');
+      const files = tx.objectStore('files');
+      let conflict = false;
+      tx.oncomplete = () => resolve(true);
+      tx.onabort = () => resolve(conflict ? 'conflict' : false);
+      if (expected === undefined) { files.put(rec); return; }
+      const q = files.get(rec.id);
+      q.onsuccess = () => {
+        if (q.result && q.result.body !== expected && q.result.body !== rec.body) {
+          conflict = true; tx.abort();
+        } else files.put(rec);
+      };
+    });
   }
 
   async function bsDel(id) {
@@ -1219,7 +1028,7 @@
     });
   }
 
-  async function bsStoreDoc(doc) {
+  async function bsStoreDoc(doc, expected) {
     if (Bridge.kind !== 'browser' || !doc) return;
     try {
       const rec = {
@@ -1230,18 +1039,19 @@
       };
       if (doc.kind === 'text') {
         rec.body = doc.body || '';
-        await bsPut(rec);
+        return await bsPut(rec, expected);
       } else {
         let bytes = null;
         try { bytes = await getDocBytes(doc); } catch (e) { bytes = null; }
         if (!bytes || bytes.byteLength > BS_MAX) return;
         rec.bytes = bytes;
-        await bsPut(rec);
+        return await bsPut(rec, expected);
       }
     } catch (e) { /* لا شيء */ }
   }
 
   async function bsLoadAll() {
+    FS.load();
     const recs = await bsAll();
     if (!recs.length) return;
     recs.sort((a, b) => (b.savedAt || 0) - (a.savedAt || 0));
@@ -1265,7 +1075,7 @@
     let migrated = false;
     state.docs.forEach((d) => {
       const p = treeJoin(d.targetDir || '', d.title || suggestFileName(d, d.ext || '.md'));
-      if (d.kind !== 'pdf' && FS.virtual && !FS.files[p]) {
+      if (d.kind !== 'pdf' && FS.virtual && !FS.files[p] && !pathOfDoc(d)) {
         FS.registerFile(p, d.id, (d.body || '').length);
         migrated = true;
       }
@@ -1288,53 +1098,19 @@
 
   function deleteDocUI(doc) {
     if (!doc) return;
-    const onDisk = !!(doc.path && Bridge.kind !== 'browser');
-    openModal('confirm', '', {
-      type: 'confirm',
-      msg: t(onDisk ? 'toast.deleteDisk' : 'toast.deleteMem', { name: doc.title }),
+    openModal('confirm', '', {type:'confirm',
+      msg: L('إزالة «'+doc.title+'» من المكتبة؟ سيبقى الملف الأصلي على القرص.', 'Remove “'+doc.title+'” from the library? The original on disk is kept.'),
       yes: async () => {
-        let ok = true;
-        if (onDisk) {
-          try { ok = await Bridge.deletePath(doc.path, true); } catch (e) { ok = false; }
-          if (!ok) ok = await pathGone(doc.path); /* غير موجود أصلًا — نظّف المدخل */
-          if (!ok) toast(t('toast.delFail', { name: doc.title }));
-          renderFolderTree();
-        }
-        await purgeDocsByIds([doc.id]);
-        /* شاهد الحذف: هذا المسار لا يُعاد بناؤه من قائمة الأحدث عند الإقلاع */
         if (doc.path) tombstonePath(doc.path);
-        /* تحديث فوري لكل الواجهات: المكتبة تختفي منها لحظيًا بلا تبديل تبويب */
-        renderFileList();
-        renderRecentsUI();
-        /* كان الكتاب المحذوف مفتوحًا؟ ارجع للبداية */
-        if (state.activeId === doc.id) { state.activeId = ''; renderDoc(); }
-        toast(ok ? t('toast.deleted') : t('toast.delFail', { name: doc.title }));
+        await purgeDocsByIds([doc.id]);
+        renderFileList(); renderRecentsUI();
       }
     });
   }
-
   function deleteRecentEntry(r) {
-    const doc = state.docs.find((d) => d.id === r.id);
-    if (doc) { deleteDocUI(doc); return; }
-    const onDisk = !!(r.path && Bridge.kind !== 'browser');
-    openModal('confirm', '', {
-      type: 'confirm',
-      msg: t(onDisk ? 'toast.deleteDisk' : 'toast.deleteMem', { name: r.title }),
-      yes: async () => {
-        let ok = true;
-        if (onDisk) {
-          try { ok = await Bridge.deletePath(r.path, true); } catch (e) { ok = false; }
-          if (!ok) ok = await pathGone(r.path);
-          if (!ok) toast(t('toast.delFail', { name: r.title }));
-          renderFolderTree();
-        }
-        recentsCache = recentsCache.filter((x) => !(x.id === r.id && x.path === r.path));
-        if (r.path) tombstonePath(r.path);
-        renderFileList();
-        renderRecentsUI();
-        toast(ok ? t('toast.deleted') : t('toast.delFail', { name: r.title }));
-      }
-    });
+    recentsCache = recentsCache.filter(x => x.id !== r.id);
+    if (r.path) tombstonePath(r.path);
+    renderRecentsUI();
   }
 
   /* =====================================================
@@ -1385,7 +1161,7 @@
   function treeParent(path) {
     const norm = path.replace(/[\\/]+$/, '');
     const idx = Math.max(norm.lastIndexOf('/'), norm.lastIndexOf('\\'));
-    return idx > 0 ? norm.slice(0, idx) : '';
+    return idx===0 && norm[0]==='/'?'/':idx===2 && norm[1]===':'?norm.slice(0,3):idx > 0 ? norm.slice(0, idx) : '';
   }
 
   /* =====================================================
@@ -1431,6 +1207,7 @@
       const doc = state.docs[idx];
       if (doc && doc.kind === 'pdf' && id === state.activeId) PDF.closeIfActive(true);
       if (id === state.activeId) wasActive = true;
+      doc.removed = true; clearSnapshotIf(doc);
       state.docs.splice(idx, 1);
       delete state.positions[id];
       delete state.modes[id];
@@ -1455,7 +1232,7 @@
     const win = norm.includes('\\') || /^[A-Za-z]:/.test(norm);
     const prefix = norm + (win ? '\\' : '/');
     return state.docs
-      .filter((d) => d.path && (d.path === norm || d.path.startsWith(prefix)))
+      .filter((d) => pathOfDoc(d) === norm || pathOfDoc(d).startsWith(prefix))
       .map((d) => d.id);
   }
 
@@ -1517,7 +1294,7 @@
     },
     save() {
       if (!this.virtual) return;
-      try { localStorage.setItem('quiet-reader:vfs', JSON.stringify({ dirs: this.dirs, files: this.files })); } catch (e) {}
+      if (!quietSet('vfs',JSON.stringify({dirs:this.dirs,files:this.files}))) toast(storageError());
     },
 
     listDir(path) {
@@ -1541,7 +1318,7 @@
         const f = this.files[p] || {};
         out.push({ name: f.name || rest, isDir: false, size: f.size || 0, docId: f.docId || '' });
       }
-      out.sort((a, b) => a.name.localeCompare(b.name));
+      out.sort(sortEntry);
       return out;
     },
 
@@ -1563,19 +1340,19 @@
     async renamePath(oldPath, newPath) {
       if (!this.virtual) return await Bridge.renamePath(oldPath, newPath);
       this.load();
-      if (!oldPath || !newPath || oldPath === newPath) return false;
+      if (!oldPath || !newPath || oldPath === newPath || this.files[newPath] || this.dirs.includes(newPath)) return false;
       if (this.dirs.indexOf(oldPath) !== -1) {
         if (this.dirs.indexOf(newPath) !== -1) return false;
         const prefix = oldPath + '/';
         this.dirs = this.dirs.map((d) => {
           if (d === oldPath) return newPath;
-          if (d.startsWith(prefix)) return newPath + d.slice(prefix.length);
+          if (d.startsWith(prefix)) return newPath + d.slice(oldPath.length);
           return d;
         });
         const moved = {};
         for (const p in this.files) {
           if (p === oldPath) moved[newPath] = this.files[p];
-          else if (p.startsWith(prefix)) moved[newPath + p.slice(prefix.length)] = this.files[p];
+          else if (p.startsWith(prefix)) moved[newPath + p.slice(oldPath.length)] = this.files[p];
           else moved[p] = this.files[p];
         }
         this.files = moved;
@@ -1624,6 +1401,7 @@
         acc = acc ? acc + '/' + part : part;
         if (this.dirs.indexOf(acc) === -1) { this.dirs.push(acc); changed = true; }
       }
+      for (const p in this.files) if (this.files[p].docId===docId && p!==path) delete this.files[p];
       this.files[path] = { name: baseName(path), docId: docId || '', size: size || 0, ts: Date.now() };
       this.save();
     }
@@ -1647,7 +1425,7 @@
   /* مسار الملف في الشجرة (القرص أو المجلد الافتراضي) — لفتح سلسلة مجلداته وتمييز فرعها */
   function pathOfDoc(doc) {
     if (!doc) return '';
-    if (doc.path) return doc.path;
+    if (doc.path && (!FS.virtual || !doc.id)) return doc.path;
     if (FS.virtual && doc.id) {
       for (const p in FS.files) {
         if (FS.files[p] && FS.files[p].docId === doc.id) return p;
@@ -1694,7 +1472,7 @@
     }
     if (!activeId) return;
     folderTreeEl.querySelectorAll('.tree-row[data-doc-id]').forEach((r) => {
-      if (r.getAttribute('data-doc-id') === activeId) r.classList.add('is-active');
+      if (r.getAttribute('data-doc-id') === activeId || r.dataset.path === ap) r.classList.add('is-active');
     });
   }
 
@@ -1710,7 +1488,7 @@
     row.setAttribute('data-path', path);
     row.setAttribute('data-name', entry.name);
     row.setAttribute('aria-expanded', openTreeDirs.has(path) ? 'true' : 'false');
-    row.setAttribute('dir', 'auto');
+    row.setAttribute('dir', state.uiDir);
     row.title = entry.name;
 
     const chev = document.createElement('span');
@@ -1751,6 +1529,7 @@
     actions.appendChild(bDelete);
     row.appendChild(actions);
 
+    attachRowMenu(row);
     const children = document.createElement('div');
     children.className = 'tree-children';
     if (openTreeDirs.has(path)) {
@@ -1766,7 +1545,7 @@
 
   function buildFileRow(path, entry) {
     const kind = treeKindOf(entry.name);
-    const docId = entry.docId || (!FS.virtual ? 'p-' + hashPath(path) : '');
+    const docId = entry.docId || state.docs.find(d => d.path === path)?.id || '';
     const item = document.createElement('div');
     item.className = 'tree-item tree-file';
 
@@ -1777,8 +1556,8 @@
     row.setAttribute('data-kind', 'file');
     row.setAttribute('data-path', path);
     row.setAttribute('data-name', entry.name);
-    if (docId) row.setAttribute('data-doc-id', docId);
-    row.setAttribute('dir', 'auto');
+    row.setAttribute('data-doc-id', docId);
+    row.setAttribute('dir', state.uiDir);
     row.title = entry.name;
 
     const chev = document.createElement('span');
@@ -1818,6 +1597,7 @@
     actions.appendChild(bDelete);
     row.appendChild(actions);
 
+    attachRowMenu(row);
     wireTreeRow(row, { isDir: false, path: path, name: entry.name, docId: docId });
     item.appendChild(row);
     return item;
@@ -1830,7 +1610,8 @@
     const name = meta.name;
 
     const runAction = (a) => {
-      if (a === 'new-folder') quickCreateFolder(path);
+      if (a === 'menu') showRowMenu(row);
+      else if (a === 'new-folder') quickCreateFolder(path);
       else if (a === 'new-file') openNewFileModal(path);
       else if (a === 'rename') startInlineRename(row, meta);
       else if (a === 'delete') deleteTreePath(path, name, { isDir: isDir, docId: meta.docId || '' });
@@ -1872,7 +1653,7 @@
     });
 
     row.addEventListener('keydown', (e) => {
-      if (row.classList.contains('is-renaming')) return;
+      if (e.target !== row || row.classList.contains('is-renaming')) return;
       if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); row.click(); return; }
       if (e.key === 'F2') { e.preventDefault(); startInlineRename(row, meta); return; }
       if (e.key === 'Delete') { e.preventDefault(); deleteTreePath(path, name, { isDir: isDir, docId: meta.docId || '' }); }
@@ -1908,22 +1689,22 @@
       /* Esc على عنصر أُنشئ للتو: يُحذف ما أُنشئ بلا اسم */
       if (!commit) {
         if (opts && opts.created) {
-          try { await FS.deletePath(meta.path, true); } catch (e) {}
+          try { if (!(await FS.listDir(meta.path))?.length) await FS.deletePath(meta.path, false); } catch (e) {}
           if (treeSelectedPath === meta.path) treeSelectedPath = '';
           renderFolderTree();
         }
         return;
       }
       if (!newName || newName === current) return;
+      if (!validLeaf(newName)) {toast(L('اسم غير صالح','Invalid name')); return;}
       const np = treeJoin(treeParent(meta.path), newName);
+      const moving = docIdsUnderPath(meta.path);
+      if (!await settlePaths(moving)) return;
       let ok = false;
       try { ok = await FS.renamePath(meta.path, np); } catch (e) { ok = false; }
       toast(ok ? t('toast.renamed') : t('toast.delFail', { name: current }));
       if (ok) {
-        const doc = meta.docId ? state.docs.find((d) => d.id === meta.docId) : null;
-        if (doc) doc.title = newName;
-        if (!FS.virtual && doc) doc.path = np;
-        if (FS.virtual && doc) bsStoreDoc(doc);
+        await moveOpenDocs(meta.path, np, moving);
         if (treeSelectedPath === meta.path) treeSelectedPath = np;
         openTreeDirs.delete(meta.path);
         if (np) openTreeDirs.add(treeParent(np));
@@ -1962,6 +1743,10 @@
     folderTreeEl.querySelectorAll('.tree-row[data-kind="dir"]').forEach((r) => {
       if (r.getAttribute('data-path') === np) row = r;
     });
+    for(let i=0;!row && i<15;i++) {
+      await new Promise(resolve=>setTimeout(resolve,35));
+      row=[...folderTreeEl.querySelectorAll('.tree-row')].find(x=>x.dataset.path===np);
+    }
     if (row) startInlineRename(row, { isDir: true, path: np, name: name }, { created: true });
   }
 
@@ -1979,8 +1764,8 @@
       return;
     }
     /* كل المجلدات + كل الملفات المقروءة (نصية/ماركداون/PDF/بلا امتداد) — بلا مخفيّات */
-    const dirs = entries.filter((x) => x.isDir).sort((a, b) => a.name.localeCompare(b.name));
-    const files = entries.filter((x) => !x.isDir && treeFileVisible(x.name)).sort((a, b) => a.name.localeCompare(b.name));
+    const dirs = entries.filter((x) => x.isDir && !x.name.startsWith('.')).sort(sortEntry);
+    const files = entries.filter((x) => !x.isDir && treeFileVisible(x.name)).sort(sortEntry);
     dirs.forEach((d) => {
       const p = treeJoin(dirPath, d.name);
       container.appendChild(buildDirRow(p, d));
@@ -2004,10 +1789,11 @@
       msg: msg,
       yes: async () => {
         /* الأيتام: كل مستندات المجلد/الملف تُزال من state.docs ومن IndexedDB */
-        const orphans = isDir ? docIdsUnderPath(path) : (docId ? [docId] : docIdsUnderPath(path));
+        const orphans = docIdsUnderPath(path);
+        if (!await settlePaths(orphans)) return;
         let ok = false;
         try { ok = await FS.deletePath(path, true); } catch (e) { ok = false; }
-        if (!ok && !FS.virtual) ok = await pathGone(path); /* حُذف خارج التطبيق — نظّف */
+        if (!ok) { toast(t('toast.delFail', { name })); return; }
         await purgeDocsByIds(orphans);
         if (treeSelectedPath === path || (isDir && treeSelectedPath.indexOf(path) === 0)) treeSelectedPath = '';
         openTreeDirs.delete(path);
@@ -2023,6 +1809,7 @@
   let treeRenderSeq = 0;
   async function renderFolderTree() {
     const seq = ++treeRenderSeq;
+    applyTreeFilter();
     if (!folderTreeEl) return;
     folderTreeEl.replaceChildren();
     FS.load();
@@ -2062,12 +1849,7 @@
       untombstonePath(path); /* فتح مقصود لنفس المسار — يرفع شاهد الحذف */
       if (isPdfName(path)) {
         const id = 'p-' + hashPath(path);
-        let doc = state.docs.find((d) => d.id === id);
-        if (!doc) {
-          /* الكتاب نفسه وُصل من مسار آخر: أعد استخدام نسخته — لا تكرار في المكتبة */
-          const dup = state.docs.find((d) => d.kind === 'pdf' && d.title === baseName(path));
-          if (dup) { doc = dup; doc.path = path; }
-        }
+        let doc = state.docs.find((d) => d.path === path);
         if (!doc) {
           doc = { id: id, title: baseName(path), path: path, kind: 'pdf', size: 0 };
           state.docs.push(doc);
@@ -2083,11 +1865,15 @@
         if (state.desktop) Bridge.noteOpen(path);
         return;
       }
+      const existing=state.docs.find(x=>x.path===path && x.kind==='text');
+      if(existing && (existing===currentDoc() || existing.writing || state.dirty[existing.id])) {
+        if(existing!==currentDoc()) openDoc(existing.id);
+        return;
+      }
       const recs = await Bridge.readPaths([path]);
       const rec = recs && recs[0];
       if (rec && rec.ok) {
         const d = upsertDocFromRecord(rec);
-        d.savedAt = Date.now();
         pushRecentName(d);
         renderFileList();
         openDoc(d.id);

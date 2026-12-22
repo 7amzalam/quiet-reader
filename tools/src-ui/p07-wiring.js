@@ -102,6 +102,37 @@
     ar: { h1: 'عنوان رئيسي', h2: 'عنوان فرعي', bold: 'عريض', italic: 'مائل', code: 'كود مضمّن', list: 'قائمة نقطية', ordered: 'قائمة مرقّمة', task: 'مهمة — أنجزها بنقر الصندوق', quote: 'اقتباس', link: 'رابط', table: 'جدول', fence: 'كتلة كود', hr: 'فاصل أفقي' },
     en: { h1: 'Main heading', h2: 'Sub heading', bold: 'Bold', italic: 'Italic', code: 'Inline code', list: 'Bullet list', ordered: 'Numbered list', task: 'Task — click the box to complete', quote: 'Quote', link: 'Link', table: 'Table', fence: 'Code block', hr: 'Divider' }
   };
+  const extraSyntax = [
+    ['تدرّج العناوين','Heading levels','### الفصل\n#### الدرس\n##### الموضوع\n###### المثال','### Chapter\n#### Lesson\n##### Topic\n###### Example'],
+    ['شطب','Strikethrough','~~نص~~','~~text~~'],
+    ['تمييز','Highlight','==نص مهم==','==important=='],
+    ['لون النص','Text colour','[الكلمة]{#258d77}','[word]{#258d77}'],
+    ['لون الخلفية','Background','[مثال]{bg:#e6c887}','[example]{bg:#e6c887}'],
+    ['الاتجاه','Direction','[Ich warte.]{ltr} · [أنا أنتظر.]{rtl}'],
+    ['المعنى المخفي ثم Enter','Hidden meaning then Enter','warten==ينتظر','warten==to wait'],
+    ['قائمة متداخلة','Nested list','- درس\n  - مثال','- Lesson\n  - Example'],
+    ['زر الفأرة الأيمن على خلية لإدارة الجدول','Right-click a cell for table tools','| Verb | المعنى |\n| --- | --- |\n| warten | ينتظر |'],
+    ['محاذاة الأعمدة','Column alignment','| Links | Mitte | Rechts |\n| :--- | :---: | ---: |\n| A | B | C |'],
+    ['خط عمودي داخل خلية','Escaped pipe','A \\| B'],
+    ['تعريف','Definition','das Haus\n: المنزل','das Haus\n: house'],
+    ['اختصار','Abbreviation','*[B1]: Mittelstufe\n\nB1'],
+    ['حاشية','Footnote','مثال[^1]\n\n[^1]: ملاحظة','Example[^1]\n\n[^1]: A note'],
+    ['مرجع رابط','Reference link','[Deutsch][de]\n\n[de]: https://www.dw.com'],
+    ['صورة محلية في مجلد الواجهة','Local image in UI directory','![Quiet](icons/favicon-180.png)'],
+    ['رابط تلقائي','Autolink','<https://www.dw.com>'],
+    ['كتابة علوية وسفلية','Superscript and subscript','x^2^ · H~2~O'],
+    ['معادلة داخل النص','Inline math','$x^2 + y^2 = z^2$'],
+    ['معادلة مستقلة','Display math','$$\n\\frac{a}{b} + \\sqrt{x}\n$$'],
+    ['سطر جديد بمسافتين','Hard line break','Guten Tag!  \nمرحبًا!','Guten Tag!  \nHello!'],
+    ['رموز حرفية','Literal characters','\\*abc\\*'],
+    ['كود ملوّن','Highlighted code','```python\nprint("Hallo!")\n```'],
+    ['اقتباس متداخل','Nested quote','> Guten Tag\n> > Hallo!']
+  ];
+  extraSyntax.forEach(([ar,en,sample,english],i)=>{
+    const key='plus'+i;
+    MD_ITEMS.push({key,ar:sample,en:english||sample});
+    MD_DESCS.ar[key]=ar;MD_DESCS.en[key]=en;
+  });
   function renderMdGuide() {
     if (!mdGuideList) return;
     const lang = state.lang === 'en' ? 'en' : 'ar';
@@ -112,7 +143,7 @@
       row.className = 'md-guide__row';
       const box = document.createElement('div');
       box.className = 'md-guide__sample';
-      box.textContent = mdSample(item);
+      box.textContent = mdSample(item);box.dir='auto';
       const desc = document.createElement('div');
       desc.className = 'md-guide__desc';
       desc.textContent = descs[item.key] || item.key;
@@ -163,8 +194,9 @@
       ta.style.opacity = '0';
       document.body.appendChild(ta);
       ta.select();
-      document.execCommand('copy');
+      const ok=document.execCommand('copy');
       ta.remove();
+      if(!ok) throw Error('copy');
       toast(t('toast.copied'));
     } catch (e) { toast(t('toast.cannotOpen')); }
   }
@@ -229,6 +261,7 @@
         } else if (name === 'renderMode') {
           const doc = currentDoc();
           if (!doc) return;
+          pullEditorInto(doc);
           doc.renderMode = (value === 'markdown') ? 'markdown' : 'plain';
           state.modes[doc.id] = doc.renderMode;
           savePrefs();
@@ -298,14 +331,18 @@
         if (!Array.isArray(paths) || !paths.length) return;
         let n = 0;
         for (const p of paths) {
-          if (!isPdfName(String(p))) continue;
-          const id = 'p-' + hashPath(String(p));
-          const doc = state.docs.find((d) => d.id === id)
-            || state.docs.find((d) => d.kind === 'pdf' && d.title === baseName(String(p)));
-          if (doc) { doc.path = String(p); }
-          else {
-            state.docs.push({ id: id, title: baseName(String(p)), path: String(p), kind: 'pdf', size: 0, addedAt: Date.now(), savedAt: Date.now() });
+
+          const path = typeof p === 'string' ? p : p.path;
+          if (!path || !isPdfName(path)) continue;
+          untombstonePath(path);
+          const id = 'p-' + hashPath(path);
+          let doc = state.docs.find(d => d.path === path);
+          if (!doc) {
+            doc = {id, title:baseName(path), path, kind:'pdf', size:p.size || 0, addedAt:Date.now()};
+            state.docs.push(doc);
           }
+          doc.ephemeral = false;
+          Bridge.noteOpen(path);
           n++;
         }
         if (n) { toast(t('lib.importDone', { n: String(n) })); renderFileList(); setSideTab('library', false); }
@@ -351,31 +388,6 @@
   saveAsBtn.addEventListener('click', saveActiveAs);
 
   /* المحرر */
-  editorArea.addEventListener('input', () => {
-    updateEditorCount();
-    autoGrowEditor();
-    const doc = currentDoc();
-    if (doc) markDirty(doc, true);
-    /* الحفظ التلقائي المؤجل + كاش الطوارئ: يتبعان كل حرف بلا استثناء */
-    scheduleAutosave();
-    scheduleSnapshot();
-  });
-
-  /* المعاينة القابلة للتحرير: كل كتابة في الورقة تُزامَن إلى ماركداون المصدر
-     (مؤجلة ~600ms للحفاظ على مكان المؤشر)، واللصق نص عادي فقط */
-  paper.addEventListener('input', () => {
-    if (!wysiwygActive()) return;
-    const doc = currentDoc();
-    if (!doc) return;
-    if (wysiwygTimer) clearTimeout(wysiwygTimer);
-    wysiwygTimer = setTimeout(() => {
-      wysiwygTimer = null;
-      syncFromPaper(doc);
-      /* بعد مزامنة الورقة إلى المصدر: أجدّد الحفظ التلقائي والكاش */
-      scheduleAutosave();
-      scheduleSnapshot();
-    }, 600);
-  });
   paper.addEventListener('paste', (e) => {
     if (!wysiwygActive()) return;
     e.preventDefault();
@@ -390,18 +402,12 @@
     if (!cb || !paper.contains(cb)) return;
     e.preventDefault();
     e.stopPropagation();
+    if (applyTask(cb)) return;
+    if (!wysiwygActive()) return;
+    beforeEdit();
     cb.setAttribute('aria-checked', cb.getAttribute('aria-checked') === 'true' ? 'false' : 'true');
     const doc = currentDoc();
-    if (doc) syncFromPaper(doc);
-  });
-  editorArea.addEventListener('keydown', (e) => {
-    if (e.key === 'Tab') {
-      e.preventDefault();
-      const s = editorArea.selectionStart, epos = editorArea.selectionEnd;
-      editorArea.value = editorArea.value.slice(0, s) + '  ' + editorArea.value.slice(epos);
-      editorArea.selectionStart = editorArea.selectionEnd = s + 2;
-      autoGrowEditor();
-    }
+    if (doc) afterEdit('task');
   });
   window.addEventListener('resize', autoGrowEditor);
 

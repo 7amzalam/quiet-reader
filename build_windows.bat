@@ -21,7 +21,7 @@ if errorlevel 1 (
 
 echo ==^> البناء (اول مرة يستغرق عدة دقائق)
 rem إصدار مثبت داخل السلسلة 2.x بدل latest تفاديًا لكسر مفاجئ
-npx --yes @tauri-apps/cli@^2 build %*
+call npx --yes @tauri-apps/cli@2 build %*
 
 echo.
 echo ==^> النواتج:

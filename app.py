@@ -231,7 +231,9 @@ def atomic_write_bytes(path, data):
             os.makedirs(parent, exist_ok=True)
         tmp = os.path.join(parent, '.{}.qr-{}-{}.tmp'.format(
             os.path.basename(path), os.getpid(), next(_tmp_seq)))
-        with open(tmp, 'wb') as f:
+        with open(tmp, 'xb') as f:
+            if os.name == 'posix' and os.path.exists(path):
+                os.fchmod(f.fileno(), os.stat(path).st_mode & 0o777)
             f.write(data)
             f.flush()
             os.fsync(f.fileno())
@@ -429,6 +431,29 @@ class Api:
         return str(result)
 
     # --- writing files ---
+    def write_checked(self, path, content, expected):
+        try:
+            if expected is None:
+                with open(path, 'xb'):
+                    return True
+            with open(path, 'rb') as f:
+                raw = f.read()
+            decoded = decode_bytes(raw)
+            if os.path.islink(path) or not decoded or decoded[0] != expected:
+                _write_error['msg'] = 'QR_CONFLICT'
+                return False
+            if raw[:2] in (bytes([255,254]), bytes([254,255])):
+                data = raw[:2] + content.encode('utf-16-le' if raw[0] == 255 else 'utf-16-be')
+            else:
+                data = content.encode('utf-8-sig' if raw.startswith(bytes([239,187,191])) else decoded[1])
+            return atomic_write_bytes(path, data)
+        except UnicodeError:
+            _write_error['msg'] = 'QR_ENCODING'
+            return False
+        except OSError as exc:
+            _write_error['msg'] = friendly_os_error(exc)
+            return False
+
     def write_file(self, path, content):
         return write_text_file(path, content)
 

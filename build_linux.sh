@@ -19,7 +19,7 @@ if ! pkg-config --exists webkit2gtk-4.1 2>/dev/null && ! pkg-config --exists web
 fi
 
 echo "==> البناء (أول مرة يستغرق عدة دقائق)"
-npx --yes @tauri-apps/cli@latest build "$@"
+npx --yes @tauri-apps/cli@2 build "$@"
 
 echo ""
 echo "==> النواتج:"

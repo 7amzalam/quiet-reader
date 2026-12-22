@@ -43,270 +43,18 @@
     if (/\*\*[^*\n]+\*\*/.test(s)) score += 2;
     return score >= 4;
   }
-  function indentOf(line) {
-    const m = line.match(/^\s*/);
-    return m ? m[0].length : 0;
-  }
-  function isFenceClose(line, ch) {
-    const t2 = line.trim();
-    if (t2.length < 3) return false;
-    for (let k = 0; k < t2.length; k++) if (t2.charAt(k) !== ch) return false;
-    return true;
-  }
-
-  function splitRow(line) {
-    let s = line.trim();
-    if (s.charAt(s.length - 1) === '\\') s += ' ';
-    const cells = [];
-    let cur = '';
-    for (let i = 0; i < s.length; i++) {
-      const c = s.charAt(i);
-      if (c === '\\' && s.charAt(i + 1) === '|') { cur += '|'; i++; continue; }
-      if (c === '|') { cells.push(cur); cur = ''; continue; }
-      cur += c;
-    }
-    cells.push(cur);
-    if (cells.length && cells[0].trim() === '' ) cells.shift();
-    if (cells.length && cells[cells.length - 1].trim() === '') cells.pop();
-    return cells.map(c => c.trim());
-  }
-
-  function safeHref(url) {
-    const t2 = String(url || '').trim();
-    if (!t2) return '';
-    if (/^(https?:|mailto:)/i.test(t2)) return t2;
-    if (/^[a-zA-Z][a-zA-Z0-9+.\-]*:/i.test(t2)) return '';
-    if (t2.charAt(0) === '#' || t2.charAt(0) === '/') return t2;
-    return t2;
-  }
-
-  function trimUrlTail(u) {
-    let s = u;
-    let changed = true;
-    while (changed && s.length) {
-      changed = false;
-      const last = s.charAt(s.length - 1);
-      if ('.,;:!?\'' .indexOf(last) !== -1 || last === '&quot;'.charAt(0)) { s = s.slice(0, -1); changed = true; continue; }
-      if (last === ')') {
-        const opens = (s.match(/\(/g) || []).length;
-        const closes = (s.match(/\)/g) || []).length;
-        if (closes > opens) { s = s.slice(0, -1); changed = true; continue; }
-      }
-    }
-    return s;
-  }
-
-  function renderInline(src) {
-    if (!src) return '';
-    let text = escapeHtml(src);
-    const codeSpans = [];
-    text = text.replace(/`([^`]+)`/g, (_, code) => {
-      codeSpans.push(code);
-      return '\u0000C' + (codeSpans.length - 1) + '\u0000';
-    });
-
-    text = text.replace(/!\[([^\]]*)\]\(([^)\s]+)\)/g, (m, alt, url) => {
-      const href = safeHref(url);
-      if (!href) return alt;
-      return '<img src="' + href + '" alt="' + alt + '" loading="lazy">';
-    });
-
-    text = text.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (m, label, url) => {
-      const href = safeHref(url);
-      if (!href) return label;
-      return '<a href="' + href + '" target="_blank" rel="noopener noreferrer">' + label + '</a>';
-    });
-
-    text = text.replace(/(^|[\s(])((?:https?:\/\/)[^\s<>\u0000]+)/g, (m, pre, raw) => {
-      const url = trimUrlTail(raw);
-      const tail = raw.slice(url.length);
-      if (safeHref(url) !== url) return m;
-      return pre + '<a href="' + url + '" target="_blank" rel="noopener noreferrer">' + url + '</a>' + tail;
-    });
-
-    text = text.replace(/\*\*\*([^*]+)\*\*\*/g, '<strong><em>$1</em></strong>');
-    text = text.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
-    text = text.replace(/__([^_]+)__/g, '<strong>$1</strong>');
-    text = text.replace(/\*([^*\n]+)\*/g, '<em>$1</em>');
-    text = text.replace(/(^|[^_\w])_([^_\n]+)_(?![_\w])/g, '$1<em>$2</em>');
-    text = text.replace(/~~([^~]+)~~/g, '<del>$1</del>');
-    text = text.replace(/\u0000C(\d+)\u0000/g, (_, idx) => '<code>' + codeSpans[+idx] + '</code>');
-    return text;
-  }
-
-  function isBlockStart(lines, i) {
-    const line = lines[i];
-    if (RE.fence.test(line)) return true;
-    if (RE.heading.test(line)) return true;
-    if (RE.hr.test(line)) return true;
-    if (RE.quote.test(line)) return true;
-    if (RE.list.test(line)) return true;
-    if (line.indexOf('|') !== -1 && i + 1 < lines.length && RE.tableSep.test(lines[i + 1])) return true;
-    return false;
-  }
-
-  function parseList(lines, start) {
-    const baseIndent = indentOf(lines[start]);
-    const ordered = /^\s*\d{1,9}[.)]\s+/.test(lines[start]);
-    const items = [];
-    let i = start;
-
-    while (i < lines.length) {
-      const line = lines[i];
-      if (/^\s*$/.test(line)) {
-        let j = i + 1;
-        while (j < lines.length && /^\s*$/.test(lines[j])) j++;
-        if (j < lines.length && RE.listAny.test(lines[j]) && indentOf(lines[j]) >= baseIndent) {
-          i = j; continue;
-        }
-        break;
-      }
-      const m = line.match(RE.listAnyMatch);
-      if (!m) break;
-      const indent = m[1].length;
-      if (indent < baseIndent) break;
-      if (indent > baseIndent) {
-        const nested = parseList(lines, i);
-        if (items.length) items[items.length - 1].nested += nested.html;
-        i = nested.next; continue;
-      }
-      const marker = m[2];
-      const isOrdered = /^\d/.test(marker);
-      if (isOrdered !== ordered) break;
-      let content = m[3];
-      let task = null;
-      const tm = content.match(/^\[([ xX])\]\s+(.*)$/);
-      if (tm) { task = tm[1].toLowerCase() === 'x'; content = tm[2]; }
-      i++;
-      while (i < lines.length) {
-        const l = lines[i];
-        if (/^\s*$/.test(l)) break;
-        if (RE.heading.test(l) || RE.fence.test(l) || RE.hr.test(l) || RE.quote.test(l)) break;
-        const ind = indentOf(l);
-        if (RE.listAny.test(l)) break;
-        if (ind > indent) { content += ' ' + l.trim(); i++; continue; }
-        break;
-      }
-      items.push({ content: content, task: task, nested: '' });
-    }
-
-    const tag = ordered ? 'ol' : 'ul';
-    let html = '<' + tag + ' class="md-list" dir="auto">';
-    for (const it of items) {
-      if (it.task !== null) {
-        /* مربّع مخصص بدل <input>: داخل contenteditable يعيد Chrome حالة الحقول
-           الأصلية بعد النقر، فالعنصر المرسوم هو الوحيد الذي يبقى كما نضبطه.
-           الحالة في aria-checked ويقرؤها المُسلسِل ويكتبها في المصدر ([ ] ↔ [x]) */
-        html += '<li class="md-task" dir="auto"><label><span class="md-check" role="checkbox" tabindex="-1" aria-checked="' +
-          (it.task ? 'true' : 'false') + '"></span><span>' + renderInline(it.content) + '</span></label>' +
-          it.nested + '</li>';
-      } else {
-        html += '<li dir="auto">' + renderInline(it.content) + it.nested + '</li>';
-      }
-    }
-    html += '</' + tag + '>';
-    return { html: html, next: i };
-  }
-
+  let lastBlocks = [], lockedPaper = false;
   function renderMarkdown(markdown) {
-    const source = String(markdown || '').replace(/\r\n?/g, '\n').replace(/\t/g, '  ');
-    const lines = source.split('\n');
-    const out = [];
-    let i = 0;
-
-    while (i < lines.length) {
-      const line = lines[i];
-      if (/^\s*$/.test(line)) { i++; continue; }
-
-      const fence = line.match(RE.fence);
-      if (fence) {
-        const ch = fence[1].charAt(0);
-        const lang = fence[2] || '';
-        const buf = [];
-        i++;
-        while (i < lines.length && !isFenceClose(lines[i], ch)) { buf.push(lines[i]); i++; }
-        i++;
-        const cls = lang ? ' class="language-' + escapeHtml(lang) + '"' : '';
-        out.push('<pre dir="ltr"><code' + cls + '>' + escapeHtml(buf.join('\n')) + '</code></pre>');
-        continue;
-      }
-
-      const head = line.match(RE.heading);
-      if (head) {
-        const lvl = head[1].length;
-        out.push('<h' + lvl + ' dir="auto">' + renderInline(head[2]) + '</h' + lvl + '>');
-        i++; continue;
-      }
-
-      if (RE.hr.test(line)) { out.push('<hr>'); i++; continue; }
-
-      if (RE.quote.test(line)) {
-        const qbuf = [];
-        while (i < lines.length && RE.quote.test(lines[i])) {
-          qbuf.push(lines[i].replace(/^\s{0,3}>\s?/, ''));
-          i++;
-        }
-        out.push('<blockquote dir="auto">' + renderMarkdown(qbuf.join('\n')) + '</blockquote>');
-        continue;
-      }
-
-      if (line.indexOf('|') !== -1 && i + 1 < lines.length && RE.tableSep.test(lines[i + 1])) {
-        const header = splitRow(line);
-        i += 2;
-        const rows = [];
-        while (i < lines.length && lines[i].indexOf('|') !== -1 && !/^\s*$/.test(lines[i])) {
-          rows.push(splitRow(lines[i])); i++;
-        }
-        let thtml = '<div class="md-table-wrap"><table class="md-table" dir="auto"><thead><tr>';
-        for (const c of header) thtml += '<th>' + renderInline(c) + '</th>';
-        thtml += '</tr></thead><tbody>';
-        for (const row of rows) {
-          thtml += '<tr>';
-          for (let k = 0; k < header.length; k++) {
-            thtml += '<td>' + renderInline(row[k] || '') + '</td>';
-          }
-          thtml += '</tr>';
-        }
-        thtml += '</tbody></table></div>';
-        out.push(thtml);
-        continue;
-      }
-
-      if (RE.list.test(line)) {
-        const parsed = parseList(lines, i);
-        out.push(parsed.html);
-        i = parsed.next;
-        continue;
-      }
-
-      const pbuf = [line];
-      i++;
-      let closed = false;
-      while (i < lines.length) {
-        const l = lines[i];
-        if (/^\s*$/.test(l)) break;
-        if (RE.setext1.test(l) && !RE.hr.test(l)) {
-          const lvl = 1;
-          out.push('<h' + lvl + ' dir="auto">' + renderInline(pbuf.join(' ').trim()) + '</h' + lvl + '>');
-          i++; closed = true;
-          break;
-        }
-        if (RE.setext2.test(l) && !RE.hr.test(l)) {
-          const lvl = 2;
-          out.push('<h' + lvl + ' dir="auto">' + renderInline(pbuf.join(' ').trim()) + '</h' + lvl + '>');
-          i++; closed = true;
-          break;
-        }
-        if (isBlockStart(lines, i)) break;
-        pbuf.push(l);
-        i++;
-      }
-      if (!closed) {
-        out.push('<p dir="auto">' + renderInline(pbuf.join(' ').trim()) + '</p>');
-      }
+    try {
+      const result = window.QuietMarkdown(String(markdown||''));
+      lastBlocks = result.blocks;
+      lockedPaper = result.locked;
+      return result.html;
+    } catch (e) {
+      console.warn('Markdown preview unavailable',e);
+      lastBlocks = [];lockedPaper = true;
+      return renderPlain(markdown);
     }
-
-    return out.join('\n');
   }
 
   /* =====================================================
@@ -335,16 +83,23 @@
      المعاينة يُزامَن إلى مصدر الماركداون تلقائيًا
      ===================================================== */
   function cleanInline(s) {
-    return String(s || '').replace(/[ \t]{2,}/g, ' ').trim();
+    return String(s || '').trim();
   }
   function serializeInlineNode(node) {
-    if (node.nodeType === 3) return node.nodeValue.replace(/\s+/g, ' ');
+    if (node.nodeType === 3) return node.nodeValue.replace(/\u00a0/g,' ');
     if (node.nodeType !== 1) return '';
     const tag = node.tagName.toLowerCase();
-    if (tag === 'br') return '\n';
+    if (node.hasAttribute('data-equation')) return '$'+node.dataset.equation+'$';
+    if (node.hasAttribute('data-quiet-style')) return '['+node.textContent+']{'+node.dataset.quietStyle+'}';
+    if (tag === 'sup' || tag === 'sub' || (tag==='mark' && !node.classList.contains('search-hit'))) {
+      const marker=tag==='sup'?'^':tag==='sub'?'~':'==';
+      return marker+innerInline(node)+marker;
+    }
+    if (node.hasAttribute('data-remote-image')) return '!['+node.textContent+']('+node.getAttribute('href')+')';
+    if (tag === 'br') return '  \n';
     if (tag === 'strong' || tag === 'b') { const s = innerInline(node); return s ? '**' + s + '**' : ''; }
     if (tag === 'em' || tag === 'i') { const s = innerInline(node); return s ? '*' + s + '*' : ''; }
-    if (tag === 'del' || tag === 's') { const s = innerInline(node); return s ? '~~' + s + '~~' : ''; }
+    if (tag === 'del' || tag === 's' || tag === 'strike') { const s = innerInline(node); return s ? '~~' + s + '~~' : ''; }
     if (tag === 'code') return '`' + node.textContent + '`';
     if (tag === 'a') { const href = node.getAttribute('href') || ''; const s = innerInline(node); return s ? '[' + s + '](' + href + ')' : ''; }
     if (tag === 'img') { const src = node.getAttribute('src') || ''; const alt = node.getAttribute('alt') || ''; return '![' + alt + '](' + src + ')'; }
@@ -360,7 +115,7 @@
     const lines = [];
     const ordered = listEl.tagName.toLowerCase() === 'ol';
     const indent = '  '.repeat(depth);
-    let n = 1;
+    let n = ordered ? listEl.start : 1;
     for (const li of listEl.children) {
       if (!li.tagName || li.tagName.toLowerCase() !== 'li') continue;
       let marker = ordered ? (n + '. ') : '- ';
@@ -389,18 +144,20 @@
     const rows = [];
     table.querySelectorAll('tr').forEach((tr) => {
       const cells = Array.from(tr.children).filter((c) => /^(td|th)$/i.test(c.tagName));
-      if (cells.length) rows.push(cells.map((c) => cleanInline(innerInline(c))));
+      if (cells.length) rows.push(cells.map((c) => cleanInline(innerInline(c)).replace(/\|/g,'\\|').replace(/\n/g,' ')));
     });
     if (!rows.length) return [];
     const width = Math.max(...rows.map((r) => r.length));
     const pad = (r) => r.concat(Array(width).fill('')).slice(0, width);
     const out = ['| ' + pad(rows[0]).join(' | ') + ' |'];
-    out.push('|' + Array(width).fill('---').join('|') + '|');
+    out.push('|' + Array.from({length:width},(_,i)=>({left:':---',center:':---:',right:'---:'})[table.rows[0].cells[i]?.style.textAlign]||'---').join('|') + '|');
     for (let r = 1; r < rows.length; r++) out.push('| ' + pad(rows[r]).join(' | ') + ' |');
     return out;
   }
   function serializePaperBlock(el) {
     const tag = el.tagName ? el.tagName.toLowerCase() : '';
+    if (el.hasAttribute('data-equation')) return ['$$',el.dataset.equation.trim(),'$$'];
+    if (tag === 'dl') return Array.from(el.children).map(c=>(c.tagName==='DT'?'':': ')+innerInline(c));
     if (tag === 'p') return [cleanInline(innerInline(el))];
     if (/^h[1-6]$/.test(tag)) return ['#'.repeat(+tag.slice(1)) + ' ' + cleanInline(innerInline(el))];
     if (tag === 'hr') return ['---'];

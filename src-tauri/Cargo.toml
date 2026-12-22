@@ -1,6 +1,6 @@
 [package]
 name = "quiet-reader"
-version = "1.4.4"
+version = "1.5.0"
 description = "Quiet — قارئ هادئ للنصوص و PDF"
 authors = ["Quiet Reader"]
 edition = "2021"

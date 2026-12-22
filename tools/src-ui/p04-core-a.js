@@ -516,7 +516,7 @@
     },
 
     async pwApi() {
-      if (this.kind !== 'browser') return null;
+      if (this.kind === 'tauri') return null;
       if (window.pywebview && window.pywebview.api) return window.pywebview.api;
       return new Promise((resolve) => {
         let done = false;
@@ -583,6 +583,11 @@
       return null;
     },
 
+    async writeChecked(path, content, expected) {
+      if (this.kind === 'tauri') return !!(await this.invokeTauri('write_checked', {path, content, expected}));
+      const api = await this.pwApi();
+      return !!(api && await api.write_checked(path, content, expected));
+    },
     async writeFile(path, text) {
       if (this.kind === 'tauri') return !!(await this.invokeTauri('write_file', { path, content: text }));
       const api = await this.pwApi();
@@ -796,7 +801,7 @@
     /* أوضاع ملفات المتصفح المؤقتة (doc-user-N) لا تُحفظ: المعرفات تُعاد
        استخدامها في كل جلسة — حفظها كان يلتصق وضع ملف قديم بملف جديد */
     const modesPersisted = {};
-    for (const k of Object.keys(state.modes)) if (!/^doc-user-/.test(k)) modesPersisted[k] = state.modes[k];
+    for (const k of Object.keys(state.modes)) if (!/^doc-user-\d+$/.test(k)) modesPersisted[k] = state.modes[k];
     const jsonStr = JSON.stringify({
       theme: state.theme,
       fontSize: state.fontSize,
@@ -838,14 +843,14 @@
     if (saved.fontFamily === 'sans' || saved.fontFamily === 'serif') state.fontFamily = saved.fontFamily;
     if ([1.6, 1.8, 2.0].indexOf(saved.lineHeight) !== -1) state.lineHeight = saved.lineHeight;
     /* ترحيل القيم القديمة بالوحدات (ch) إلى النظام الجديد بنسبة الشاشة */
-    const twMap = { 60: 50, 68: 60, 76: 70 };
+    const twMap = { 68: 60, 76: 70 };
     if (twMap[saved.textWidth]) state.textWidth = twMap[saved.textWidth];
     else if ([50, 60, 70, 80, 90, 100].indexOf(saved.textWidth) !== -1) state.textWidth = saved.textWidth;
     if (saved.positions && typeof saved.positions === 'object') state.positions = saved.positions;
     if (saved.modes && typeof saved.modes === 'object') {
       /* البقايا القديمة (doc-user-N) تُرمى عند الإقلاع — معرفات تُعاد استخدامها */
       const cleanModes = {};
-      for (const k of Object.keys(saved.modes)) if (!/^doc-user-/.test(k)) cleanModes[k] = saved.modes[k];
+      for (const k of Object.keys(saved.modes)) if (!/^doc-user-\d+$/.test(k)) cleanModes[k] = saved.modes[k];
       state.modes = cleanModes;
     }
     if (saved.lang === 'ar' || saved.lang === 'en') state.lang = saved.lang;
@@ -907,12 +912,16 @@
   }
 
   function setLang(lang) {
+    pullEditorInto(currentDoc());
     state.lang = (lang === 'en') ? 'en' : 'ar';
     state.sideAuto = true;
     applyLanguage();
     savePrefs();
     renderFileList();
-    renderDoc();
+    refreshLabels(); renderFolderTree();
+    paper.querySelectorAll('.q-code-copy').forEach(b=>b.textContent=L('نسخ','Copy'));
+    if(currentDoc())document.title=currentDoc().title+' — Quiet';
+    if (!currentDoc()) renderDoc();
     /* لو دليل المارك داون مفتوح: أعِد بناءه بلغة الواجهة الجديدة */
     renderMdGuide();
     if (typeof PDF !== 'undefined' && PDF.active) PDF.refreshChrome();

@@ -8,4 +8,4 @@ set PYTHON=python
 where python >nul 2>nul
 if errorlevel 1 ( set PYTHON=py )
 start "" "http://localhost:%PORT%"
-%PYTHON% -m http.server %PORT%
+%PYTHON% -m http.server --bind 127.0.0.1 %PORT%

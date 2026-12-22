@@ -9,6 +9,7 @@
     const mod = e.ctrlKey || e.metaKey;
     const pdfMode = typeof PDF !== 'undefined' && PDF.active;
 
+    if (e.defaultPrevented || document.querySelector('dialog[open]')) return;
     if (e.key === 'Escape') {
       if (modalScrim.classList.contains('is-open')) { e.preventDefault(); closeModal(); return; }
       if (nfIsOpen()) { e.preventDefault(); closeNfSheet(); return; }
@@ -111,24 +112,12 @@
       try { await restoreSnapshot(); } catch (e) {}
     }
 
-    /* تنظيف الكتب المكررة في المكتبة: نفس الكتاب دخل من أكثر من مسار —
-       تبقى النسخة الأدق (ذات المسار القرصي أو الأحدث) وتُحذف البقية */
-    (() => {
-      const seen = new Map();
-      const dupIds = [];
-      state.docs.filter((d) => d.kind === 'pdf' && !d.ephemeral).forEach((d) => {
-        const key = (d.title || '') + '|' + (d.size || 0);
-        const prev = seen.get(key);
-        if (!prev) { seen.set(key, d); return; }
-        /* الأفضل: النسخة ذات المسار القرصي (تبقى بعد الإقلاع)؛ ثم الأحدث */
-        const pScore = (prev.path ? 1 : 0), dScore = (d.path ? 1 : 0);
-        const keepPrev = pScore > dScore || (pScore === dScore && (prev.savedAt || 0) >= (d.savedAt || 0));
-        const drop = keepPrev ? d : prev;
-        seen.set(key, keepPrev ? prev : d);
-        dupIds.push(drop.id);
-      });
-      if (dupIds.length) { purgeDocsByIds(dupIds); renderFileList(); }
-    })();
+    refreshLabels();
+    if (Bridge.kind === 'browser' && !state.activeId) {
+      const last = quietGet('last');
+      const doc = state.docs.find(d => d.id === last && d.kind === 'text' && d.body.length <= HUGE_FILE);
+      if (doc) state.activeId = doc.id;
+    }
 
     renderFileList();
     renderRecentsUI();
@@ -150,7 +139,7 @@
   init();
 
   window.addEventListener('pywebviewready', () => {
-    if (Bridge.kind === 'browser') bootNative();
+    if (Bridge.kind === 'browser') { Bridge.kind = 'pywebview'; rootPickBtn.hidden = false; bootNative(); }
   });
 
   /* small debug/test surface */

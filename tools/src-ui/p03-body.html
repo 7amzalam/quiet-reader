@@ -70,6 +70,8 @@
 
     <div class="topbar__group topbar__group--end">
       <!-- زر المصغرات: في الجهة المقابلة لزر القائمة الجانبية حسب الاتجاه -->
+      <button class="icon-btn" id="inkToggle" hidden><svg viewBox="0 0 24 24"><path d="m3 21 5-1 13-13-4-4L4 16zM14 6l4 4M3 21h14"/></svg></button>
+      <button class="icon-btn" id="pdfTone" hidden><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3v18A9 9 0 0 0 12 3" fill="currentColor"/></svg></button>
       <button type="button" class="icon-btn" id="thumbsToggle" title="المصغرات (Ctrl+M)" aria-label="المصغرات" data-i18n-title="pdf.thumbs" data-i18n-arialabel="pdf.thumbs" hidden>
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <rect x="3" y="4" width="18" height="16" rx="2.5"></rect>
@@ -128,6 +130,7 @@
         <button type="button" class="stepper__btn" id="fontUp" aria-label="تكبير الخط" data-i18n-arialabel="font.up">A+</button>
       </div>
 
+      <button type="button" class="icon-btn" id="qCopy" hidden><svg viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h1"/></svg></button>
       <button type="button" class="icon-btn" id="settingsToggle"
               title="الإعدادات" aria-label="الإعدادات" data-i18n-title="top.settings" data-i18n-arialabel="top.settings">
         <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -241,6 +244,11 @@
              تغيير المجلد الرئيسي: زر أعلى القائمة (سطح المكتب) + الإعدادات؛
              الإنشاء/التسمية/الحذف من أزرار الصفوف عند المرور -->
         <section class="panel is-active" id="panelFiles" data-panel="files" role="tabpanel" aria-label="الملفات" data-i18n-arialabel="tab.files">
+          <div class="q-tree-head">
+            <input id="qFilter" type="search" dir="auto" class="q-input" autocomplete="off">
+            <button id="qRoot"></button><button id="qLocate"></button><button id="qCollapse"></button><button id="qSort"></button>
+          </div>
+          <div id="qResults" hidden></div>
           <div class="tree" id="folderTree" role="tree" aria-label="شجرة الملفات والمجلدات"></div>
         </section>
 
@@ -305,12 +313,25 @@
   </main>
 
   <!-- شريط سفلي دائم: عدد الكلمات والحروف لكل ملف نصي + تلميح الحفظ أثناء التعديل -->
+  <div id="qCue" hidden></div>
   <div class="status-bar" id="statusBar" hidden>
     <span class="status-bar__counts" id="sbCounts"></span>
+    <div id="quietTools" hidden>
+      <button id="qUndo"></button><button id="qRedo"></button><span class="q-divider"></span>
+      <button id="qFormat">Aa</button><button id="qWords"></button>
+      <span class="q-divider"></span><button id="qVersions"></button><button id="qSaved" aria-live="polite"></button>
+    </div>
     <span class="status-bar__hint" id="sbHint" hidden><kbd>Ctrl</kbd><kbd>S</kbd><span data-i18n="sb.save">حفظ</span></span>
   </div>
 
   <!-- ==================== PDF ==================== -->
+  <div id="inkBar" hidden>
+    <button id="inkPen" class="is-on" data-tool></button><button id="inkMark" data-tool></button>
+    <input id="inkColor" type="color" value="#c0693e">
+    <input type="range" min="1" max="9" value="2" id="inkSize">
+    <button id="inkErase" data-tool></button><button id="inkUndo"></button><button id="inkRedo"></button>
+    <button id="inkDone"></button>
+  </div>
   <section class="pdf-shell" id="pdfShell" hidden>
 
     <div class="pdf-thumbs" id="pdfThumbs">

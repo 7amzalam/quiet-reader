@@ -15,6 +15,8 @@
 
 <!-- كل الخطوط محلية (vendor/fonts) — يعمل التطبيق دون اتصال ولا يحمّل شيئًا من الإنترنت -->
 <link rel="stylesheet" href="vendor/fonts/fonts.css">
+<link rel="stylesheet" href="vendor/markdown/katex.min.css">
+<script src="vendor/markdown/engine.js"></script>
   <style>
 /* =========================================================
    1. THEME TOKENS
@@ -1410,6 +1412,154 @@ body .sidebar{
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.001ms !important;transition-duration:.001ms !important;}
 }
+
+/* Quiet workspace — same theme tokens as the reader */
+.status-bar{pointer-events:auto;height:36px;padding:0 18px;gap:8px;z-index:58}
+body.status-on{padding-bottom:40px}
+body.focus-mode .status-bar,body[data-mode=pdf] .status-bar,#sbHint{display:none!important}
+#quietTools,.q-tree-head,.q-colors,#qCue{display:flex;align-items:center;gap:4px}
+#quietTools{direction:ltr}
+#quietTools button,.q-tree-head button,.q-more,.q-close{
+  color:var(--text);border:0;background:none;cursor:pointer;min-width:26px;height:26px;border-radius:7px;
+  padding:0 5px;font:inherit;display:inline-flex;align-items:center;justify-content:center}
+#quietTools button:hover,.q-tree-head button:hover,.q-more:hover,.q-close:hover{background:var(--hover);color:var(--accent-deep)}
+#quietTools button:disabled{opacity:.32;cursor:default}
+#quietTools .ico{width:16px;height:16px}
+#quietTools #qSaved{font-size:11px;color:var(--muted);max-width:145px;overflow:hidden;white-space:nowrap}
+#quietTools #qSaved.has-error,.q-danger{color:var(--danger)!important}
+#quietTools #qFormat{font:600 14px Georgia,serif}
+.q-divider{width:1px;height:14px;background:var(--border);margin:0 4px}
+.q-tree-head{gap:1px;padding:4px 0 9px;position:sticky;top:0;z-index:3;background:var(--side-bg)}
+.q-tree-head button{min-width:24px;padding:0 4px;color:var(--side-muted)}
+.q-tree-head .ico{width:15px;height:15px}
+.q-input{display:block;width:100%;border:1px solid var(--border);font:inherit;background:var(--paper);color:var(--text);
+  border-radius:9px;padding:9px 11px;margin:6px 0 12px;outline:none}
+.q-input:focus{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft)}
+#qFilter{min-width:42px;flex:1;font-size:12px;padding:6px 9px;margin:0;margin-inline-end:4px;background:var(--side-surface)}
+#qResults{font-size:12px;padding:0 2px}
+#qResults p{margin:5px;color:var(--muted)}
+.q-match{width:100%;display:flex;flex-direction:column;align-items:start;gap:2px;text-align:start}
+.q-match small,.q-match bdi{display:block;max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.q-match small{color:var(--muted)}
+.tree-children{margin-inline-start:12px;padding-inline-start:5px;border-color:var(--side-line2)}
+.tree-row{gap:7px;padding:4px 6px;min-height:36px;font-size:13px}
+.tree-row .tree-actions{display:none!important}
+.tree-file .tree-chev{display:none}
+.tree-file .tree-row{padding-inline-start:11px}
+.tree-name{text-align:match-parent}
+.tree-row .q-more{font:600 11px/1 sans-serif;min-width:22px;height:23px;padding:0 3px;color:var(--muted);opacity:.55}
+.tree-row:hover .q-more,.tree-row:focus-within .q-more{opacity:1}
+.tree-row.is-renaming .q-more{display:none}
+.tree-row.is-active{font-weight:600;box-shadow:var(--side-xs)}
+.tree-row .tree-ico--md{color:var(--accent-deep)}
+.tree-folder.is-collapsed>.tree-row[dir=ltr] .tree-chev{transform:rotate(-90deg)}
+.q-panel{background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:17px;padding:18px;
+  margin:auto;width:min(460px,calc(100vw - 28px));max-height:80vh;overflow:auto;box-shadow:var(--shadow);font:inherit;font-size:14px}
+.q-panel::backdrop{background:rgba(22,20,16,.22);backdrop-filter:blur(2px)}
+.q-panel header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.q-panel header strong{font-size:16px;overflow-wrap:anywhere}
+.q-panel .q-close{font-size:21px;color:var(--muted)}
+.q-panel p{overflow-wrap:anywhere;line-height:1.75;margin:10px 0;color:var(--text)}
+.q-panel pre {white-space:pre-wrap;overflow-wrap:anywhere;max-height:32vh;overflow:auto;padding:12px;background:var(--paper)}
+.q-panel details{padding:10px 4px;border-bottom:1px solid var(--border)}
+.q-panel summary{cursor:pointer;overflow-wrap:anywhere}
+.q-list{max-height:40vh;overflow:auto;margin-bottom:10px}
+.q-small{width:min(310px,calc(100vw - 24px))}
+.q-action{background:none;color:var(--text);border:0;border-radius:8px;font-size:13px;cursor:pointer;padding:9px 12px}
+.q-action:hover{background:var(--hover)}
+.q-panel .q-action.primary {background:var(--accent);color:var(--on-accent)}
+.q-small>.q-action{width:100%;display:flex;align-items:center;gap:10px;text-align:start}
+.q-definition{position:fixed;inset:auto;margin:0;background:var(--paper);max-height:60vh}
+.q-definition::backdrop{background:transparent;backdrop-filter:none}
+.q-definition p{padding:0 10px;font-size:17px;white-space:pre-line}
+.q-definition .q-action{color:var(--muted);font-size:12px}
+.q-word,.q-list summary{text-decoration:underline solid var(--pen);text-decoration-thickness:2px;text-underline-offset:.25em;cursor:pointer}
+.q-word:hover{background:color-mix(in srgb,var(--pen) 13%,transparent);border-radius:4px}
+.q-colors{gap:9px;padding:8px 4px;margin:4px 0 10px}
+.q-colors .q-action,.q-colors input{width:20px;height:20px;padding:0;border:0;border-radius:50%;cursor:pointer}
+.q-colors .q-action[aria-pressed=true]{outline:1.5px solid var(--text);outline-offset:3px}
+#qCue{position:fixed;bottom:48px;left:50%;transform:translateX(-50%);z-index:100;gap:14px;
+  padding:7px 14px;background:var(--paper);border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow);
+  font-size:12px;max-width:94vw;flex-wrap:wrap;justify-content:center;width:max-content}
+#qCue p,#qCue .q-colors{margin:0}
+#qCue p{overflow-wrap:anywhere}
+@media(max-width:570px){#sbCounts{display:none}.status-bar{justify-content:center;padding:0 4px}#quietTools{gap:1px}}
+
+
+.paper pre{position:relative;padding-top:34px}
+.q-code-copy{position:absolute;top:3px;right:6px;color:var(--muted);font:500 12px var(--reading-font,sans-serif);padding:3px 9px;border:1px solid var(--border);background:var(--paper)}
+.paper .md-check{display:inline-block;vertical-align:middle;margin-inline-end:.5em;cursor:pointer}
+.paper code,.paper bdi,.paper [data-equation]{unicode-bidi:isolate}
+.paper .katex-display{overflow-x:auto;overflow-y:hidden;padding:5px}
+.paper mark:not(.search-hit){background:var(--accent-soft);color:var(--text);border-radius:3px}
+.paper .md-table-wrap{overflow:auto;border-radius:10px;border:1px solid var(--border)}
+.paper .md-table{border:0;border-collapse:separate;border-spacing:0;min-width:100%;width:max-content;max-width:100%;font-size:.90em}
+.paper table.md-table :is(td,th){border:0;border-inline-end:1px solid var(--border);border-bottom:1px solid var(--border);word-break:normal;overflow-wrap:break-word;min-width:6em;padding:.6em .8em;line-height:1.55}
+.paper .md-table tr>:last-child{border-inline-end:0}
+.paper .md-table tbody tr:last-child>td{border-bottom:0}
+.paper .md-table th{background:var(--accent-tint);color:var(--text)}
+.paper .md-table tbody tr:nth-child(even){background:color-mix(in srgb,var(--accent) 4%,transparent)}
+.paper .md-table tr:hover td{background:var(--hover)}
+.paper dt{font-weight:600}.paper dd{margin-inline-start:1.4em}
+.paper .footnotes{font-size:.85em}
+.paper .hljs-keyword,.paper .hljs-tag,.paper .hljs-literal{color:#8f477e}
+.paper .hljs-number,.paper .hljs-title,.paper .hljs-attr{color:#376792}
+.paper .hljs-string,.paper .hljs-regexp{color:#26755f}
+.paper .hljs-comment{color:var(--muted);font-style:italic}
+body[data-theme=night] .paper :is(.hljs-keyword,.hljs-tag,.hljs-literal){color:#e1a3cd}
+body[data-theme=night] .paper :is(.hljs-number,.hljs-title,.hljs-attr){color:#97bff0}
+body[data-theme=night] .paper :is(.hljs-string,.hljs-regexp){color:#88ccb2}
+.tree-children>.tree-item:before{content:'';position:absolute;inset-inline-start:-6px;top:18px;width:6px;border-top:1px solid var(--side-line2)}
+.tree-folder.is-collapsed>.tree-row .tree-chev{opacity:.7}
+.tree-folder>.tree-row.is-branch + .tree-children{border-inline-start-color:var(--accent)}
+.tree-children>.tree-item:last-child{margin-bottom:5px}
+.tree-folder>.tree-row{font-weight:550}
+#qResults .q-match{text-align:start}
+#editorArea{unicode-bidi:plaintext;text-align:start}
+
+
+.ink-layer{position:absolute;inset:0;width:100%;height:100%;z-index:5;pointer-events:none}
+.ink-active .ink-layer{touch-action:none;pointer-events:auto;cursor:crosshair;user-select:none}
+#inkBar{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);z-index:90;background:var(--paper);border:1px solid var(--border);
+  width:max-content;max-width:96vw;padding:6px;border-radius:13px;box-shadow:var(--shadow);display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+#inkBar button{border:0;border-radius:8px;background:transparent;color:var(--text);font-size:13px;padding:7px;cursor:pointer}
+#inkBar button:disabled{opacity:.4}
+#inkBar button.is-on,#inkBar button:hover{background:var(--accent-soft)}
+#inkSize{width:64px;accent-color:var(--accent)}
+#inkColor{width:26px;height:26px;padding:1px;background:none;border:0}
+body[data-pdf-tone=warm] .pdf-page canvas{filter:sepia(.24) brightness(.98)}
+body[data-pdf-tone=night] .pdf-page canvas{filter:invert(.88) hue-rotate(180deg) sepia(.13)}
+.pdf-page .textLayer{direction:ltr}
+body[data-mode=pdf] :is(#newBtn,#fontStepper){display:none}
+@media(max-width:980px){body[data-mode=pdf] :is(#sideSwitch,.theme-dots,#focusToggle){display:none}}
+@media(max-width:680px){body[data-mode=pdf] .topbar{height:auto;flex-wrap:wrap;padding:6px 10px}
+body[data-mode=pdf] .topbar__pdf{order:3;flex:0 0 100%;justify-content:center}}
+
+.q-panel .q-path{font-size:12px;color:var(--muted);background:var(--paper);border-radius:8px;padding:8px}
+.q-panel .q-match{flex-direction:row;align-items:center}
+.tree-children{padding-top:4px}
+.tree-row .tree-name[dir=auto]{text-align:inherit;unicode-bidi:isolate}
+[dir=rtl] .tree-row[dir=rtl] .tree-name{text-align:right}
+[dir=ltr] .tree-row[dir=ltr] .tree-name{text-align:left}
+.q-tree-head{background:var(--side-bg);border-radius:9px}
+@media(max-width:740px){
+ .topbar__group--end{gap:2px}
+ .topbar__group--end .icon-btn{width:30px}
+ .topbar{padding:0 10px}
+ #fontStepper,.theme-dots,#focusToggle{display:none}
+}
+@media(max-width:450px){.topbar__group--end{gap:0}.topbar__group--end .icon-btn{width:27px}}
+body.ink-active .toast{bottom:86px}
+
+@media(min-width:900px){
+  body.sidebar-open[data-sidebar=left]:not(.focus-mode){--pad-start:calc(var(--side-w,300px) + 16px)}
+  body.sidebar-open[data-sidebar=right]:not(.focus-mode){--pad-end:calc(var(--side-w,300px) + 16px)}
+  body.sidebar-open[data-sidebar=left] .status-bar{left:var(--side-w,300px)}
+  body.sidebar-open[data-sidebar=right] .status-bar{right:var(--side-w,300px)}
+}
+.sidebar{max-width:95vw}
+body[data-mode=text] .sidebar .sidebar-top{max-height:76vh;overflow:auto}
+
 </style>
 </head>
 
@@ -1485,6 +1635,8 @@ body .sidebar{
 
     <div class="topbar__group topbar__group--end">
       <!-- زر المصغرات: في الجهة المقابلة لزر القائمة الجانبية حسب الاتجاه -->
+      <button class="icon-btn" id="inkToggle" hidden><svg viewBox="0 0 24 24"><path d="m3 21 5-1 13-13-4-4L4 16zM14 6l4 4M3 21h14"/></svg></button>
+      <button class="icon-btn" id="pdfTone" hidden><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3v18A9 9 0 0 0 12 3" fill="currentColor"/></svg></button>
       <button type="button" class="icon-btn" id="thumbsToggle" title="المصغرات (Ctrl+M)" aria-label="المصغرات" data-i18n-title="pdf.thumbs" data-i18n-arialabel="pdf.thumbs" hidden>
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <rect x="3" y="4" width="18" height="16" rx="2.5"></rect>
@@ -1543,6 +1695,7 @@ body .sidebar{
         <button type="button" class="stepper__btn" id="fontUp" aria-label="تكبير الخط" data-i18n-arialabel="font.up">A+</button>
       </div>
 
+      <button type="button" class="icon-btn" id="qCopy" hidden><svg viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h1"/></svg></button>
       <button type="button" class="icon-btn" id="settingsToggle"
               title="الإعدادات" aria-label="الإعدادات" data-i18n-title="top.settings" data-i18n-arialabel="top.settings">
         <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -1656,6 +1809,11 @@ body .sidebar{
              تغيير المجلد الرئيسي: زر أعلى القائمة (سطح المكتب) + الإعدادات؛
              الإنشاء/التسمية/الحذف من أزرار الصفوف عند المرور -->
         <section class="panel is-active" id="panelFiles" data-panel="files" role="tabpanel" aria-label="الملفات" data-i18n-arialabel="tab.files">
+          <div class="q-tree-head">
+            <input id="qFilter" type="search" dir="auto" class="q-input" autocomplete="off">
+            <button id="qRoot"></button><button id="qLocate"></button><button id="qCollapse"></button><button id="qSort"></button>
+          </div>
+          <div id="qResults" hidden></div>
           <div class="tree" id="folderTree" role="tree" aria-label="شجرة الملفات والمجلدات"></div>
         </section>
 
@@ -1720,12 +1878,25 @@ body .sidebar{
   </main>
 
   <!-- شريط سفلي دائم: عدد الكلمات والحروف لكل ملف نصي + تلميح الحفظ أثناء التعديل -->
+  <div id="qCue" hidden></div>
   <div class="status-bar" id="statusBar" hidden>
     <span class="status-bar__counts" id="sbCounts"></span>
+    <div id="quietTools" hidden>
+      <button id="qUndo"></button><button id="qRedo"></button><span class="q-divider"></span>
+      <button id="qFormat">Aa</button><button id="qWords"></button>
+      <span class="q-divider"></span><button id="qVersions"></button><button id="qSaved" aria-live="polite"></button>
+    </div>
     <span class="status-bar__hint" id="sbHint" hidden><kbd>Ctrl</kbd><kbd>S</kbd><span data-i18n="sb.save">حفظ</span></span>
   </div>
 
   <!-- ==================== PDF ==================== -->
+  <div id="inkBar" hidden>
+    <button id="inkPen" class="is-on" data-tool></button><button id="inkMark" data-tool></button>
+    <input id="inkColor" type="color" value="#c0693e">
+    <input type="range" min="1" max="9" value="2" id="inkSize">
+    <button id="inkErase" data-tool></button><button id="inkUndo"></button><button id="inkRedo"></button>
+    <button id="inkDone"></button>
+  </div>
   <section class="pdf-shell" id="pdfShell" hidden>
 
     <div class="pdf-thumbs" id="pdfThumbs">
@@ -1891,6 +2062,12 @@ body .sidebar{
 القراءة **ليست** سباقًا. النصّ مكان نجلس فيه قليلًا، لا طريقًا نعبره بسرعة. صُمّمت هذه الواجهة لتكون هادئة، دافئة، وبعيدة عن كل ما يشتّت.
 
 > الهدوء ليس غياب الصوت، بل غياب الضجيج الداخلي.
+
+## معاني الكلمات
+
+اكتب في نهاية سطر جديد `warten==ينتظر` ثم اختر لونًا واضغط Enter. اضغط على الكلمة المُسطَّرة لتراجع معناها. يمكنك أيضًا تحديد عبارة مثل **sich freuen auf** والضغط على `Ctrl+Shift+L`.
+
+تجد مفرداتك في زر الكتاب أسفل الصفحة. زر الساعة يعرض النسخ السابقة، وزر النسخ بجانب الإعدادات ينسخ مصدر الملف كاملًا.
 
 ## عادات صغيرة
 
@@ -2512,7 +2689,7 @@ Reading is not consumption. It is closer to walking — you cover less ground, b
     },
 
     async pwApi() {
-      if (this.kind !== 'browser') return null;
+      if (this.kind === 'tauri') return null;
       if (window.pywebview && window.pywebview.api) return window.pywebview.api;
       return new Promise((resolve) => {
         let done = false;
@@ -2579,6 +2756,11 @@ Reading is not consumption. It is closer to walking — you cover less ground, b
       return null;
     },
 
+    async writeChecked(path, content, expected) {
+      if (this.kind === 'tauri') return !!(await this.invokeTauri('write_checked', {path, content, expected}));
+      const api = await this.pwApi();
+      return !!(api && await api.write_checked(path, content, expected));
+    },
     async writeFile(path, text) {
       if (this.kind === 'tauri') return !!(await this.invokeTauri('write_file', { path, content: text }));
       const api = await this.pwApi();
@@ -2792,7 +2974,7 @@ Reading is not consumption. It is closer to walking — you cover less ground, b
     /* أوضاع ملفات المتصفح المؤقتة (doc-user-N) لا تُحفظ: المعرفات تُعاد
        استخدامها في كل جلسة — حفظها كان يلتصق وضع ملف قديم بملف جديد */
     const modesPersisted = {};
-    for (const k of Object.keys(state.modes)) if (!/^doc-user-/.test(k)) modesPersisted[k] = state.modes[k];
+    for (const k of Object.keys(state.modes)) if (!/^doc-user-\d+$/.test(k)) modesPersisted[k] = state.modes[k];
     const jsonStr = JSON.stringify({
       theme: state.theme,
       fontSize: state.fontSize,
@@ -2834,14 +3016,14 @@ Reading is not consumption. It is closer to walking — you cover less ground, b
     if (saved.fontFamily === 'sans' || saved.fontFamily === 'serif') state.fontFamily = saved.fontFamily;
     if ([1.6, 1.8, 2.0].indexOf(saved.lineHeight) !== -1) state.lineHeight = saved.lineHeight;
     /* ترحيل القيم القديمة بالوحدات (ch) إلى النظام الجديد بنسبة الشاشة */
-    const twMap = { 60: 50, 68: 60, 76: 70 };
+    const twMap = { 68: 60, 76: 70 };
     if (twMap[saved.textWidth]) state.textWidth = twMap[saved.textWidth];
     else if ([50, 60, 70, 80, 90, 100].indexOf(saved.textWidth) !== -1) state.textWidth = saved.textWidth;
     if (saved.positions && typeof saved.positions === 'object') state.positions = saved.positions;
     if (saved.modes && typeof saved.modes === 'object') {
       /* البقايا القديمة (doc-user-N) تُرمى عند الإقلاع — معرفات تُعاد استخدامها */
       const cleanModes = {};
-      for (const k of Object.keys(saved.modes)) if (!/^doc-user-/.test(k)) cleanModes[k] = saved.modes[k];
+      for (const k of Object.keys(saved.modes)) if (!/^doc-user-\d+$/.test(k)) cleanModes[k] = saved.modes[k];
       state.modes = cleanModes;
     }
     if (saved.lang === 'ar' || saved.lang === 'en') state.lang = saved.lang;
@@ -2903,12 +3085,16 @@ Reading is not consumption. It is closer to walking — you cover less ground, b
   }
 
   function setLang(lang) {
+    pullEditorInto(currentDoc());
     state.lang = (lang === 'en') ? 'en' : 'ar';
     state.sideAuto = true;
     applyLanguage();
     savePrefs();
     renderFileList();
-    renderDoc();
+    refreshLabels(); renderFolderTree();
+    paper.querySelectorAll('.q-code-copy').forEach(b=>b.textContent=L('نسخ','Copy'));
+    if(currentDoc())document.title=currentDoc().title+' — Quiet';
+    if (!currentDoc()) renderDoc();
     /* لو دليل المارك داون مفتوح: أعِد بناءه بلغة الواجهة الجديدة */
     renderMdGuide();
     if (typeof PDF !== 'undefined' && PDF.active) PDF.refreshChrome();
@@ -3090,270 +3276,18 @@ Reading is not consumption. It is closer to walking — you cover less ground, b
     if (/\*\*[^*\n]+\*\*/.test(s)) score += 2;
     return score >= 4;
   }
-  function indentOf(line) {
-    const m = line.match(/^\s*/);
-    return m ? m[0].length : 0;
-  }
-  function isFenceClose(line, ch) {
-    const t2 = line.trim();
-    if (t2.length < 3) return false;
-    for (let k = 0; k < t2.length; k++) if (t2.charAt(k) !== ch) return false;
-    return true;
-  }
-
-  function splitRow(line) {
-    let s = line.trim();
-    if (s.charAt(s.length - 1) === '\\') s += ' ';
-    const cells = [];
-    let cur = '';
-    for (let i = 0; i < s.length; i++) {
-      const c = s.charAt(i);
-      if (c === '\\' && s.charAt(i + 1) === '|') { cur += '|'; i++; continue; }
-      if (c === '|') { cells.push(cur); cur = ''; continue; }
-      cur += c;
-    }
-    cells.push(cur);
-    if (cells.length && cells[0].trim() === '' ) cells.shift();
-    if (cells.length && cells[cells.length - 1].trim() === '') cells.pop();
-    return cells.map(c => c.trim());
-  }
-
-  function safeHref(url) {
-    const t2 = String(url || '').trim();
-    if (!t2) return '';
-    if (/^(https?:|mailto:)/i.test(t2)) return t2;
-    if (/^[a-zA-Z][a-zA-Z0-9+.\-]*:/i.test(t2)) return '';
-    if (t2.charAt(0) === '#' || t2.charAt(0) === '/') return t2;
-    return t2;
-  }
-
-  function trimUrlTail(u) {
-    let s = u;
-    let changed = true;
-    while (changed && s.length) {
-      changed = false;
-      const last = s.charAt(s.length - 1);
-      if ('.,;:!?\'' .indexOf(last) !== -1 || last === '&quot;'.charAt(0)) { s = s.slice(0, -1); changed = true; continue; }
-      if (last === ')') {
-        const opens = (s.match(/\(/g) || []).length;
-        const closes = (s.match(/\)/g) || []).length;
-        if (closes > opens) { s = s.slice(0, -1); changed = true; continue; }
-      }
-    }
-    return s;
-  }
-
-  function renderInline(src) {
-    if (!src) return '';
-    let text = escapeHtml(src);
-    const codeSpans = [];
-    text = text.replace(/`([^`]+)`/g, (_, code) => {
-      codeSpans.push(code);
-      return '\u0000C' + (codeSpans.length - 1) + '\u0000';
-    });
-
-    text = text.replace(/!\[([^\]]*)\]\(([^)\s]+)\)/g, (m, alt, url) => {
-      const href = safeHref(url);
-      if (!href) return alt;
-      return '<img src="' + href + '" alt="' + alt + '" loading="lazy">';
-    });
-
-    text = text.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (m, label, url) => {
-      const href = safeHref(url);
-      if (!href) return label;
-      return '<a href="' + href + '" target="_blank" rel="noopener noreferrer">' + label + '</a>';
-    });
-
-    text = text.replace(/(^|[\s(])((?:https?:\/\/)[^\s<>\u0000]+)/g, (m, pre, raw) => {
-      const url = trimUrlTail(raw);
-      const tail = raw.slice(url.length);
-      if (safeHref(url) !== url) return m;
-      return pre + '<a href="' + url + '" target="_blank" rel="noopener noreferrer">' + url + '</a>' + tail;
-    });
-
-    text = text.replace(/\*\*\*([^*]+)\*\*\*/g, '<strong><em>$1</em></strong>');
-    text = text.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
-    text = text.replace(/__([^_]+)__/g, '<strong>$1</strong>');
-    text = text.replace(/\*([^*\n]+)\*/g, '<em>$1</em>');
-    text = text.replace(/(^|[^_\w])_([^_\n]+)_(?![_\w])/g, '$1<em>$2</em>');
-    text = text.replace(/~~([^~]+)~~/g, '<del>$1</del>');
-    text = text.replace(/\u0000C(\d+)\u0000/g, (_, idx) => '<code>' + codeSpans[+idx] + '</code>');
-    return text;
-  }
-
-  function isBlockStart(lines, i) {
-    const line = lines[i];
-    if (RE.fence.test(line)) return true;
-    if (RE.heading.test(line)) return true;
-    if (RE.hr.test(line)) return true;
-    if (RE.quote.test(line)) return true;
-    if (RE.list.test(line)) return true;
-    if (line.indexOf('|') !== -1 && i + 1 < lines.length && RE.tableSep.test(lines[i + 1])) return true;
-    return false;
-  }
-
-  function parseList(lines, start) {
-    const baseIndent = indentOf(lines[start]);
-    const ordered = /^\s*\d{1,9}[.)]\s+/.test(lines[start]);
-    const items = [];
-    let i = start;
-
-    while (i < lines.length) {
-      const line = lines[i];
-      if (/^\s*$/.test(line)) {
-        let j = i + 1;
-        while (j < lines.length && /^\s*$/.test(lines[j])) j++;
-        if (j < lines.length && RE.listAny.test(lines[j]) && indentOf(lines[j]) >= baseIndent) {
-          i = j; continue;
-        }
-        break;
-      }
-      const m = line.match(RE.listAnyMatch);
-      if (!m) break;
-      const indent = m[1].length;
-      if (indent < baseIndent) break;
-      if (indent > baseIndent) {
-        const nested = parseList(lines, i);
-        if (items.length) items[items.length - 1].nested += nested.html;
-        i = nested.next; continue;
-      }
-      const marker = m[2];
-      const isOrdered = /^\d/.test(marker);
-      if (isOrdered !== ordered) break;
-      let content = m[3];
-      let task = null;
-      const tm = content.match(/^\[([ xX])\]\s+(.*)$/);
-      if (tm) { task = tm[1].toLowerCase() === 'x'; content = tm[2]; }
-      i++;
-      while (i < lines.length) {
-        const l = lines[i];
-        if (/^\s*$/.test(l)) break;
-        if (RE.heading.test(l) || RE.fence.test(l) || RE.hr.test(l) || RE.quote.test(l)) break;
-        const ind = indentOf(l);
-        if (RE.listAny.test(l)) break;
-        if (ind > indent) { content += ' ' + l.trim(); i++; continue; }
-        break;
-      }
-      items.push({ content: content, task: task, nested: '' });
-    }
-
-    const tag = ordered ? 'ol' : 'ul';
-    let html = '<' + tag + ' class="md-list" dir="auto">';
-    for (const it of items) {
-      if (it.task !== null) {
-        /* مربّع مخصص بدل <input>: داخل contenteditable يعيد Chrome حالة الحقول
-           الأصلية بعد النقر، فالعنصر المرسوم هو الوحيد الذي يبقى كما نضبطه.
-           الحالة في aria-checked ويقرؤها المُسلسِل ويكتبها في المصدر ([ ] ↔ [x]) */
-        html += '<li class="md-task" dir="auto"><label><span class="md-check" role="checkbox" tabindex="-1" aria-checked="' +
-          (it.task ? 'true' : 'false') + '"></span><span>' + renderInline(it.content) + '</span></label>' +
-          it.nested + '</li>';
-      } else {
-        html += '<li dir="auto">' + renderInline(it.content) + it.nested + '</li>';
-      }
-    }
-    html += '</' + tag + '>';
-    return { html: html, next: i };
-  }
-
+  let lastBlocks = [], lockedPaper = false;
   function renderMarkdown(markdown) {
-    const source = String(markdown || '').replace(/\r\n?/g, '\n').replace(/\t/g, '  ');
-    const lines = source.split('\n');
-    const out = [];
-    let i = 0;
-
-    while (i < lines.length) {
-      const line = lines[i];
-      if (/^\s*$/.test(line)) { i++; continue; }
-
-      const fence = line.match(RE.fence);
-      if (fence) {
-        const ch = fence[1].charAt(0);
-        const lang = fence[2] || '';
-        const buf = [];
-        i++;
-        while (i < lines.length && !isFenceClose(lines[i], ch)) { buf.push(lines[i]); i++; }
-        i++;
-        const cls = lang ? ' class="language-' + escapeHtml(lang) + '"' : '';
-        out.push('<pre dir="ltr"><code' + cls + '>' + escapeHtml(buf.join('\n')) + '</code></pre>');
-        continue;
-      }
-
-      const head = line.match(RE.heading);
-      if (head) {
-        const lvl = head[1].length;
-        out.push('<h' + lvl + ' dir="auto">' + renderInline(head[2]) + '</h' + lvl + '>');
-        i++; continue;
-      }
-
-      if (RE.hr.test(line)) { out.push('<hr>'); i++; continue; }
-
-      if (RE.quote.test(line)) {
-        const qbuf = [];
-        while (i < lines.length && RE.quote.test(lines[i])) {
-          qbuf.push(lines[i].replace(/^\s{0,3}>\s?/, ''));
-          i++;
-        }
-        out.push('<blockquote dir="auto">' + renderMarkdown(qbuf.join('\n')) + '</blockquote>');
-        continue;
-      }
-
-      if (line.indexOf('|') !== -1 && i + 1 < lines.length && RE.tableSep.test(lines[i + 1])) {
-        const header = splitRow(line);
-        i += 2;
-        const rows = [];
-        while (i < lines.length && lines[i].indexOf('|') !== -1 && !/^\s*$/.test(lines[i])) {
-          rows.push(splitRow(lines[i])); i++;
-        }
-        let thtml = '<div class="md-table-wrap"><table class="md-table" dir="auto"><thead><tr>';
-        for (const c of header) thtml += '<th>' + renderInline(c) + '</th>';
-        thtml += '</tr></thead><tbody>';
-        for (const row of rows) {
-          thtml += '<tr>';
-          for (let k = 0; k < header.length; k++) {
-            thtml += '<td>' + renderInline(row[k] || '') + '</td>';
-          }
-          thtml += '</tr>';
-        }
-        thtml += '</tbody></table></div>';
-        out.push(thtml);
-        continue;
-      }
-
-      if (RE.list.test(line)) {
-        const parsed = parseList(lines, i);
-        out.push(parsed.html);
-        i = parsed.next;
-        continue;
-      }
-
-      const pbuf = [line];
-      i++;
-      let closed = false;
-      while (i < lines.length) {
-        const l = lines[i];
-        if (/^\s*$/.test(l)) break;
-        if (RE.setext1.test(l) && !RE.hr.test(l)) {
-          const lvl = 1;
-          out.push('<h' + lvl + ' dir="auto">' + renderInline(pbuf.join(' ').trim()) + '</h' + lvl + '>');
-          i++; closed = true;
-          break;
-        }
-        if (RE.setext2.test(l) && !RE.hr.test(l)) {
-          const lvl = 2;
-          out.push('<h' + lvl + ' dir="auto">' + renderInline(pbuf.join(' ').trim()) + '</h' + lvl + '>');
-          i++; closed = true;
-          break;
-        }
-        if (isBlockStart(lines, i)) break;
-        pbuf.push(l);
-        i++;
-      }
-      if (!closed) {
-        out.push('<p dir="auto">' + renderInline(pbuf.join(' ').trim()) + '</p>');
-      }
+    try {
+      const result = window.QuietMarkdown(String(markdown||''));
+      lastBlocks = result.blocks;
+      lockedPaper = result.locked;
+      return result.html;
+    } catch (e) {
+      console.warn('Markdown preview unavailable',e);
+      lastBlocks = [];lockedPaper = true;
+      return renderPlain(markdown);
     }
-
-    return out.join('\n');
   }
 
   /* =====================================================
@@ -3382,16 +3316,23 @@ Reading is not consumption. It is closer to walking — you cover less ground, b
      المعاينة يُزامَن إلى مصدر الماركداون تلقائيًا
      ===================================================== */
   function cleanInline(s) {
-    return String(s || '').replace(/[ \t]{2,}/g, ' ').trim();
+    return String(s || '').trim();
   }
   function serializeInlineNode(node) {
-    if (node.nodeType === 3) return node.nodeValue.replace(/\s+/g, ' ');
+    if (node.nodeType === 3) return node.nodeValue.replace(/\u00a0/g,' ');
     if (node.nodeType !== 1) return '';
     const tag = node.tagName.toLowerCase();
-    if (tag === 'br') return '\n';
+    if (node.hasAttribute('data-equation')) return '$'+node.dataset.equation+'$';
+    if (node.hasAttribute('data-quiet-style')) return '['+node.textContent+']{'+node.dataset.quietStyle+'}';
+    if (tag === 'sup' || tag === 'sub' || (tag==='mark' && !node.classList.contains('search-hit'))) {
+      const marker=tag==='sup'?'^':tag==='sub'?'~':'==';
+      return marker+innerInline(node)+marker;
+    }
+    if (node.hasAttribute('data-remote-image')) return '!['+node.textContent+']('+node.getAttribute('href')+')';
+    if (tag === 'br') return '  \n';
     if (tag === 'strong' || tag === 'b') { const s = innerInline(node); return s ? '**' + s + '**' : ''; }
     if (tag === 'em' || tag === 'i') { const s = innerInline(node); return s ? '*' + s + '*' : ''; }
-    if (tag === 'del' || tag === 's') { const s = innerInline(node); return s ? '~~' + s + '~~' : ''; }
+    if (tag === 'del' || tag === 's' || tag === 'strike') { const s = innerInline(node); return s ? '~~' + s + '~~' : ''; }
     if (tag === 'code') return '`' + node.textContent + '`';
     if (tag === 'a') { const href = node.getAttribute('href') || ''; const s = innerInline(node); return s ? '[' + s + '](' + href + ')' : ''; }
     if (tag === 'img') { const src = node.getAttribute('src') || ''; const alt = node.getAttribute('alt') || ''; return '![' + alt + '](' + src + ')'; }
@@ -3407,7 +3348,7 @@ Reading is not consumption. It is closer to walking — you cover less ground, b
     const lines = [];
     const ordered = listEl.tagName.toLowerCase() === 'ol';
     const indent = '  '.repeat(depth);
-    let n = 1;
+    let n = ordered ? listEl.start : 1;
     for (const li of listEl.children) {
       if (!li.tagName || li.tagName.toLowerCase() !== 'li') continue;
       let marker = ordered ? (n + '. ') : '- ';
@@ -3436,18 +3377,20 @@ Reading is not consumption. It is closer to walking — you cover less ground, b
     const rows = [];
     table.querySelectorAll('tr').forEach((tr) => {
       const cells = Array.from(tr.children).filter((c) => /^(td|th)$/i.test(c.tagName));
-      if (cells.length) rows.push(cells.map((c) => cleanInline(innerInline(c))));
+      if (cells.length) rows.push(cells.map((c) => cleanInline(innerInline(c)).replace(/\|/g,'\\|').replace(/\n/g,' ')));
     });
     if (!rows.length) return [];
     const width = Math.max(...rows.map((r) => r.length));
     const pad = (r) => r.concat(Array(width).fill('')).slice(0, width);
     const out = ['| ' + pad(rows[0]).join(' | ') + ' |'];
-    out.push('|' + Array(width).fill('---').join('|') + '|');
+    out.push('|' + Array.from({length:width},(_,i)=>({left:':---',center:':---:',right:'---:'})[table.rows[0].cells[i]?.style.textAlign]||'---').join('|') + '|');
     for (let r = 1; r < rows.length; r++) out.push('| ' + pad(rows[r]).join(' | ') + ' |');
     return out;
   }
   function serializePaperBlock(el) {
     const tag = el.tagName ? el.tagName.toLowerCase() : '';
+    if (el.hasAttribute('data-equation')) return ['$$',el.dataset.equation.trim(),'$$'];
+    if (tag === 'dl') return Array.from(el.children).map(c=>(c.tagName==='DT'?'':': ')+innerInline(c));
     if (tag === 'p') return [cleanInline(innerInline(el))];
     if (/^h[1-6]$/.test(tag)) return ['#'.repeat(+tag.slice(1)) + ' ' + cleanInline(innerInline(el))];
     if (tag === 'hr') return ['---'];
@@ -3853,9 +3796,15 @@ Reading is not consumption. It is closer to walking — you cover less ground, b
   }
 
   function upsertDocFromRecord(rec) {
-    const id = 'p-' + hashPath(rec.path);
-    let doc = state.docs.find((d) => d.id === id);
+    const candidate='p-'+hashPath(rec.path);
+    const id=state.docs.some(x=>x.id===candidate && x.path!==rec.path)?freshId('p-'):candidate;
+    let doc = state.docs.find((d) => d.path === rec.path && d.kind === 'text');
+    if (doc && (state.dirty[doc.id] || doc.writing || doc.id === state.activeId)) {
+      state.lastAddedId = doc.id;
+      return doc;
+    }
     if (doc) {
+      if (doc.body !== rec.text) histories.delete(doc);
       doc.title = rec.name || doc.title;
       doc.body = rec.text;
       doc.md = !!rec.md;
@@ -3866,15 +3815,18 @@ Reading is not consumption. It is closer to walking — you cover less ground, b
       doc.addedAt = Date.now();
       state.docs.push(doc);
     }
-    state.lastAddedId = id;
+    doc.baseline = rec.text;
+    state.lastAddedId = doc.id;
     return doc;
   }
 
   function addBrowserDoc(name, text) {
     docCounter++;
-    const doc = { id: 'doc-user-' + docCounter, title: name || 'Untitled', body: text, path: '', md: isMarkdownName(name), renderMode: '', kind: 'text' };
+    const doc = { id: freshId('doc-user-'), title: name || 'Untitled', body: text, path: '', md: isMarkdownName(name), renderMode: '', kind: 'text' };
     doc.addedAt = Date.now();
     doc.savedAt = doc.addedAt;
+    doc.baseline = text;
+    doc.title = uniqueVirtualName('', doc.title);
     state.docs.push(doc);
     state.lastAddedId = doc.id;
     return doc;
@@ -4313,11 +4265,11 @@ Reading is not consumption. It is closer to walking — you cover less ground, b
     const rootLabel = nfRootLabel();
     const out = [{ path: rootPath, label: rootLabel }];
     async function walk(path, label, depth) {
-      if (depth > 6) return;
+      if (depth > 12 || out.length>=500) return;
       let entries = [];
       try { entries = await FS.listDir(path); } catch (e) { entries = []; }
       for (const en of entries) {
-        if (!en.isDir) continue;
+        if (!en.isDir || en.name.startsWith('.')) continue;
         const p = treeJoin(path, en.name);
         const l = label + ' / ' + en.name;
         out.push({ path: p, label: l });
@@ -4395,8 +4347,10 @@ Reading is not consumption. It is closer to walking — you cover less ground, b
       const doCreate = async () => {
         const nm = inp.value.trim();
         if (!nm) { renderNfPathList(); return; }
+        if (!validLeaf(nm)) {toast(L('اسم غير صالح','Invalid name'));return;}
         const np = treeJoin(nfState.dir || nfRootPath(), nm);
-        try { await FS.createDir(np); } catch (e) { /* موجود أو فشل */ }
+        if (!await FS.createDir(np)) {toast(t('toast.cannotOpen'));return;}
+        renderFolderTree();
         nfState.folders.push({ path: np, label: nfRootLabel() + ' / ' + nm });
         await renderNfPathList();
         setNfPath(np);
@@ -4426,6 +4380,7 @@ Reading is not consumption. It is closer to walking — you cover less ground, b
     if (!w) return;
     /* اللوحة تعيش داخل تبويب «الملفات» — افتح التبويب أولًا */
     if (typeof setSideTab === 'function') setSideTab('files', false);
+    resetFilter();
     nfState.mode = 'create';
     nfState.doc = null;
     /* المسار المحدد في الشجرة أولوية أولى، ثم المطلوب، ثم الجذر */
@@ -4438,6 +4393,9 @@ Reading is not consumption. It is closer to walking — you cover less ground, b
     if (noRoot) noRoot.hidden = !needsRoot;
     const form = $('nfForm');
     if (form) form.hidden = needsRoot;
+    if (state.focus) setFocus(false);
+    if (!state.sidebarOpen) toggleSidebar();
+    w.classList.add('is-open');
     if (needsRoot) return;
     const name = $('nfName');
     if (name) name.value = '';
@@ -4447,8 +4405,7 @@ Reading is not consumption. It is closer to walking — you cover less ground, b
     if (confirm) confirm.textContent = t('nf.create');
     setNfPath(nfState.dir);
     w.classList.add('is-open');
-    renderNfPathList();
-    setTimeout(() => { const n = $('nfName'); if (n) n.focus(); }, 240);
+    setTimeout(() => { const n = $('nfName'); if (n && nfIsOpen()) n.focus(); }, 40);
   }
 
   function openSaveSheet(doc) {
@@ -4468,8 +4425,7 @@ Reading is not consumption. It is closer to walking — you cover less ground, b
     if (confirm) confirm.textContent = t('nf.saveHere');
     setNfPath(nfState.dir);
     w.classList.add('is-open');
-    renderNfPathList();
-    setTimeout(() => { const n = $('nfName'); if (n) { n.focus(); n.select(); } }, 240);
+    setTimeout(() => { const n = $('nfName'); if (n && nfIsOpen()) { n.focus(); n.select(); } }, 40);
   }
 
   function closeNfSheet() {
@@ -4492,10 +4448,10 @@ Reading is not consumption. It is closer to walking — you cover less ground, b
       const doc = nfState.doc;
       let name = (($('nfName') && $('nfName').value) || '').trim() || doc.title || 'untitled';
       if (!/\.[a-z0-9]{1,6}$/i.test(name)) name += (doc.ext || '.md');
-      doc.title = name;
-      doc.targetDir = nfState.dir || '';
+      const copy = makeCopy(doc, name, nfState.dir || '');
       closeNfSheet();
-      await saveBrowserDownload(doc);
+      await saveTextDoc(copy);
+      openDoc(copy.id);
       return;
     }
     /* إنشاء ملف جديد في المسار المختار */
@@ -4503,7 +4459,8 @@ Reading is not consumption. It is closer to walking — you cover less ground, b
     const seg = $('nfType') ? $('nfType').querySelector('button.is-active') : null;
     const ext = seg ? seg.getAttribute('data-ext') : '.md';
     if (!/\.(md|txt)$/i.test(name)) name += ext;
-    createNewFileIn(nfState.dir || '', name, ext);
+    if (!validLeaf(name)) {toast(L('اسم غير صالح','Invalid name'));return;}
+    await createNewFileIn(nfState.dir || '', name, isMarkdownName(name)?'.md':'.txt');
     closeNfSheet();
   }
 
@@ -4540,9 +4497,16 @@ Reading is not consumption. It is closer to walking — you cover less ground, b
      ===================================================== */
   function renderDoc() {
     const doc = currentDoc();
+    const tools = $('quietTools');
+    hideShortcut();
+    if (tools) tools.hidden = !doc || doc.kind !== 'text';
+    updateStatusBar(doc?.body);
+    if (doc && doc.kind === 'text') prepareDoc(doc);
+    refreshControls();
     updateEditButtons();
 
     if (!doc) {
+      state.editing=false;
       PDF.closeIfActive(true);
       bodyEl.setAttribute('data-mode', 'text');
       editorWrap.hidden = true;
@@ -4560,6 +4524,7 @@ Reading is not consumption. It is closer to walking — you cover less ground, b
     }
 
     if (doc.kind === 'pdf') {
+      disablePaperEditing();
       /* PDF — يديره محرك PDF (معرف مسبقًا في نطاق واحد) */
       PDF.open(doc);
       return;
@@ -4567,6 +4532,7 @@ Reading is not consumption. It is closer to walking — you cover less ground, b
 
     bodyEl.setAttribute('data-mode', 'text');
     PDF.closeIfActive();
+    updateEditButtons();
 
     let mode = currentMode(doc);
     const huge = doc.body.length > BIG_FILE;
@@ -4578,6 +4544,7 @@ Reading is not consumption. It is closer to walking — you cover less ground, b
     paper.hidden = false;
     editorWrap.hidden = true;
     state.editing = false;
+    updateEditButtons();
 
     paper.setAttribute('data-doc-id', doc.id);
     const hugeMode = doc.body.length > HUGE_FILE;
@@ -4610,7 +4577,7 @@ Reading is not consumption. It is closer to walking — you cover less ground, b
          بلا قفزة للأعلى: موضع القراءة الحالي يبقى كما هو */
       const d0 = currentDoc();
       if (d0 && d0.kind === 'text' && !state.editing) {
-        enterEditor(d0);
+        syncFromPaper(d0); enterEditor(d0);
       }
       return;
     }
@@ -4644,7 +4611,7 @@ Reading is not consumption. It is closer to walking — you cover less ground, b
            النص لعشرات الثواني) — زر القلم يدخل المحرر عند طلب التحرير الكامل.
            الماركداون يفتح في القارئ المنسق: المحرر الخام كان يظهر المصدر غير منسقًا
            ويوحي بأن التنسيق «ملخبط» — زر القلم يحرر كما هو */
-        if ((doc.body || '').length <= HUGE_FILE && currentMode(doc) !== 'markdown') enterEditor(doc);
+        if (currentDoc() !== doc) return;
         /* استعادة موضع القراءة المحفوظ لهذا الملف (أو البداية إن لم يُحفظ بعد) */
         restorePositionSoon(id);
       });
@@ -4695,17 +4662,10 @@ Reading is not consumption. It is closer to walking — you cover less ground, b
   function persistOutgoing(doc) {
     if (!doc || doc.kind !== 'text') return;
     pullEditorInto(doc);
-    snapshotNow(doc);
-    if (state.dirty[doc.id]) {
-      if (doc.path && Bridge.kind !== 'browser') {
-        /* الحفظ التلقائي المباشر في المسار الأصلي عند مغادرة الملف */
-        saveTextDoc(doc, { auto: true });
-      } else if (Bridge.kind === 'browser' && !doc.fileHandle) {
-        /* المتصفح: «القرص» هو IndexedDB — ثبّت المحتوى بلا تنزيل */
-        try { bsStoreDoc(doc); markDirty(doc, false); doc.savedAt = Date.now(); } catch (e) {}
-      }
-    }
     clearAutoTimers();
+    if (!state.dirty[doc.id]) return;
+    snapshotNow(doc);
+    saveTextDoc(doc, {auto:true});
   }
 
 
@@ -4719,7 +4679,7 @@ Reading is not consumption. It is closer to walking — you cover less ground, b
         acceptNode(node) {
           const p = node.parentElement;
           if (!p) return NodeFilter.FILTER_REJECT;
-          if (p.closest('pre, code, script, style')) return NodeFilter.FILTER_REJECT;
+          if (p.closest('button, script, style, .katex-mathml')) return NodeFilter.FILTER_REJECT;
           if (!node.nodeValue || !node.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
           return NodeFilter.FILTER_ACCEPT;
         }
@@ -4756,6 +4716,18 @@ Reading is not consumption. It is closer to walking — you cover less ground, b
 
     if (!query || !query.length) { updateSearchUI(); return; }
 
+    if (state.editing) {
+      const hay = buildNorm(editorArea.value), needle = buildNorm(query).norm;
+      if (needle) {
+        let start=0, pos;
+        while ((pos=hay.norm.indexOf(needle,start))>=0 && searchState.matches.length<4000) {
+          searchState.matches.push([hay.map[pos],hay.map[pos+needle.length-1]+1]);
+          start=pos+needle.length;
+        }
+      }
+      if(searchState.matches.length) focusMatch(0);
+      updateSearchUI();return;
+    }
     const { items, full } = buildTextMap();
     const q = buildNorm(query).norm;
     if (!q || !items.length) { updateSearchUI(); return; }
@@ -4782,7 +4754,7 @@ Reading is not consumption. It is closer to walking — you cover less ground, b
         const nodeLen = it.node.nodeValue.length;
         const s = it.start, e = it.start + nodeLen;
         if (r[1] <= s || r[0] >= e) continue;
-        spans.push({ node: it.node, s: r[0] - s, e: Math.min(r[1], e) - s, idx: it.idx });
+        spans.push({ node: it.node, s: Math.max(0,r[0] - s), e: Math.min(r[1], e) - s, idx: it.idx });
       }
     }
 
@@ -4810,10 +4782,16 @@ Reading is not consumption. It is closer to walking — you cover less ground, b
 
   function focusMatch(index) {
     const prev = searchState.matches[searchState.current];
-    if (prev) prev.classList.remove('is-current');
+    if (prev?.classList) prev.classList.remove('is-current');
     searchState.current = index;
     const mark = searchState.matches[index];
-    if (mark) {
+    if (Array.isArray(mark)) {
+      editorArea.setSelectionRange(...mark);
+      const n=editorArea.value.slice(0,mark[0]).split('\n').length;
+      const y=n*parseFloat(getComputedStyle(editorArea).lineHeight);
+      if(editorArea.classList.contains('is-capped')) editorArea.scrollTop=y-editorArea.clientHeight/2;
+      else window.scrollBy(0,editorArea.getBoundingClientRect().top+y-innerHeight/2);
+    } else if (mark) {
       mark.classList.add('is-current');
       const r = mark.getBoundingClientRect();
       const top = window.scrollY + r.top - (window.innerHeight / 2) + (r.height / 2);
@@ -4977,6 +4955,7 @@ Reading is not consumption. It is closer to walking — you cover less ground, b
     const dir = await Bridge.pickFolder();
     if (dir) {
       state.saveDir = dir;
+      treeSelectedPath='';resetFilter();
       savePrefs();
       updateSaveDirUI();
       renderFolderTree();
@@ -4993,6 +4972,7 @@ Reading is not consumption. It is closer to walking — you cover less ground, b
     else delete state.dirty[doc.id];
     dirtyDot.classList.toggle('is-visible', !!dirty && doc.id === state.activeId);
     updateEditButtons();
+    refreshControls();
   }
 
   function updateEditButtons() {
@@ -5001,15 +4981,17 @@ Reading is not consumption. It is closer to walking — you cover less ground, b
     const isHome = !doc;
     const showText = !isHome && !isPdf && doc.kind === 'text';
     newBtn.hidden = false;
+    $('qCopy').hidden = !showText;
     editBtn.hidden = !showText;
     saveAsBtn.hidden = !showText;
-    saveBtn.hidden = !(isPdf || (showText && (state.editing || state.dirty[doc.id])));
+    saveBtn.hidden = !showText;
     editBtn.classList.toggle('is-on', state.editing);
     dirtyDot.classList.toggle('is-visible', !!(doc && !isPdf && state.dirty[doc.id]));
   }
 
   function enterEditor(doc) {
-    if (!doc || doc.kind === 'pdf') return;
+    if (!doc || doc !== currentDoc() || doc.kind === 'pdf') return;
+    prepareDoc(doc);
     disablePaperEditing();
     state.editing = true;
     bodyEl.setAttribute('data-mode', 'text');
@@ -5030,7 +5012,8 @@ Reading is not consumption. It is closer to walking — you cover less ground, b
     updateEditButtons();
     if (searchState.isOpen) closeSearch();
     /* preventScroll: لا يُسحب التمرير إلى أعلى عند دخول المحرر — حفاظًا على موضع القراءة */
-    setTimeout(() => { autoGrowEditor(); editorArea.focus({ preventScroll: true }); }, 30);
+    editorArea.focus({ preventScroll:true });
+    requestAnimationFrame(() => { if (state.editing && currentDoc() === doc) autoGrowEditor(); });
   }
 
   /* أطول سطر في النص — مسح واحد سريع (يحدد هل الالتفاف ممكن أداءً) */
@@ -5076,8 +5059,8 @@ Reading is not consumption. It is closer to walking — you cover less ground, b
     if (!state.editing) return;
     const doc = currentDoc();
     if (doc && apply) {
-      if (editorArea.value !== doc.body) {
-        doc.body = editorArea.value;
+      if (editorArea.value !== normalLF(doc.body)) {
+        doc.body = editorText(doc);
         markDirty(doc, true);
       }
     }
@@ -5096,6 +5079,7 @@ Reading is not consumption. It is closer to walking — you cover less ground, b
     updateEditButtons();
     updateEditorCount();
     enablePaperEditing();
+    updateStatusBar(doc?.body);
     if (!silent) toast(t('editor.hint'));
   }
 
@@ -5133,7 +5117,7 @@ Reading is not consumption. It is closer to walking — you cover less ground, b
     const w = v.length > HUGE_FILE ? wordCountFast(v) : wordCount(v);
     $('sbCounts').textContent = t('editor.words', { n: fmtCount(w), c: fmtCount(v.length) });
     const hint = $('sbHint');
-    if (hint) hint.hidden = !state.editing;
+    if (hint) hint.hidden = true;
   }
 
   /* ===== المعاينة القابلة للتحرير (WYSIWYG): القراءة والتعديل في نفس الوقت =====
@@ -5153,6 +5137,13 @@ Reading is not consumption. It is closer to walking — you cover less ground, b
     if (!doc || doc.kind !== 'text' || state.editing || paper.hidden) { if (!doc || doc.kind !== 'text') disablePaperEditing(); return; }
     /* الملفات الضخمة: معاينة للقراءة فقط — الكتابة داخل DOM ضخم تجمد الصفحة */
     if ((doc.body || '').length > HUGE_FILE) { disablePaperEditing(); return; }
+    preparePaper(doc);
+    if (currentMode(doc)==='markdown' && (lockedPaper || lastBlocks.length!==paper.children.length)) {
+      disablePaperEditing();
+      paper.title=L('حرّر المراجع والحواشي في المصدر باستخدام Ctrl+E','Edit references and footnotes in source with Ctrl+E');
+      return;
+    }
+    paper.removeAttribute('title');
     paper.contentEditable = 'true';
     paper.classList.add('is-wysiwyg');
     try { document.execCommand('defaultParagraphSeparator', false, 'p'); } catch (e) {}
@@ -5165,7 +5156,9 @@ Reading is not consumption. It is closer to walking — you cover less ground, b
     const d = doc || currentDoc();
     if (!d || !wysiwygActive()) return;
     if (paper.getAttribute('data-doc-id') !== d.id) return; /* ملف آخر ظهر — لا تفسد الملف السابق */
-    d.body = paperToMarkdown(paper);
+    if (!d.paperPending) return;
+    d.paperPending = false;
+    d.body = readPaper(d);
     markDirty(d, true);
     updateStatusBar(d.body);
   }
@@ -5173,8 +5166,10 @@ Reading is not consumption. It is closer to walking — you cover less ground, b
   /* أول حرف قوي يحدد الاتجاه: عربي/عبري → rtl، لاتيني → ltr، لا شيء → null */
   function firstStrongDir(text) {
     const s = String(text || '');
-    if (/[\u0590-\u05FF\u0600-\u06FF\u0700-\u074F\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]/.test(s)) return 'rtl';
-    if (/[A-Za-z\u00C0-\u024F]/.test(s)) return 'ltr';
+    for (const ch of s) {
+      if (!/\p{L}/u.test(ch)) continue;
+      return /[\p{Script=Hebrew}\p{Script=Arabic}\p{Script=Syriac}\p{Script=Thaana}]/u.test(ch)?'rtl':'ltr';
+    }
     return null;
   }
 
@@ -5182,6 +5177,7 @@ Reading is not consumption. It is closer to walking — you cover less ground, b
      واللاتينية تبقى يسارًا — بلا تدخل يدوي */
   function applyPerBlockDir(root) {
     if (!root) return;
+    root.querySelectorAll('pre,code,[data-equation]').forEach(el=>el.dir='ltr');
     root.querySelectorAll('p,li,td,th,h1,h2,h3,h4,h5,h6,blockquote,dt,dd,figcaption')
       .forEach((el) => {
         if (el.closest('pre')) return;
@@ -5216,74 +5212,6 @@ Reading is not consumption. It is closer to walking — you cover less ground, b
     setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 800);
   }
 
-  async function saveTextDoc(doc, opts) {
-    const auto = !!(opts && opts.auto);
-    if (!doc || doc.kind === 'pdf') return;
-    if (!doc.path) {
-      /* الحفظ التلقائي لملف بلا مسار: في المتصفح يذهب دائمًا إلى المجلد الرئيسي */
-      if (Bridge.kind === 'browser') {
-        if (!doc.targetDir) doc.targetDir = nfRootPath();
-        await saveBrowserDownload(doc);
-        return;
-      }
-      await saveTextDocAs(doc);
-      return;
-    }
-
-    /* متصفح حديث: مقبض ملف حقيقي إن وُجد */
-    if (Bridge.kind === 'browser' && doc.fileHandle) {
-      try {
-        const w = await doc.fileHandle.createWritable();
-        await w.write(new Blob([doc.body], { type: 'text/plain;charset=utf-8' }));
-        await w.close();
-        markDirty(doc, false);
-        doc.savedAt = Date.now();
-        clearSnapshotIf(doc);
-        pushRecentName(doc);
-        renderFileList();
-        renderRecentsUI();
-        bsStoreDoc(doc);
-        vfsRegisterDoc(doc);
-        if (!auto) toast(t('toast.saved'));
-        return;
-      } catch (e) { /* سقط إلى الطرق الأخرى */ }
-    }
-
-    if (Bridge.kind === 'browser') {
-      downloadBlob(suggestFileName(doc, doc.ext || '.md'), new Blob([doc.body], { type: 'text/plain;charset=utf-8' }));
-      markDirty(doc, false);
-      doc.savedAt = Date.now();
-      clearSnapshotIf(doc);
-      pushRecentName(doc);
-      renderFileList();
-      renderRecentsUI();
-      bsStoreDoc(doc);
-      vfsRegisterDoc(doc);
-      toast(t('toast.savedDownload'));
-      return;
-    }
-
-    const ok = await Bridge.writeFile(doc.path, doc.body);
-    if (ok) {
-      markDirty(doc, false);
-      doc.savedAt = Date.now();
-      clearSnapshotIf(doc);
-      pushRecentName(doc);
-      renderFileList();
-      renderRecentsUI();
-      /* تحديث فوري للشجرة: الملف الجديد على القرص يظهر تحت مجلده دون إعادة تشغيل */
-      if (treeParent(doc.path)) {
-        openTreeDirs.add(treeParent(doc.path));
-        renderFolderTree();
-      }
-      toast(auto ? t('toast.autosaved') : t('toast.savedTo', { p: doc.path }));
-    } else {
-      /* رسالة فشل واضحة: السبب الفعلي من الطبقة الخلفية إن وُجد */
-      const why = await Bridge.lastError();
-      toast(t('toast.saveFail', { e: why || doc.path }));
-    }
-  }
-
   /* تسجيل ملف نصي محفوظ داخل مجلد افتراضي (المتصفح) ثم تحديث الشجرة */
   function vfsRegisterDoc(doc) {
     if (Bridge.kind !== 'browser' || !doc) return;
@@ -5292,91 +5220,6 @@ Reading is not consumption. It is closer to walking — you cover less ground, b
     FS.registerFile(treeJoin(doc.targetDir || '', name), doc.id,
       doc.kind === 'text' ? (doc.body || '').length : (doc.size || 0));
     renderFolderTree();
-  }
-
-  async function saveTextDocAs(doc) {
-    if (!doc || doc.kind === 'pdf') return;
-    const ext = doc.ext || (isMarkdownName(doc.title) ? '.md' : '.txt');
-    const suggested = suggestFileName(doc, ext);
-
-    /* متصفح حديث: مربع حوار حفظ حقيقي — يبدأ من مجلد الحفظ المختار إن وُجد */
-    if (Bridge.kind === 'browser' && typeof window.showSaveFilePicker === 'function') {
-      try {
-        const opts = {
-          suggestedName: suggested,
-          types: [{ description: ext === '.txt' ? 'Text' : 'Markdown', accept: { 'text/plain': [ext] } }]
-        };
-        if (state.dirHandle) opts.startIn = state.dirHandle;
-        const handle = await window.showSaveFilePicker(opts);
-        const w = await handle.createWritable();
-        await w.write(new Blob([doc.body], { type: 'text/plain;charset=utf-8' }));
-        await w.close();
-        doc.fileHandle = handle;
-        doc.path = handle.name;
-        doc.title = handle.name;
-        markDirty(doc, false);
-        doc.savedAt = Date.now();
-        clearSnapshotIf(doc);
-        pushRecentName(doc);
-        renderRecentsUI();
-        renderFileList();
-        bsStoreDoc(doc);
-        vfsRegisterDoc(doc);
-        docTitleText.textContent = doc.title;
-        toast(t('toast.savedTo', { p: handle.name }));
-        return;
-      } catch (e) {
-        if (e && e.name === 'AbortError') return;
-        /* سقط إلى التنزيل */
-      }
-    }
-
-    if (Bridge.kind !== 'browser') {
-      const startDir = doc.targetDir || state.saveDir;
-      const startName = startDir ? joinDir(startDir, suggested) : suggested;
-      const path = await Bridge.saveDialog(startName, ext);
-      if (!path) return;
-      const ok = await Bridge.writeFile(path, doc.body);
-      if (!ok) {
-        /* سبب الفشل الفعلي من الطبقة الخلفية بدل رسالة عامة */
-        const why = await Bridge.lastError();
-        toast(t('toast.saveFail', { e: why || path }));
-        return;
-      }
-      doc.path = path;
-      doc.title = baseName(path);
-      doc.savedAt = Date.now();
-      clearSnapshotIf(doc);
-      markDirty(doc, false);
-      renderFileList();
-      renderFolderTree();
-      docTitleText.textContent = doc.title;
-      document.title = doc.title + ' — Quiet';
-      if (state.desktop) { Bridge.noteOpen(path); Bridge.setTitle(doc.title); }
-      pushRecentName(doc);
-      renderRecentsUI();
-      toast(t('toast.savedTo', { p: path }));
-      return;
-    }
-
-    /* حفظ باسم: تظهر لوحة الحفظ لاختيار المسار من شجرة المجلدات */
-    openSaveSheet(doc);
-  }
-
-  /* التنزيل + التسجيل في المجلد الافتراضي المختار (المتصفح) */
-  function saveBrowserDownload(doc) {
-    const suggested = suggestFileName(doc, doc.ext || '.md');
-    downloadBlob(suggested, new Blob([doc.body], { type: 'text/plain;charset=utf-8' }));
-    markDirty(doc, false);
-    doc.savedAt = Date.now();
-    clearSnapshotIf(doc);
-    pushRecentName(doc);
-    renderFileList();
-    renderRecentsUI();
-    bsStoreDoc(doc);
-    vfsRegisterDoc(doc);
-    docTitleText.textContent = doc.title;
-    toast(t('toast.savedDownload'));
   }
 
   /* =====================================================
@@ -5399,8 +5242,8 @@ Reading is not consumption. It is closer to walking — you cover less ground, b
     /* وضع المعاينة القابلة للتحرير: زامن الورقة إلى ماركداون المصدر أولًا */
     syncFromPaper(doc);
     /* وضع المحرر النصي: اسحب النص الحالي كما هو — إضافة/تعديل/حذف كلها قيمة واحدة */
-    if (state.editing && doc.id === state.activeId && editorArea.value !== doc.body) {
-      doc.body = editorArea.value;
+    if (state.editing && doc.id === state.activeId && editorArea.value !== normalLF(doc.body)) {
+      doc.body = editorText(doc);
       markDirty(doc, true);
     }
     return doc;
@@ -5422,100 +5265,8 @@ Reading is not consumption. It is closer to walking — you cover less ground, b
   }
 
   /* كاش الطوارئ — متزامن (localStorage) يعمل حتى لحظة إغلاق النافذة */
-  function snapshotNow(doc) {
-    try {
-      const d = doc || currentDoc();
-      if (!d || d.kind !== 'text') return;
-      /* في المحرر النصي قد يتقدم editorArea على doc.body — خذ الأحدث */
-      const body = (state.editing && d.id === state.activeId) ? editorArea.value : (d.body || '');
-      if (body.length > SNAP_MAX_CHARS) return;
-      localStorage.setItem(SNAP_KEY, JSON.stringify({
-        id: d.id, path: d.path || '', title: d.title || '', ext: d.ext || '', body, ts: Date.now()
-      }));
-    } catch (e) { /* localStorage ممتلئ أو محجوب — الكاش أفضل جهد */ }
-  }
-
-  function clearSnapshotIf(doc) {
-    try {
-      const raw = localStorage.getItem(SNAP_KEY);
-      if (!raw) return;
-      const s = JSON.parse(raw);
-      if (s && (s.id === doc.id || (s.path && doc.path && s.path === doc.path))) localStorage.removeItem(SNAP_KEY);
-    } catch (e) { try { localStorage.removeItem(SNAP_KEY); } catch (_e) {} }
-  }
-
-  async function autoSaveActive() {
-    const doc = currentDoc();
-    if (!doc || doc.kind !== 'text') return;
-    if (typeof PDF !== 'undefined' && PDF.active) return;
-    pullEditorInto(doc);
-    if (!doc.path && Bridge.kind !== 'browser') {
-      /* سطح المكتب بلا مسار: لا نفتح حوارًا تلقائيًا — الكاش المتزامن يغطي التعديلات */
-      snapshotNow(doc);
-      return;
-    }
-    if (Bridge.kind === 'browser' && !doc.fileHandle) {
-      /* المتصفح بلا مقبض: «القرص» هنا IndexedDB — ثبّت المحتوى بلا تنزيل ولا حوار */
-      try {
-        await bsStoreDoc(doc);
-        markDirty(doc, false);
-        doc.savedAt = Date.now();
-        clearSnapshotIf(doc); /* التثبيت نجح — لا حاجة للكاش */
-      } catch (e) { /* فشل التثبيت — يبقى الكاش المتزامن حاجزًا */ }
-      return;
-    }
-    await saveTextDoc(doc, { auto: true });
-  }
-
-  async function restoreSnapshot() {
-    let s = null;
-    try {
-      const raw = localStorage.getItem(SNAP_KEY);
-      if (!raw) return;
-      s = JSON.parse(raw);
-      if (!s || typeof s.body !== 'string') throw new Error('bad snap');
-    } catch (e) { try { localStorage.removeItem(SNAP_KEY); } catch (_e) {} return; }
-    const consume = () => { try { localStorage.removeItem(SNAP_KEY); } catch (_e) {} };
-    if (s.body.length > HUGE_FILE) { consume(); return; }
-    const d = state.docs.find((x) => x.id === s.id || (s.path && x.path === s.path) ||
-      (!s.path && !x.path && (x.title || '') === s.title));
-    if (!d || d.kind !== 'text') return; /* مستندُه لم يُحمَّل بعد — يبقى الكاش للإقلاع القادم */
-    if ((d.savedAt || 0) >= s.ts || s.body === d.body) { consume(); return; }
-    d.body = s.body;
-    d.savedAt = s.ts;
-    markDirty(d, true);
-    if (state.activeId === d.id && !state.editing) {
-      const mode = currentMode(d);
-      const hugeMode = d.body.length > HUGE_FILE;
-      paper.innerHTML = hugeMode ? renderHugePreview(d.body)
-        : (mode === 'markdown') ? renderMarkdown(d.body) : renderPlain(d.body);
-      applyDirection(d);
-      if (!hugeMode) buildTOC();
-    } else if (state.editing && state.activeId === d.id) {
-      editorArea.value = d.body;
-      updateEditorCount();
-    }
-    consume();
-    toast(t('toast.restored'));
-  }
-
-  /* تصريف فوري عند الإخفاء/الإغلاق: زامن المحرر + اكتب الكاش المتزامن
-     + اطلب حفظًا فوريًا (أفضل جهد — الكاش يضمن عدم الضياع حتى لو لم يكتمل) */
-  function flushEditorNow() {
-    const doc = currentDoc();
-    if (!doc || doc.kind !== 'text') return;
-    clearAutoTimers();
-    pullEditorInto(doc);
-    snapshotNow(doc);
-    if (Bridge.kind === 'browser' && !doc.fileHandle) {
-      try { bsStoreDoc(doc); markDirty(doc, false); doc.savedAt = Date.now(); } catch (e) {}
-      return;
-    }
-    if (doc.path || doc.fileHandle) saveTextDoc(doc, { auto: true }); /* دون انتظار */
-  }
-
   async function saveActive() {
-    if (typeof PDF !== 'undefined' && PDF.active) { toast(t('toast.pdfReadOnly')); return; }
+    if (typeof PDF !== 'undefined' && PDF.active) { toast(L('يُحفظ الرسم محليًا. انقر بزر الفأرة الأيمن لتصدير الصفحة.','Ink is saved locally. Right-click to export the page.')); return; }
     const doc = currentDoc();
     if (!doc || doc.kind !== 'text') { toast(t('toast.nothingToSave')); return; }
     /* الحفظ المباشر: زامن كل واجهات الكتابة (محرر/ورقة) مع المستند الفعلي أولًا */
@@ -5568,12 +5319,14 @@ Reading is not consumption. It is closer to walking — you cover less ground, b
     openNewFileSheet(targetDir);
   }
 
-  async function createNewFileIn(targetDir, name, ext) {
+  async function createNewFileIn(targetDir, name, ext, initial = '') {
+    if (!validLeaf(name)) { toast(L('اسم غير صالح','Invalid name')); return; }
+    if (FS.virtual) name = uniqueVirtualName(targetDir, name);
     docCounter++;
     const doc = {
-      id: 'doc-new-' + docCounter,
+      id: freshId('doc-new-'),
       title: name,
-      body: '',
+      body: initial,
       path: '',
       md: ext === '.md',
       ext: ext,
@@ -5600,14 +5353,17 @@ Reading is not consumption. It is closer to walking — you cover less ground, b
         doc.title = finalName;
         const full = treeJoin(dir, finalName);
         let ok = false;
-        try { ok = await Bridge.writeFile(full, ''); } catch (e) { ok = false; }
+        try { ok = await Bridge.writeChecked(full, '', null); } catch (e) { ok = false; }
         if (ok) {
+          if (initial && !await Bridge.writeChecked(full, initial, '')) {
+            toast(t('toast.saveFail',{e:await Bridge.lastError()}));return;
+          }
           doc.path = full;
           doc.targetDir = dir;
           doc.savedAt = Date.now();
         } else {
           const why = await Bridge.lastError();
-          toast(t('toast.saveFail', { e: why || full }));
+          toast(t('toast.saveFail', { e: why || full })); return;
         }
       }
     } else {
@@ -5619,6 +5375,7 @@ Reading is not consumption. It is closer to walking — you cover less ground, b
       } else {
         openTreeDirs.add('');
       }
+      if (!await bsStoreDoc(doc)) { toast(storageError()); return; }
       vfsRegisterDoc(doc);
     }
     state.docs.push(doc);
@@ -5673,7 +5430,7 @@ Reading is not consumption. It is closer to walking — you cover less ground, b
           }
           docCounter++;
           const doc = {
-            id: 'pdf-' + docCounter,
+            id: freshId('pdf-'),
             title: file.name || 'document.pdf',
             path: '',
             kind: 'pdf',
@@ -5695,7 +5452,7 @@ Reading is not consumption. It is closer to walking — you cover less ground, b
         if (!dec) { binary++; continue; }
         const nd = addBrowserDoc(file.name || 'Untitled', dec.text);
         pushRecentName(nd);
-        bsStoreDoc(nd);
+        if (!await bsStoreDoc(nd)) markDirty(nd,true);
         /* ملف نصي = داخل شجرة المجلدات (الجذر) لا المكتبة */
         vfsRegisterDoc(nd);
         loaded++;
@@ -5728,6 +5485,7 @@ Reading is not consumption. It is closer to walking — you cover less ground, b
     for (const r of recs) {
       if (!r) continue;
       if (r.error) { toast(r.error); continue; }
+      untombstonePath(r.path);
       /* تاوري يعيد isPdf (camelCase) و pywebview يعيد is_pdf — نقبل الاثنين */
       const rIsPdf = !!(r.is_pdf || r.isPdf);
       if (rIsPdf) {
@@ -5784,7 +5542,7 @@ Reading is not consumption. It is closer to walking — you cover less ground, b
           if (isPdfName(file.name) || file.type === 'application/pdf') {
             docCounter++;
             const doc = {
-              id: 'pdf-' + docCounter, title: file.name, path: '', kind: 'pdf',
+              id: freshId('pdf-'), title: file.name, path: '', kind: 'pdf',
               bytes: await fileArrayBuffer(file), size: file.size, fileHandle: handle
             };
             doc.addedAt = Date.now();
@@ -5800,6 +5558,7 @@ Reading is not consumption. It is closer to walking — you cover less ground, b
             if (!dec) continue;
             const doc = addBrowserDoc(file.name, dec.text);
             doc.fileHandle = handle;
+            if (!await bsStoreDoc(doc)) markDirty(doc,true);
             /* ملف نصي = ملف داخل شجرة المجلدات (الجذر) لا المكتبة */
             vfsRegisterDoc(doc);
           }
@@ -5850,7 +5609,7 @@ Reading is not consumption. It is closer to walking — you cover less ground, b
           if (!isPdfName(file.name) && file.type !== 'application/pdf') continue;
           docCounter++;
           const doc = {
-            id: 'pdf-' + docCounter, title: file.name, path: '', kind: 'pdf',
+            id: freshId('pdf-'), title: file.name, path: '', kind: 'pdf',
             bytes: await fileArrayBuffer(file), size: file.size, fileHandle: handle
           };
           doc.addedAt = Date.now();
@@ -5899,13 +5658,23 @@ Reading is not consumption. It is closer to walking — you cover less ground, b
     return bsDb;
   }
 
-  async function bsPut(rec) {
+  async function bsPut(rec, expected) {
     const db = await bsOpen();
-    if (!db) return;
-    try {
-      const tx = db.transaction('files', 'readwrite');
-      tx.objectStore('files').put(rec);
-    } catch (e) { /* التخزين ممتلئ أو مقفل */ }
+    if (!db) return false;
+    return new Promise((resolve) => {
+      const tx = db.transaction('files','readwrite');
+      const files = tx.objectStore('files');
+      let conflict = false;
+      tx.oncomplete = () => resolve(true);
+      tx.onabort = () => resolve(conflict ? 'conflict' : false);
+      if (expected === undefined) { files.put(rec); return; }
+      const q = files.get(rec.id);
+      q.onsuccess = () => {
+        if (q.result && q.result.body !== expected && q.result.body !== rec.body) {
+          conflict = true; tx.abort();
+        } else files.put(rec);
+      };
+    });
   }
 
   async function bsDel(id) {
@@ -5929,7 +5698,7 @@ Reading is not consumption. It is closer to walking — you cover less ground, b
     });
   }
 
-  async function bsStoreDoc(doc) {
+  async function bsStoreDoc(doc, expected) {
     if (Bridge.kind !== 'browser' || !doc) return;
     try {
       const rec = {
@@ -5940,18 +5709,19 @@ Reading is not consumption. It is closer to walking — you cover less ground, b
       };
       if (doc.kind === 'text') {
         rec.body = doc.body || '';
-        await bsPut(rec);
+        return await bsPut(rec, expected);
       } else {
         let bytes = null;
         try { bytes = await getDocBytes(doc); } catch (e) { bytes = null; }
         if (!bytes || bytes.byteLength > BS_MAX) return;
         rec.bytes = bytes;
-        await bsPut(rec);
+        return await bsPut(rec, expected);
       }
     } catch (e) { /* لا شيء */ }
   }
 
   async function bsLoadAll() {
+    FS.load();
     const recs = await bsAll();
     if (!recs.length) return;
     recs.sort((a, b) => (b.savedAt || 0) - (a.savedAt || 0));
@@ -5975,7 +5745,7 @@ Reading is not consumption. It is closer to walking — you cover less ground, b
     let migrated = false;
     state.docs.forEach((d) => {
       const p = treeJoin(d.targetDir || '', d.title || suggestFileName(d, d.ext || '.md'));
-      if (d.kind !== 'pdf' && FS.virtual && !FS.files[p]) {
+      if (d.kind !== 'pdf' && FS.virtual && !FS.files[p] && !pathOfDoc(d)) {
         FS.registerFile(p, d.id, (d.body || '').length);
         migrated = true;
       }
@@ -5998,53 +5768,19 @@ Reading is not consumption. It is closer to walking — you cover less ground, b
 
   function deleteDocUI(doc) {
     if (!doc) return;
-    const onDisk = !!(doc.path && Bridge.kind !== 'browser');
-    openModal('confirm', '', {
-      type: 'confirm',
-      msg: t(onDisk ? 'toast.deleteDisk' : 'toast.deleteMem', { name: doc.title }),
+    openModal('confirm', '', {type:'confirm',
+      msg: L('إزالة «'+doc.title+'» من المكتبة؟ سيبقى الملف الأصلي على القرص.', 'Remove “'+doc.title+'” from the library? The original on disk is kept.'),
       yes: async () => {
-        let ok = true;
-        if (onDisk) {
-          try { ok = await Bridge.deletePath(doc.path, true); } catch (e) { ok = false; }
-          if (!ok) ok = await pathGone(doc.path); /* غير موجود أصلًا — نظّف المدخل */
-          if (!ok) toast(t('toast.delFail', { name: doc.title }));
-          renderFolderTree();
-        }
-        await purgeDocsByIds([doc.id]);
-        /* شاهد الحذف: هذا المسار لا يُعاد بناؤه من قائمة الأحدث عند الإقلاع */
         if (doc.path) tombstonePath(doc.path);
-        /* تحديث فوري لكل الواجهات: المكتبة تختفي منها لحظيًا بلا تبديل تبويب */
-        renderFileList();
-        renderRecentsUI();
-        /* كان الكتاب المحذوف مفتوحًا؟ ارجع للبداية */
-        if (state.activeId === doc.id) { state.activeId = ''; renderDoc(); }
-        toast(ok ? t('toast.deleted') : t('toast.delFail', { name: doc.title }));
+        await purgeDocsByIds([doc.id]);
+        renderFileList(); renderRecentsUI();
       }
     });
   }
-
   function deleteRecentEntry(r) {
-    const doc = state.docs.find((d) => d.id === r.id);
-    if (doc) { deleteDocUI(doc); return; }
-    const onDisk = !!(r.path && Bridge.kind !== 'browser');
-    openModal('confirm', '', {
-      type: 'confirm',
-      msg: t(onDisk ? 'toast.deleteDisk' : 'toast.deleteMem', { name: r.title }),
-      yes: async () => {
-        let ok = true;
-        if (onDisk) {
-          try { ok = await Bridge.deletePath(r.path, true); } catch (e) { ok = false; }
-          if (!ok) ok = await pathGone(r.path);
-          if (!ok) toast(t('toast.delFail', { name: r.title }));
-          renderFolderTree();
-        }
-        recentsCache = recentsCache.filter((x) => !(x.id === r.id && x.path === r.path));
-        if (r.path) tombstonePath(r.path);
-        renderFileList();
-        renderRecentsUI();
-        toast(ok ? t('toast.deleted') : t('toast.delFail', { name: r.title }));
-      }
-    });
+    recentsCache = recentsCache.filter(x => x.id !== r.id);
+    if (r.path) tombstonePath(r.path);
+    renderRecentsUI();
   }
 
   /* =====================================================
@@ -6095,7 +5831,7 @@ Reading is not consumption. It is closer to walking — you cover less ground, b
   function treeParent(path) {
     const norm = path.replace(/[\\/]+$/, '');
     const idx = Math.max(norm.lastIndexOf('/'), norm.lastIndexOf('\\'));
-    return idx > 0 ? norm.slice(0, idx) : '';
+    return idx===0 && norm[0]==='/'?'/':idx===2 && norm[1]===':'?norm.slice(0,3):idx > 0 ? norm.slice(0, idx) : '';
   }
 
   /* =====================================================
@@ -6141,6 +5877,7 @@ Reading is not consumption. It is closer to walking — you cover less ground, b
       const doc = state.docs[idx];
       if (doc && doc.kind === 'pdf' && id === state.activeId) PDF.closeIfActive(true);
       if (id === state.activeId) wasActive = true;
+      doc.removed = true; clearSnapshotIf(doc);
       state.docs.splice(idx, 1);
       delete state.positions[id];
       delete state.modes[id];
@@ -6165,7 +5902,7 @@ Reading is not consumption. It is closer to walking — you cover less ground, b
     const win = norm.includes('\\') || /^[A-Za-z]:/.test(norm);
     const prefix = norm + (win ? '\\' : '/');
     return state.docs
-      .filter((d) => d.path && (d.path === norm || d.path.startsWith(prefix)))
+      .filter((d) => pathOfDoc(d) === norm || pathOfDoc(d).startsWith(prefix))
       .map((d) => d.id);
   }
 
@@ -6227,7 +5964,7 @@ Reading is not consumption. It is closer to walking — you cover less ground, b
     },
     save() {
       if (!this.virtual) return;
-      try { localStorage.setItem('quiet-reader:vfs', JSON.stringify({ dirs: this.dirs, files: this.files })); } catch (e) {}
+      if (!quietSet('vfs',JSON.stringify({dirs:this.dirs,files:this.files}))) toast(storageError());
     },
 
     listDir(path) {
@@ -6251,7 +5988,7 @@ Reading is not consumption. It is closer to walking — you cover less ground, b
         const f = this.files[p] || {};
         out.push({ name: f.name || rest, isDir: false, size: f.size || 0, docId: f.docId || '' });
       }
-      out.sort((a, b) => a.name.localeCompare(b.name));
+      out.sort(sortEntry);
       return out;
     },
 
@@ -6273,19 +6010,19 @@ Reading is not consumption. It is closer to walking — you cover less ground, b
     async renamePath(oldPath, newPath) {
       if (!this.virtual) return await Bridge.renamePath(oldPath, newPath);
       this.load();
-      if (!oldPath || !newPath || oldPath === newPath) return false;
+      if (!oldPath || !newPath || oldPath === newPath || this.files[newPath] || this.dirs.includes(newPath)) return false;
       if (this.dirs.indexOf(oldPath) !== -1) {
         if (this.dirs.indexOf(newPath) !== -1) return false;
         const prefix = oldPath + '/';
         this.dirs = this.dirs.map((d) => {
           if (d === oldPath) return newPath;
-          if (d.startsWith(prefix)) return newPath + d.slice(prefix.length);
+          if (d.startsWith(prefix)) return newPath + d.slice(oldPath.length);
           return d;
         });
         const moved = {};
         for (const p in this.files) {
           if (p === oldPath) moved[newPath] = this.files[p];
-          else if (p.startsWith(prefix)) moved[newPath + p.slice(prefix.length)] = this.files[p];
+          else if (p.startsWith(prefix)) moved[newPath + p.slice(oldPath.length)] = this.files[p];
           else moved[p] = this.files[p];
         }
         this.files = moved;
@@ -6334,6 +6071,7 @@ Reading is not consumption. It is closer to walking — you cover less ground, b
         acc = acc ? acc + '/' + part : part;
         if (this.dirs.indexOf(acc) === -1) { this.dirs.push(acc); changed = true; }
       }
+      for (const p in this.files) if (this.files[p].docId===docId && p!==path) delete this.files[p];
       this.files[path] = { name: baseName(path), docId: docId || '', size: size || 0, ts: Date.now() };
       this.save();
     }
@@ -6357,7 +6095,7 @@ Reading is not consumption. It is closer to walking — you cover less ground, b
   /* مسار الملف في الشجرة (القرص أو المجلد الافتراضي) — لفتح سلسلة مجلداته وتمييز فرعها */
   function pathOfDoc(doc) {
     if (!doc) return '';
-    if (doc.path) return doc.path;
+    if (doc.path && (!FS.virtual || !doc.id)) return doc.path;
     if (FS.virtual && doc.id) {
       for (const p in FS.files) {
         if (FS.files[p] && FS.files[p].docId === doc.id) return p;
@@ -6404,7 +6142,7 @@ Reading is not consumption. It is closer to walking — you cover less ground, b
     }
     if (!activeId) return;
     folderTreeEl.querySelectorAll('.tree-row[data-doc-id]').forEach((r) => {
-      if (r.getAttribute('data-doc-id') === activeId) r.classList.add('is-active');
+      if (r.getAttribute('data-doc-id') === activeId || r.dataset.path === ap) r.classList.add('is-active');
     });
   }
 
@@ -6420,7 +6158,7 @@ Reading is not consumption. It is closer to walking — you cover less ground, b
     row.setAttribute('data-path', path);
     row.setAttribute('data-name', entry.name);
     row.setAttribute('aria-expanded', openTreeDirs.has(path) ? 'true' : 'false');
-    row.setAttribute('dir', 'auto');
+    row.setAttribute('dir', state.uiDir);
     row.title = entry.name;
 
     const chev = document.createElement('span');
@@ -6461,6 +6199,7 @@ Reading is not consumption. It is closer to walking — you cover less ground, b
     actions.appendChild(bDelete);
     row.appendChild(actions);
 
+    attachRowMenu(row);
     const children = document.createElement('div');
     children.className = 'tree-children';
     if (openTreeDirs.has(path)) {
@@ -6476,7 +6215,7 @@ Reading is not consumption. It is closer to walking — you cover less ground, b
 
   function buildFileRow(path, entry) {
     const kind = treeKindOf(entry.name);
-    const docId = entry.docId || (!FS.virtual ? 'p-' + hashPath(path) : '');
+    const docId = entry.docId || state.docs.find(d => d.path === path)?.id || '';
     const item = document.createElement('div');
     item.className = 'tree-item tree-file';
 
@@ -6487,8 +6226,8 @@ Reading is not consumption. It is closer to walking — you cover less ground, b
     row.setAttribute('data-kind', 'file');
     row.setAttribute('data-path', path);
     row.setAttribute('data-name', entry.name);
-    if (docId) row.setAttribute('data-doc-id', docId);
-    row.setAttribute('dir', 'auto');
+    row.setAttribute('data-doc-id', docId);
+    row.setAttribute('dir', state.uiDir);
     row.title = entry.name;
 
     const chev = document.createElement('span');
@@ -6528,6 +6267,7 @@ Reading is not consumption. It is closer to walking — you cover less ground, b
     actions.appendChild(bDelete);
     row.appendChild(actions);
 
+    attachRowMenu(row);
     wireTreeRow(row, { isDir: false, path: path, name: entry.name, docId: docId });
     item.appendChild(row);
     return item;
@@ -6540,7 +6280,8 @@ Reading is not consumption. It is closer to walking — you cover less ground, b
     const name = meta.name;
 
     const runAction = (a) => {
-      if (a === 'new-folder') quickCreateFolder(path);
+      if (a === 'menu') showRowMenu(row);
+      else if (a === 'new-folder') quickCreateFolder(path);
       else if (a === 'new-file') openNewFileModal(path);
       else if (a === 'rename') startInlineRename(row, meta);
       else if (a === 'delete') deleteTreePath(path, name, { isDir: isDir, docId: meta.docId || '' });
@@ -6582,7 +6323,7 @@ Reading is not consumption. It is closer to walking — you cover less ground, b
     });
 
     row.addEventListener('keydown', (e) => {
-      if (row.classList.contains('is-renaming')) return;
+      if (e.target !== row || row.classList.contains('is-renaming')) return;
       if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); row.click(); return; }
       if (e.key === 'F2') { e.preventDefault(); startInlineRename(row, meta); return; }
       if (e.key === 'Delete') { e.preventDefault(); deleteTreePath(path, name, { isDir: isDir, docId: meta.docId || '' }); }
@@ -6618,22 +6359,22 @@ Reading is not consumption. It is closer to walking — you cover less ground, b
       /* Esc على عنصر أُنشئ للتو: يُحذف ما أُنشئ بلا اسم */
       if (!commit) {
         if (opts && opts.created) {
-          try { await FS.deletePath(meta.path, true); } catch (e) {}
+          try { if (!(await FS.listDir(meta.path))?.length) await FS.deletePath(meta.path, false); } catch (e) {}
           if (treeSelectedPath === meta.path) treeSelectedPath = '';
           renderFolderTree();
         }
         return;
       }
       if (!newName || newName === current) return;
+      if (!validLeaf(newName)) {toast(L('اسم غير صالح','Invalid name')); return;}
       const np = treeJoin(treeParent(meta.path), newName);
+      const moving = docIdsUnderPath(meta.path);
+      if (!await settlePaths(moving)) return;
       let ok = false;
       try { ok = await FS.renamePath(meta.path, np); } catch (e) { ok = false; }
       toast(ok ? t('toast.renamed') : t('toast.delFail', { name: current }));
       if (ok) {
-        const doc = meta.docId ? state.docs.find((d) => d.id === meta.docId) : null;
-        if (doc) doc.title = newName;
-        if (!FS.virtual && doc) doc.path = np;
-        if (FS.virtual && doc) bsStoreDoc(doc);
+        await moveOpenDocs(meta.path, np, moving);
         if (treeSelectedPath === meta.path) treeSelectedPath = np;
         openTreeDirs.delete(meta.path);
         if (np) openTreeDirs.add(treeParent(np));
@@ -6672,6 +6413,10 @@ Reading is not consumption. It is closer to walking — you cover less ground, b
     folderTreeEl.querySelectorAll('.tree-row[data-kind="dir"]').forEach((r) => {
       if (r.getAttribute('data-path') === np) row = r;
     });
+    for(let i=0;!row && i<15;i++) {
+      await new Promise(resolve=>setTimeout(resolve,35));
+      row=[...folderTreeEl.querySelectorAll('.tree-row')].find(x=>x.dataset.path===np);
+    }
     if (row) startInlineRename(row, { isDir: true, path: np, name: name }, { created: true });
   }
 
@@ -6689,8 +6434,8 @@ Reading is not consumption. It is closer to walking — you cover less ground, b
       return;
     }
     /* كل المجلدات + كل الملفات المقروءة (نصية/ماركداون/PDF/بلا امتداد) — بلا مخفيّات */
-    const dirs = entries.filter((x) => x.isDir).sort((a, b) => a.name.localeCompare(b.name));
-    const files = entries.filter((x) => !x.isDir && treeFileVisible(x.name)).sort((a, b) => a.name.localeCompare(b.name));
+    const dirs = entries.filter((x) => x.isDir && !x.name.startsWith('.')).sort(sortEntry);
+    const files = entries.filter((x) => !x.isDir && treeFileVisible(x.name)).sort(sortEntry);
     dirs.forEach((d) => {
       const p = treeJoin(dirPath, d.name);
       container.appendChild(buildDirRow(p, d));
@@ -6714,10 +6459,11 @@ Reading is not consumption. It is closer to walking — you cover less ground, b
       msg: msg,
       yes: async () => {
         /* الأيتام: كل مستندات المجلد/الملف تُزال من state.docs ومن IndexedDB */
-        const orphans = isDir ? docIdsUnderPath(path) : (docId ? [docId] : docIdsUnderPath(path));
+        const orphans = docIdsUnderPath(path);
+        if (!await settlePaths(orphans)) return;
         let ok = false;
         try { ok = await FS.deletePath(path, true); } catch (e) { ok = false; }
-        if (!ok && !FS.virtual) ok = await pathGone(path); /* حُذف خارج التطبيق — نظّف */
+        if (!ok) { toast(t('toast.delFail', { name })); return; }
         await purgeDocsByIds(orphans);
         if (treeSelectedPath === path || (isDir && treeSelectedPath.indexOf(path) === 0)) treeSelectedPath = '';
         openTreeDirs.delete(path);
@@ -6733,6 +6479,7 @@ Reading is not consumption. It is closer to walking — you cover less ground, b
   let treeRenderSeq = 0;
   async function renderFolderTree() {
     const seq = ++treeRenderSeq;
+    applyTreeFilter();
     if (!folderTreeEl) return;
     folderTreeEl.replaceChildren();
     FS.load();
@@ -6772,12 +6519,7 @@ Reading is not consumption. It is closer to walking — you cover less ground, b
       untombstonePath(path); /* فتح مقصود لنفس المسار — يرفع شاهد الحذف */
       if (isPdfName(path)) {
         const id = 'p-' + hashPath(path);
-        let doc = state.docs.find((d) => d.id === id);
-        if (!doc) {
-          /* الكتاب نفسه وُصل من مسار آخر: أعد استخدام نسخته — لا تكرار في المكتبة */
-          const dup = state.docs.find((d) => d.kind === 'pdf' && d.title === baseName(path));
-          if (dup) { doc = dup; doc.path = path; }
-        }
+        let doc = state.docs.find((d) => d.path === path);
         if (!doc) {
           doc = { id: id, title: baseName(path), path: path, kind: 'pdf', size: 0 };
           state.docs.push(doc);
@@ -6793,11 +6535,15 @@ Reading is not consumption. It is closer to walking — you cover less ground, b
         if (state.desktop) Bridge.noteOpen(path);
         return;
       }
+      const existing=state.docs.find(x=>x.path===path && x.kind==='text');
+      if(existing && (existing===currentDoc() || existing.writing || state.dirty[existing.id])) {
+        if(existing!==currentDoc()) openDoc(existing.id);
+        return;
+      }
       const recs = await Bridge.readPaths([path]);
       const rec = recs && recs[0];
       if (rec && rec.ok) {
         const d = upsertDocFromRecord(rec);
-        d.savedAt = Date.now();
         pushRecentName(d);
         renderFileList();
         openDoc(d.id);
@@ -7050,6 +6796,37 @@ Reading is not consumption. It is closer to walking — you cover less ground, b
     ar: { h1: 'عنوان رئيسي', h2: 'عنوان فرعي', bold: 'عريض', italic: 'مائل', code: 'كود مضمّن', list: 'قائمة نقطية', ordered: 'قائمة مرقّمة', task: 'مهمة — أنجزها بنقر الصندوق', quote: 'اقتباس', link: 'رابط', table: 'جدول', fence: 'كتلة كود', hr: 'فاصل أفقي' },
     en: { h1: 'Main heading', h2: 'Sub heading', bold: 'Bold', italic: 'Italic', code: 'Inline code', list: 'Bullet list', ordered: 'Numbered list', task: 'Task — click the box to complete', quote: 'Quote', link: 'Link', table: 'Table', fence: 'Code block', hr: 'Divider' }
   };
+  const extraSyntax = [
+    ['تدرّج العناوين','Heading levels','### الفصل\n#### الدرس\n##### الموضوع\n###### المثال','### Chapter\n#### Lesson\n##### Topic\n###### Example'],
+    ['شطب','Strikethrough','~~نص~~','~~text~~'],
+    ['تمييز','Highlight','==نص مهم==','==important=='],
+    ['لون النص','Text colour','[الكلمة]{#258d77}','[word]{#258d77}'],
+    ['لون الخلفية','Background','[مثال]{bg:#e6c887}','[example]{bg:#e6c887}'],
+    ['الاتجاه','Direction','[Ich warte.]{ltr} · [أنا أنتظر.]{rtl}'],
+    ['المعنى المخفي ثم Enter','Hidden meaning then Enter','warten==ينتظر','warten==to wait'],
+    ['قائمة متداخلة','Nested list','- درس\n  - مثال','- Lesson\n  - Example'],
+    ['زر الفأرة الأيمن على خلية لإدارة الجدول','Right-click a cell for table tools','| Verb | المعنى |\n| --- | --- |\n| warten | ينتظر |'],
+    ['محاذاة الأعمدة','Column alignment','| Links | Mitte | Rechts |\n| :--- | :---: | ---: |\n| A | B | C |'],
+    ['خط عمودي داخل خلية','Escaped pipe','A \\| B'],
+    ['تعريف','Definition','das Haus\n: المنزل','das Haus\n: house'],
+    ['اختصار','Abbreviation','*[B1]: Mittelstufe\n\nB1'],
+    ['حاشية','Footnote','مثال[^1]\n\n[^1]: ملاحظة','Example[^1]\n\n[^1]: A note'],
+    ['مرجع رابط','Reference link','[Deutsch][de]\n\n[de]: https://www.dw.com'],
+    ['صورة محلية في مجلد الواجهة','Local image in UI directory','![Quiet](icons/favicon-180.png)'],
+    ['رابط تلقائي','Autolink','<https://www.dw.com>'],
+    ['كتابة علوية وسفلية','Superscript and subscript','x^2^ · H~2~O'],
+    ['معادلة داخل النص','Inline math','$x^2 + y^2 = z^2$'],
+    ['معادلة مستقلة','Display math','$$\n\\frac{a}{b} + \\sqrt{x}\n$$'],
+    ['سطر جديد بمسافتين','Hard line break','Guten Tag!  \nمرحبًا!','Guten Tag!  \nHello!'],
+    ['رموز حرفية','Literal characters','\\*abc\\*'],
+    ['كود ملوّن','Highlighted code','```python\nprint("Hallo!")\n```'],
+    ['اقتباس متداخل','Nested quote','> Guten Tag\n> > Hallo!']
+  ];
+  extraSyntax.forEach(([ar,en,sample,english],i)=>{
+    const key='plus'+i;
+    MD_ITEMS.push({key,ar:sample,en:english||sample});
+    MD_DESCS.ar[key]=ar;MD_DESCS.en[key]=en;
+  });
   function renderMdGuide() {
     if (!mdGuideList) return;
     const lang = state.lang === 'en' ? 'en' : 'ar';
@@ -7060,7 +6837,7 @@ Reading is not consumption. It is closer to walking — you cover less ground, b
       row.className = 'md-guide__row';
       const box = document.createElement('div');
       box.className = 'md-guide__sample';
-      box.textContent = mdSample(item);
+      box.textContent = mdSample(item);box.dir='auto';
       const desc = document.createElement('div');
       desc.className = 'md-guide__desc';
       desc.textContent = descs[item.key] || item.key;
@@ -7111,8 +6888,9 @@ Reading is not consumption. It is closer to walking — you cover less ground, b
       ta.style.opacity = '0';
       document.body.appendChild(ta);
       ta.select();
-      document.execCommand('copy');
+      const ok=document.execCommand('copy');
       ta.remove();
+      if(!ok) throw Error('copy');
       toast(t('toast.copied'));
     } catch (e) { toast(t('toast.cannotOpen')); }
   }
@@ -7177,6 +6955,7 @@ Reading is not consumption. It is closer to walking — you cover less ground, b
         } else if (name === 'renderMode') {
           const doc = currentDoc();
           if (!doc) return;
+          pullEditorInto(doc);
           doc.renderMode = (value === 'markdown') ? 'markdown' : 'plain';
           state.modes[doc.id] = doc.renderMode;
           savePrefs();
@@ -7246,14 +7025,18 @@ Reading is not consumption. It is closer to walking — you cover less ground, b
         if (!Array.isArray(paths) || !paths.length) return;
         let n = 0;
         for (const p of paths) {
-          if (!isPdfName(String(p))) continue;
-          const id = 'p-' + hashPath(String(p));
-          const doc = state.docs.find((d) => d.id === id)
-            || state.docs.find((d) => d.kind === 'pdf' && d.title === baseName(String(p)));
-          if (doc) { doc.path = String(p); }
-          else {
-            state.docs.push({ id: id, title: baseName(String(p)), path: String(p), kind: 'pdf', size: 0, addedAt: Date.now(), savedAt: Date.now() });
+
+          const path = typeof p === 'string' ? p : p.path;
+          if (!path || !isPdfName(path)) continue;
+          untombstonePath(path);
+          const id = 'p-' + hashPath(path);
+          let doc = state.docs.find(d => d.path === path);
+          if (!doc) {
+            doc = {id, title:baseName(path), path, kind:'pdf', size:p.size || 0, addedAt:Date.now()};
+            state.docs.push(doc);
           }
+          doc.ephemeral = false;
+          Bridge.noteOpen(path);
           n++;
         }
         if (n) { toast(t('lib.importDone', { n: String(n) })); renderFileList(); setSideTab('library', false); }
@@ -7299,31 +7082,6 @@ Reading is not consumption. It is closer to walking — you cover less ground, b
   saveAsBtn.addEventListener('click', saveActiveAs);
 
   /* المحرر */
-  editorArea.addEventListener('input', () => {
-    updateEditorCount();
-    autoGrowEditor();
-    const doc = currentDoc();
-    if (doc) markDirty(doc, true);
-    /* الحفظ التلقائي المؤجل + كاش الطوارئ: يتبعان كل حرف بلا استثناء */
-    scheduleAutosave();
-    scheduleSnapshot();
-  });
-
-  /* المعاينة القابلة للتحرير: كل كتابة في الورقة تُزامَن إلى ماركداون المصدر
-     (مؤجلة ~600ms للحفاظ على مكان المؤشر)، واللصق نص عادي فقط */
-  paper.addEventListener('input', () => {
-    if (!wysiwygActive()) return;
-    const doc = currentDoc();
-    if (!doc) return;
-    if (wysiwygTimer) clearTimeout(wysiwygTimer);
-    wysiwygTimer = setTimeout(() => {
-      wysiwygTimer = null;
-      syncFromPaper(doc);
-      /* بعد مزامنة الورقة إلى المصدر: أجدّد الحفظ التلقائي والكاش */
-      scheduleAutosave();
-      scheduleSnapshot();
-    }, 600);
-  });
   paper.addEventListener('paste', (e) => {
     if (!wysiwygActive()) return;
     e.preventDefault();
@@ -7338,18 +7096,12 @@ Reading is not consumption. It is closer to walking — you cover less ground, b
     if (!cb || !paper.contains(cb)) return;
     e.preventDefault();
     e.stopPropagation();
+    if (applyTask(cb)) return;
+    if (!wysiwygActive()) return;
+    beforeEdit();
     cb.setAttribute('aria-checked', cb.getAttribute('aria-checked') === 'true' ? 'false' : 'true');
     const doc = currentDoc();
-    if (doc) syncFromPaper(doc);
-  });
-  editorArea.addEventListener('keydown', (e) => {
-    if (e.key === 'Tab') {
-      e.preventDefault();
-      const s = editorArea.selectionStart, epos = editorArea.selectionEnd;
-      editorArea.value = editorArea.value.slice(0, s) + '  ' + editorArea.value.slice(epos);
-      editorArea.selectionStart = editorArea.selectionEnd = s + 2;
-      autoGrowEditor();
-    }
+    if (doc) afterEdit('task');
   });
   window.addEventListener('resize', autoGrowEditor);
 
@@ -7405,6 +7157,127 @@ Reading is not consumption. It is closer to walking — you cover less ground, b
   });
   window.addEventListener('beforeunload', () => { flushEditorNow(); saveCurrentPosition(); PDF.closeIfActive && PDF.closeIfActive(true); });
   window.addEventListener('pagehide', () => { flushEditorNow(); saveCurrentPosition(); });
+
+  // Page-local vector strokes, in thousandths of page width/height.
+  // Stored separately from the source PDF, including when a page canvas is recycled.
+  const Ink = (() => {
+    let key='', strokes=[], redo=[], active=false, tool='pen', draft=null;
+    const bar=$('inkBar'), toggle=$('inkToggle');
+    const ns='http://www.w3.org/2000/svg';
+    const pageOf=el=>Number(el.closest('.pdf-page').dataset.page);
+    const all=()=>document.querySelectorAll('.ink-layer');
+    function path(svg,stroke) {
+      const el=document.createElementNS(ns,'polyline');
+      el.setAttribute('points',stroke.points.join(' '));
+      el.setAttribute('stroke',stroke.color);el.setAttribute('stroke-width',stroke.width);
+      el.setAttribute('stroke-linecap','round');el.setAttribute('stroke-linejoin','round');
+      el.setAttribute('fill','none');el.setAttribute('opacity',stroke.alpha);
+      svg.append(el);return el;
+    }
+    function draw(svg) {
+      const n=pageOf(svg);
+      svg.replaceChildren();
+      for(const s of strokes) if(s.n===n)path(svg,s);
+    }
+    function save() {
+      if (!quietSet(key,JSON.stringify(strokes))) toast(L('تعذّر حفظ الرسم. صدّر الصفحة كصورة.','Cannot save ink. Export the page as an image.'));
+      $('inkUndo').disabled=!strokes.length;$('inkRedo').disabled=!redo.length;
+    }
+    function end(e) {
+      if(!draft || (e && e.pointerId!==draft.id)) return;
+      const s=draft.stroke;
+      if(s.points.length===1)s.points.push([s.points[0][0]+0.2,s.points[0][1]]);
+      strokes.push(s);redo=[];draft=null;save();
+    }
+    function point(e) {
+      const r=draft.box;
+      return [Math.min(1000,Math.max(0,Math.round((e.clientX-r.left)*10000/r.width)/10)),
+        Math.min(1000,Math.max(0,Math.round((e.clientY-r.top)*10000/r.height)/10))];
+    }
+    function attach(wrap,n) {
+      if (wrap.querySelector('.ink-layer'))return;
+      const svg=document.createElementNS(ns,'svg');
+      svg.setAttribute('viewBox','0 0 1000 1000');svg.setAttribute('preserveAspectRatio','none');
+      svg.classList.add('ink-layer');wrap.append(svg);draw(svg);
+      svg.onpointerdown=e=>{
+        if (!active||draft||e.button!==0||!e.isPrimary)return;
+        e.preventDefault();svg.setPointerCapture(e.pointerId);
+        if (tool==='erase') {
+          const index=[...svg.children].indexOf(e.target);
+          if(index>=0) {
+            const stroke=strokes.filter(s=>s.n===n)[index];
+            if (stroke) {strokes.splice(strokes.indexOf(stroke),1);redo=[];save();draw(svg);}
+          }
+          return;
+        }
+        const stroke={n,color:$('inkColor').value,width:tool==='marker'?15:Number($('inkSize').value),alpha:tool==='marker'?.32:1,points:[]};
+        draft={stroke,id:e.pointerId,box:svg.getBoundingClientRect()};
+        stroke.points.push(point(e));draft.line=path(svg,stroke);
+      };
+      svg.onpointermove=e=>{
+        if (!draft||e.pointerId!==draft.id)return;
+        const p=point(e), prev=draft.stroke.points.at(-1);
+        if(Math.abs(p[0]-prev[0])+Math.abs(p[1]-prev[1])<.7)return;
+        draft.stroke.points.push(p);
+        const pt=svg.createSVGPoint();pt.x=p[0];pt.y=p[1];draft.line.points.appendItem(pt);
+      };
+      svg.onpointerup=svg.onpointercancel=svg.onlostpointercapture=end;
+    }
+    function visible(on) {
+      end(); active=on;bar.hidden=!on;toggle.classList.toggle('is-on',on);
+      bodyEl.classList.toggle('ink-active',on);
+      if (on) for (const [n,entry] of PDF._P.pages) if(entry.rendered)attach(entry.wrap,n);
+    }
+    function open(pdf) {
+      key='ink:'+(pdf.fingerprints?.[0] || docKey(currentDoc()));redo=[];strokes=[];
+      try {const s=JSON.parse(quietGet(key)||'[]');if(Array.isArray(s)) strokes=s.filter(x=>x && Array.isArray(x.points) && validColor(x.color));}catch(_){}
+      $('inkUndo').disabled=!strokes.length;$('inkRedo').disabled=true;
+      labelButton('inkToggle',L('الرسم على نسخة محلية','Draw locally'));
+      labelButton('inkColor',L('لون القلم','Pen colour'));labelButton('inkSize',L('السماكة','Thickness'));
+      for(const [id,ar,en] of [['inkPen','قلم','Pen'],['inkMark','تظليل','Marker'],['inkErase','ممحاة','Erase'],['inkUndo','تراجع','Undo'],['inkRedo','إعادة','Redo'],['inkDone','تم','Done']]) $(id).textContent=L(ar,en);
+      toggle.hidden=false;
+      bodyEl.dataset.pdfTone=quietGet('tone')||'original';
+    }
+    function step(forward) {
+      end();
+      const item=(forward?redo:strokes).pop();if(!item)return;
+      (forward?strokes:redo).push(item);save();all().forEach(draw);
+    }
+    function burn(canvas,n) {
+      const ctx=canvas.getContext('2d');ctx.save();
+      ctx.scale(canvas.width/1000,canvas.height/1000);ctx.lineJoin='round';ctx.lineCap='round';
+      for(const s of strokes) if(s.n===n) {
+        ctx.beginPath();ctx.strokeStyle=s.color;ctx.globalAlpha=s.alpha;ctx.lineWidth=s.width;
+        for(const [x,y] of s.points)ctx.lineTo(x,y);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+    toggle.onclick=()=>visible(!active);
+    $('inkDone').onclick=()=>visible(false);
+    $('inkUndo').onclick=()=>step(false);$('inkRedo').onclick=()=>step(true);
+    for(const [id,mode] of [['inkPen','pen'],['inkMark','marker'],['inkErase','erase']]) $(id).onclick=()=>{
+      tool=mode;
+      bar.querySelectorAll('[data-tool]').forEach(b=>b.classList.toggle('is-on',b.id===id));
+    };
+    document.addEventListener('keydown',e=>{
+      if(!active)return;
+      if (e.key==='Escape') {e.preventDefault();visible(false);}
+      if ((e.ctrlKey||e.metaKey) && ['z','y'].includes(e.key.toLowerCase())) {
+        e.preventDefault();step(e.shiftKey||e.key.toLowerCase()==='y');
+      }
+    });
+    $('pdfTone').onclick=()=>{
+      const box=panel(L('خلفية صفحات الكتاب','Page colours'),true);
+      for(const [key,ar,en] of [['original','الأصلية','Original'],['warm','دافئة','Warm'],['night','ليلية','Night']]) {
+        box.append(action(L(ar,en),()=>{bodyEl.dataset.pdfTone=key;quietSet('tone',key);box.close();}));
+      }
+      box.showModal();
+    };
+    return {open,close(){visible(false);toggle.hidden=true;strokes=[];redo=[];},end,burn,
+      page(wrap,n){if(active||strokes.some(s=>s.n===n))attach(wrap,n);}};
+  })();
+
 
 
   /* =====================================================
@@ -7516,7 +7389,9 @@ Reading is not consumption. It is closer to walking — you cover less ground, b
 
     /* ---------- بناء الصفحات ---------- */
     function buildPlaceholders() {
+      Ink.end();
       cancelAllRenders();
+      if (P.curObserver) P.curObserver.disconnect();
       pdfPagesEl.replaceChildren();
       P.pages.clear();
       for (let n = 1; n <= P.pageCount; n++) {
@@ -7556,27 +7431,40 @@ Reading is not consumption. It is closer to walking — you cover less ground, b
       P.pageObserver = new IntersectionObserver((entries) => {
         for (const en of entries) {
           const n = parseInt(en.target.getAttribute('data-page'), 10);
-          if (en.isIntersecting) {
-            renderPage(n);
+          const entry=P.pages.get(n);
+          if (!entry || en.target!==entry.wrap) continue;
+          entry.near=en.isIntersecting;
+          if (entry.near) renderPage(n);
+          else {
+            if(entry.task && entry.rendering) {entry.retry=true;entry.task.cancel();}
+            releasePage(entry);
           }
         }
       }, { rootMargin: '700px 0px' });
 
-      const curObserver = new IntersectionObserver((entries) => {
-        for (const en of entries) {
-          if (en.isIntersecting && en.intersectionRatio >= 0.4) {
-            const n = parseInt(en.target.getAttribute('data-page'), 10);
-            if (n && n !== P.currentPage) setCurrentPage(n, false);
-          }
-        }
-      }, { threshold: [0.4] });
-
-      P.pages.forEach((entry, n) => {
-        P.pageObserver.observe(entry.wrap);
-        curObserver.observe(entry.wrap);
-      });
-      P.curObserver = curObserver;
+      P.pages.forEach(entry=>P.pageObserver.observe(entry.wrap));
     }
+    function releasePage(entry) {
+      if(entry.tlTask?.cancel) entry.tlTask.cancel();
+      entry.canvas.width=entry.canvas.height=0;
+      entry.textLayer.replaceChildren();entry.overlay.replaceChildren();
+      entry.rendered=false;
+    }
+    let scrollFrame;
+    window.addEventListener('scroll',()=>{
+      if (!P.active || scrollFrame) return;
+      scrollFrame=requestAnimationFrame(()=>{
+        scrollFrame=0;
+        if(!P.active||!P.pages.size)return;
+        let lo=1, hi=P.pageCount;
+        while(lo<hi) {
+          const mid=(lo+hi)>>1;
+          if(P.pages.get(mid).wrap.getBoundingClientRect().bottom<innerHeight*0.42)lo=mid+1;
+          else hi=mid;
+        }
+        if(lo!==P.currentPage && document.activeElement!==pdfPageInput)setCurrentPage(lo,false);
+      });
+    },{passive:true});
 
     function cancelAllRenders() {
       P.renderTasks.forEach((task) => {
@@ -7591,9 +7479,10 @@ Reading is not consumption. It is closer to walking — you cover less ground, b
       entry.rendering = true;
       try {
         const page = await P.pdf.getPage(n);
+        if (P.pages.get(n)!==entry || entry.near===false) return;
         const scale = currentScale();
         const viewport = page.getViewport({ scale });
-        const dpr = Math.min(2, window.devicePixelRatio || 1);
+        const dpr = Math.min(2, window.devicePixelRatio || 1, Math.sqrt(9000000/(viewport.width*viewport.height)), 8192/Math.max(viewport.width,viewport.height));
 
         entry.wrap.style.width = Math.round(viewport.width) + 'px';
         entry.wrap.style.height = Math.round(viewport.height) + 'px';
@@ -7623,10 +7512,12 @@ Reading is not consumption. It is closer to walking — you cover less ground, b
         const task = page.render(renderCtx);
         entry.task = task;
         P.renderTasks.add(task);
-        await task.promise;
-        P.renderTasks.delete(task);
+        try {await task.promise;} finally {P.renderTasks.delete(task); entry.task=null;}
+        if (P.pages.get(n)!==entry || entry.near===false) return;
         /* نسخ النتيجة إلى الكانفس المعروض */
         canvas.getContext('2d').drawImage(off, 0, 0);
+        off.width=off.height=0;
+        Ink.page(entry.wrap,n);
         entry.rendered = true;
         entry.renderedScale = scale;
 
@@ -7639,6 +7530,8 @@ Reading is not consumption. It is closer to walking — you cover less ground, b
         }
       } finally {
         entry.rendering = false;
+        if(entry.near===false)releasePage(entry);
+        else if(entry.retry && P.pages.get(n)===entry) {entry.retry=false;renderPage(n);}
       }
     }
 
@@ -7649,6 +7542,7 @@ Reading is not consumption. It is closer to walking — you cover less ground, b
         if (entry.tlTask && entry.tlTask.cancel) { try { entry.tlTask.cancel(); } catch (e) {} }
         entry.textLayer.replaceChildren();
         const content = await page.getTextContent();
+        if (P.pages.get(n)!==entry || entry.near===false)return;
         cachePageText(n, content);
         let task;
         if (typeof P.lib.TextLayer === 'function') {
@@ -7720,12 +7614,15 @@ Reading is not consumption. It is closer to walking — you cover less ground, b
     }
 
     function renderAllOverlays() {
-      P.pages.forEach((_e, n) => renderPageOverlays(n));
+      P.pages.forEach((entry,n)=>{if(entry.rendered)renderPageOverlays(n);});
     }
 
     /* ---------- البحث داخل PDF ---------- */
+    let searchNo=0;
     async function search(query) {
+      const call=++searchNo, source=P.pdf;
       P.searchQuery = query;
+      P.searching=false;
       P.searchMatches = [];
       P.searchCurrent = -1;
       if (!query) { renderAllOverlays(); updateSearchUIExternal(); return; }
@@ -7733,11 +7630,16 @@ Reading is not consumption. It is closer to walking — you cover less ground, b
       P.searching = true;
       try {
         const q = buildNorm(query).norm;
+        if(!q){renderAllOverlays();updateSearchUIExternal();return;}
         for (let n = 1; n <= P.pageCount && P.searchQuery === query; n++) {
+          if (source!==P.pdf || call!==searchNo || P.searchMatches.length>=600) break;
+          if (n%12===0) await new Promise(resolve=>setTimeout(resolve,0));
+          if (source!==P.pdf || call!==searchNo) return;
           let pageText = P.textCache.get(n);
           if (!pageText) {
             const page = await P.pdf.getPage(n);
             const content = await page.getTextContent();
+            if(source!==P.pdf||call!==searchNo)return;
             cachePageText(n, content);
             pageText = P.textCache.get(n);
           }
@@ -7755,14 +7657,15 @@ Reading is not consumption. It is closer to walking — you cover less ground, b
             from = idx + Math.max(1, q.length);
           }
         }
+        if (source!==P.pdf || call!==searchNo)return;
         await computeSearchRects();
-        if (P.searchQuery === query) {
+        if (source===P.pdf && call===searchNo && P.searchQuery === query) {
           if (P.searchMatches.length) focusSearchHit(0);
           else { toast(t('toast.searchNoResults')); updateSearchUIExternal(); }
           renderAllOverlays();
         }
       } finally {
-        P.searching = false;
+        if(call===searchNo) P.searching = false;
       }
     }
 
@@ -7851,6 +7754,7 @@ Reading is not consumption. It is closer to walking — you cover less ground, b
       focusSearchHit((P.searchCurrent - 1 + P.searchMatches.length) % P.searchMatches.length);
     }
     function clearSearchUI() {
+      searchNo++;P.searching=false;
       P.searchQuery = '';
       P.searchMatches = [];
       P.searchCurrent = -1;
@@ -7902,14 +7806,23 @@ Reading is not consumption. It is closer to walking — you cover less ground, b
     function rebuildForScale() {
       updateZoomUI();
       if (!P.active) return;
+      if (!P.pdf || !P.pages.size) return;
       const keep = P.currentPage;
+      const prior=P.pages.get(keep)?.wrap.getBoundingClientRect();
+      const pct=prior?(innerHeight/2-prior.top)/prior.height:0;
+      const old=P.pdf;
       buildPlaceholders();
       renderAllOverlays();
       updateZoomUI();
       if (P.searchQuery && P.searchMatches.length) {
         computeSearchRects().then(() => renderAllOverlays());
       }
-      requestAnimationFrame(() => gotoPage(keep));
+      requestAnimationFrame(() => {
+        if (old!==P.pdf)return;
+        const r=P.pages.get(keep)?.wrap.getBoundingClientRect();
+        if (r)window.scrollBy(0,r.top+r.height*pct-innerHeight/2);
+        renderPage(keep);
+      });
     }
 
     /* ---------- المصغرات ---------- */
@@ -7984,9 +7897,11 @@ Reading is not consumption. It is closer to walking — you cover less ground, b
     }
 
     /* ---------- فتح وإغلاق ---------- */
+    let openSeq=0;
     async function open(doc) {
       if (P.active && P.doc && P.doc.id === doc.id) return;
       closeIfActive(true);
+      const call=++openSeq;
       P.active = true;
       P.doc = doc;
       bodyEl.setAttribute('data-mode', 'pdf');
@@ -8007,8 +7922,10 @@ Reading is not consumption. It is closer to walking — you cover less ground, b
 
       try {
         const lib = await ensureLib();
+        if (call!==openSeq)return;
         P.lib = lib;
         const bytes = await getDocBytes(doc);
+        if (call!==openSeq)return;
         const task = lib.getDocument({
           data: new Uint8Array(bytes).slice(),
           cMapUrl: new URL('vendor/pdf3/cmaps/', document.baseURI).href,
@@ -8017,13 +7934,19 @@ Reading is not consumption. It is closer to walking — you cover less ground, b
           isEvalSupported: false
         });
         const pdfDoc = await task.promise;
+        if(call!==openSeq){pdfDoc.destroy();return;}
         P.pdf = pdfDoc;
+        Ink.open(pdfDoc);$('pdfTone').hidden=false;
+        labelButton('pdfTone',L('لون الصفحة','Page colour'));
         P.pageCount = pdfDoc.numPages;
 
         const page1 = await pdfDoc.getPage(1);
+        if(call!==openSeq)return;
         const vp1 = page1.getViewport({ scale: 1 });
         P.pageDims = { w: vp1.width, h: vp1.height };
-        cachePageText(1, await page1.getTextContent());
+        const text1=await page1.getTextContent();
+        if(call!==openSeq)return;
+        cachePageText(1,text1);
 
         P.searchQuery = '';
         P.searchMatches = [];
@@ -8045,6 +7968,7 @@ Reading is not consumption. It is closer to walking — you cover less ground, b
         setCurrentPage(startPage, false);
         pdfLoading.hidden = true;
         requestAnimationFrame(() => {
+          if(call!==openSeq)return;
           gotoPage(startPage);
           if (savedPct > 0) {
             /* استعادة الموضع الدقيق (نسبة كامل المستند) بعد نزول الصفحة في مكانها —
@@ -8062,12 +7986,14 @@ Reading is not consumption. It is closer to walking — you cover less ground, b
         renderRecentsUI();
         /* صورة الغلاف المصغرة للمكتبة */
         makeThumb(1).then((url) => {
-          if (url && P.doc) recordThumb(P.doc.id, { cover: url, lastPage: P.currentPage, pages: P.pageCount });
+          if (call===openSeq && url && P.doc) recordThumb(P.doc.id, { cover: url, lastPage: P.currentPage, pages: P.pageCount });
         });
         if (state.desktop && doc.path) Bridge.noteOpen(doc.path);
         toast(t('toast.pdfOpened'));
         if (bodyEl.classList.contains('thumbs-open')) buildThumbs();
       } catch (err) {
+        if(call!==openSeq)return;
+        Ink.close(); $('pdfTone').hidden=true;
         pdfLoading.hidden = true;
         const errStr = String((err && err.message) || err);
         pdfPagesEl.innerHTML = '<div class="pdf-error">' + escapeHtml(t('toast.pdfFail', { e: errStr })) + '</div>';
@@ -8083,8 +8009,11 @@ Reading is not consumption. It is closer to walking — you cover less ground, b
 
     function closeIfActive(silent) {
       if (!P.active) return;
+      openSeq++;searchNo++;
+      Ink.close();$('pdfTone').hidden=true;
       savePosition();
       flushLastThumb();
+      if(P.doc?.path && !FS.virtual) delete P.doc.bytes;
       cancelAllRenders();
       if (P.pageObserver) { P.pageObserver.disconnect(); P.pageObserver = null; }
       if (P.curObserver) { P.curObserver.disconnect(); P.curObserver = null; }
@@ -8135,6 +8064,7 @@ Reading is not consumption. It is closer to walking — you cover less ground, b
       off.height = Math.round(vp.height);
       const task = page.render({ canvasContext: off.getContext('2d', { alpha: false }), viewport: vp });
       await task.promise;
+      if(scale===2)Ink.burn(off,n);
       return off;
     }
 
@@ -8163,8 +8093,9 @@ Reading is not consumption. It is closer to walking — you cover less ground, b
       lastThumbTimer = setTimeout(async () => {
         lastThumbTimer = null;
         if (!P.active || !P.doc) return;
+        const prior=P.doc;
         const url = await makeThumb(P.currentPage);
-        if (url) recordThumb(P.doc.id, { last: url, lastPage: P.currentPage, pages: P.pageCount });
+        if (url && P.doc===prior) recordThumb(P.doc.id, { last: url, lastPage: P.currentPage, pages: P.pageCount });
       }, 3000);
     }
 
@@ -8411,6 +8342,1071 @@ Reading is not consumption. It is closer to walking — you cover less ground, b
   })();
 
 
+  // A document owns its save queue, recovery record and committed baseline.
+  const L = (ar,en) => state.lang === 'en' ? en : ar;
+  const normalLF = s => (s || '').replace(/\r\n?/g,'\n');
+  const editorText = d => d.crlf ? editorArea.value.replace(/\n/g,'\r\n') : editorArea.value;
+  const freshId = prefix => prefix + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2);
+  const storageError = () => L('تعذّر الحفظ المحلي. احفظ نسخة في ملف.','Local storage failed. Save a copy to disk.');
+  function quietGet(k) { try {return localStorage.getItem('quiet-reader:'+k);} catch (_) {return null;} }
+  function quietSet(k,v) { try {localStorage.setItem('quiet-reader:'+k,v);return true;} catch (_) {return false;} }
+  function docKey(d) {return !FS.virtual && d.path ? 'path:'+d.path : 'id:'+d.id;}
+  function prepareDoc(d) {
+    if (d.baseline === undefined) d.baseline = d.body || '';
+    d.crlf = /\r\n/.test(d.body);
+    quietSet('last',d.id);
+  }
+  function validLeaf(s) {return !!s && !/[\\/\x00-\x1f]/.test(s) && !/^\.+$/.test(s);}
+  function uniqueVirtualName(dir,name) {
+    FS.load();
+    let result = name, n = 2;
+    const i = name.lastIndexOf('.');
+    while (FS.files[treeJoin(dir,result)] || FS.dirs.includes(treeJoin(dir,result))) {
+      result = (i>0?name.slice(0,i):name)+' ('+ n++ +')'+(i>0?name.slice(i):'');
+    }
+    return result;
+  }
+  function makeCopy(d,name,dir) {
+    const copy = {id:freshId('doc-new-'),kind:'text',title:uniqueVirtualName(dir,name),targetDir:dir,
+      path:'',md:isMarkdownName(name),ext:d.ext,body:d.body,baseline:'',addedAt:Date.now()};
+    state.docs.push(copy);
+    markDirty(copy,true);
+    return copy;
+  }
+  function snapshotNow(d = currentDoc()) {
+    if (!d || d.removed || !state.dirty[d.id] || d.kind !== 'text') return;
+    if (d === currentDoc()) pullEditorInto(d);
+    const ok = d.body.length <= SNAP_MAX_CHARS && quietSet('autosnap:'+docKey(d),JSON.stringify({
+      path:d.path || '',id:d.id,title:d.title,body:d.body,ext:d.ext,ts:Date.now(),targetDir:d.targetDir,
+      base:hashPath(d.baseline),baseSize:(d.baseline||'').length
+    }));
+    if (!ok && !d.snapWarning) { d.snapWarning = true; toast(L('نسخة الطوارئ غير متاحة. احفظ الملف الآن.','Recovery unavailable. Save now.')); }
+  }
+  function clearSnapshotIf(d) {
+    try {localStorage.removeItem(SNAP_KEY+':'+docKey(d));} catch (_) {}
+  }
+  async function restoreSnapshot() {
+    let keys;
+    try { keys = Object.keys(localStorage).filter(k => k === SNAP_KEY || k.startsWith(SNAP_KEY+':')); } catch (_) {return;}
+    for (const key of keys) {
+      let s;
+      try {s = JSON.parse(localStorage.getItem(key));} catch (_) {continue;}
+      if (!s || typeof s.body !== 'string') continue;
+      let d = state.docs.find(x => x.kind === 'text' && (s.path && !FS.virtual ? s.path === x.path : s.id === x.id));
+      if (d && (state.dirty[d.id] || d.writing)) continue;
+      if (d && d.body === s.body) {localStorage.removeItem(key); continue;}
+      if (!d || s.base !== hashPath(d.body) || s.baseSize !== d.body.length) {
+        // Never overwrite a file which changed outside Quiet while it was closed.
+        const title = L('استعادة - ','Recovered - ')+(s.title || 'Note.md');
+        d = {id:freshId('recovery-'),kind:'text',path:'',title:FS.virtual?uniqueVirtualName('',title):title,
+          md:isMarkdownName(title),body:'',baseline:'',ext:s.ext || '.md'};
+        state.docs.push(d);
+      }
+      d.baseline = d.body;
+      d.body = s.body;
+      markDirty(d,true);
+      snapshotNow(d);
+      if (key !== SNAP_KEY+':'+docKey(d) && quietGet('autosnap:'+docKey(d))) localStorage.removeItem(key);
+      if (FS.virtual) vfsRegisterDoc(d);
+      if (d === currentDoc()) renderDoc();
+      else if (!d.path && !FS.virtual) openDoc(d.id);
+      if (FS.virtual) await saveTextDoc(d,{auto:true});
+      toast(t('toast.restored'));
+    }
+  }
+
+  // Local snapshots survive a restart and are separate from the undo stack.
+  let archiveDb;
+  function versions(d,previous) {
+    const key = docKey(d);
+    if (!archiveDb) archiveDb = new Promise((resolve,reject) => {
+      const req = indexedDB.open('quiet-reader-history',1);
+      req.onupgradeneeded = () => req.result.createObjectStore('versions');
+      req.onerror = () => reject(req.error);
+      req.onsuccess = () => resolve(req.result);
+    });
+    return archiveDb.then(db => new Promise((resolve,reject) => {
+      const tx = db.transaction('versions',previous === undefined?'readonly':'readwrite');
+      const store = tx.objectStore('versions');
+      const get = store.get(key);
+      let list = [];
+      get.onsuccess = () => {
+        list = get.result || [];
+        if (previous !== undefined && list[0]?.body !== previous) {
+          list.unshift({body:previous,ts:Date.now()});
+          list = list.slice(0,12);
+          store.put(list,key);
+        }
+      };
+      tx.oncomplete = () => resolve(list);
+      tx.onabort = () => reject(tx.error);
+    }));
+  }
+  async function saveTextDoc(d, opts = {}) {
+    if (!d || d.kind !== 'text' || d.removed) return false;
+    const auto = !!opts.auto;
+    if (!FS.virtual && !d.path && !opts.target) {
+      snapshotNow(d);
+      if (!auto) return saveTextDocAs(d);
+      return false;
+    }
+    const job = async () => {
+      if (d.removed || (auto && !state.dirty[d.id])) return true;
+      if (auto && d===currentDoc() && !$('qCue').hidden) return false;
+      if (d === currentDoc()) pullEditorInto(d);
+      const body = d.body, rev = d.rev, prior = d.baseline, ts = Date.now();
+      const path = opts.target || d.path;
+      const handle = opts.handle || d.fileHandle;
+      const conflict = L('تغيّر الملف خارجيًا. احفظ باسم مختلف لحماية النسختين.','File changed outside Quiet. Save As to keep both copies.');
+      d.writing = true; d.failure = ''; refreshControls();
+      try {
+        if (state.dirty[d.id]) snapshotNow(d);
+        if (prior && prior !== body && prior.length <= HUGE_FILE) {
+          try { await versions(d,prior); }
+          catch (_) {if (!d.noVersions) toast(L('سجل النسخ غير متاح','Version history unavailable')); d.noVersions=true;}
+        }
+        if (!FS.virtual) {
+          const clone = opts.target && path !== d.path;
+          if (clone && state.docs.some(x=>x!==d && x.path===path)) throw Error(L('المسار مفتوح بالفعل. اختر اسمًا جديدًا.','This path is already open. Choose a new name.'));
+          const ok = clone ? await Bridge.writeFile(path,body) : await Bridge.writeChecked(path,body,prior);
+          if (!ok) {
+            const why = await Bridge.lastError();
+            throw Error(why === 'QR_CONFLICT'?conflict:why === 'QR_ENCODING'?L('استخدم حفظ باسم بتنسيق UTF-8','Save As a UTF-8 copy'):why || path);
+          }
+        } else {
+          if (handle) {
+            const original = await handle.getFile();
+            if ((!opts.handle || (d.fileHandle && await handle.isSameEntry(d.fileHandle))) && await original.text() !== prior) throw Error(conflict);
+            const w = await handle.createWritable();
+            const bom = new Uint8Array(await original.slice(0,3).arrayBuffer());
+            const data = bom[0]===239 && bom[1]===187 && bom[2]===191 ? '\uFEFF'+body : body;
+            try {await w.write(data); await w.close();} catch (err) {try {await w.abort();} catch (_) {} throw err;}
+          }
+          const result = await bsStoreDoc({...d,body,savedAt:ts},prior);
+          if (result !== true) throw Error(result === 'conflict'?conflict:storageError());
+        }
+        d.savedAt = ts; d.baseline = body;
+        if (opts.target || opts.handle) {
+          clearSnapshotIf(d);
+          if (opts.handle) d.fileHandle = handle;
+          else { d.path=path; d.title=baseName(path); d.targetDir=treeParent(path); Bridge.noteOpen(path); }
+          if (currentDoc()===d) docTitleText.textContent = d.title;
+          renderFolderTree();
+        }
+        if (d.rev === rev && body === d.body && !d.paperPending) {
+          markDirty(d,false); clearSnapshotIf(d);
+        } else {snapshotNow(d); if (currentDoc() === d) scheduleAutosave();}
+        if (FS.virtual && !pathOfDoc(d)) vfsRegisterDoc(d);
+        if (!auto) {
+          pushRecentName(d); renderRecentsUI();
+          toast(FS.virtual && !handle ? L('حُفظ في المتصفح. استخدم «حفظ باسم» لنسخة على القرص.','Saved in browser. Use Save As for a disk copy.'):t('toast.saved'));
+        }
+        return true;
+      } catch (e) {
+        d.failure = e.message || storageError();
+        markDirty(d,true); snapshotNow(d);
+        toast(t('toast.saveFail',{e:d.failure}));
+        return false;
+      } finally {d.writing=false; refreshControls();}
+    };
+    d.queue = (d.queue || Promise.resolve()).then(job,job);
+    return d.queue;
+  }
+  async function saveTextDocAs(d) {
+    const ext = d.ext || (isMarkdownName(d.title)?'.md':'.txt');
+    const suggested = suggestFileName(d,ext);
+    if (FS.virtual) {
+      if (window.showSaveFilePicker) {
+        try {
+          const handle = await window.showSaveFilePicker({suggestedName:suggested});
+          return saveTextDoc(d,{handle});
+        } catch (e) {if (e.name==='AbortError') return;}
+      }
+      return saveBrowserDownload(d);
+    }
+    const path = await Bridge.saveDialog(joinDir(d.targetDir || state.saveDir || '',suggested),ext);
+    if (path) return saveTextDoc(d,{target:path});
+  }
+  function saveBrowserDownload(d) {
+    if (!d || d.kind!=='text') return;
+    pullEditorInto(d);
+    downloadBlob(suggestFileName(d,d.ext || (d.md?'.md':'.txt')),new Blob([d.body],{type:'text/plain;charset=utf-8'}));
+    toast(t('toast.savedDownload'));
+  }
+  function autoSaveActive() {
+    const d = currentDoc();
+    if (!d || d.kind!=='text') return;
+    pullEditorInto(d);
+    if (state.dirty[d.id]) return saveTextDoc(d,{auto:true});
+  }
+  function flushEditorNow() {
+    const d = currentDoc();
+    if (!d || d.kind!=='text') return;
+    clearAutoTimers(); pullEditorInto(d);
+    if (state.dirty[d.id]) {snapshotNow(d); saveTextDoc(d,{auto:true});}
+  }
+  async function settlePaths(ids) {
+    for (const d of state.docs.filter(d=>ids.includes(d.id) && d.kind==='text')) {
+      if (d === currentDoc()) pullEditorInto(d);
+      if (d.queue) await d.queue;
+      if (state.dirty[d.id] && !await saveTextDoc(d,{auto:true})) return false;
+      if (state.dirty[d.id]) return false;
+    }
+    return true;
+  }
+  async function moveOpenDocs(oldPath,newPath,ids) {
+    const moved = p => p === oldPath || p?.startsWith(oldPath+'/') || p?.startsWith(oldPath+'\\') ? newPath+p.slice(oldPath.length):p;
+    for (const p of [...openTreeDirs]) if (moved(p)!==p) {openTreeDirs.delete(p);openTreeDirs.add(moved(p));}
+    treeSelectedPath=moved(treeSelectedPath);
+    persistTreeState();
+    for (const d of state.docs.filter(d=>ids.includes(d.id))) {
+      const next = FS.virtual ? pathOfDoc(d) : moved(d.path);
+      if (!next) continue;
+      d.title=baseName(next); d.targetDir=treeParent(next);
+      if(d.kind==='text'){ d.md=isMarkdownName(d.title); d.ext=d.md?'.md':'.txt'; }
+      if (!FS.virtual) {d.path=next; Bridge.noteOpen(next);}
+      else if (!await bsStoreDoc(d)) toast(storageError());
+      if (d===currentDoc()) {docTitleText.textContent = d.title; document.title=d.title+' — Quiet';}
+    }
+  }
+
+
+
+  // Map unchanged top-level blocks to their exact Markdown, including gaps and line breaks.
+  let sourceBlocks = new WeakMap(), ending = '';
+  function preparePaper(d) {
+    d.taskSource=d.body;
+    sourceBlocks = new WeakMap();
+    ending = '';
+    if (currentMode(d)==='markdown') {
+      const lines = normalLF(d.body).split('\n');
+      let end = 0;
+      Array.from(paper.children).forEach((el,i) => {
+        const span = lastBlocks[i];
+        if (!span) return;
+        const [from,to] = span;
+        const raw = lines.slice(from,to).join('\n');
+        const gap = lines.slice(end,from).join('\n') + '\n'.repeat((from>end?1:0)+(i?1:0));
+        sourceBlocks.set(el,{raw,gap,canonical:serializePaperBlock(el).join('\n')});
+        end = to;
+      });
+      ending = end && lines.length>end ? '\n'+lines.slice(end).join('\n') : '';
+    }
+    d.paperPending = false;
+    paper.querySelectorAll('pre').forEach(pre=>{
+      const btn=action(L('نسخ','Copy'),()=>copyText(pre.querySelector('code')?.textContent || ''),'q-code-copy');
+      btn.contentEditable='false';btn.onmousedown=e=>e.preventDefault();
+      pre.prepend(btn);
+    });
+    paintWords();
+  }
+  function readPaper(d) {
+    if (paper.querySelector(':scope > .md-plain') || currentMode(d)==='plain') {
+      const plain = paper.children.length===1 && paper.firstElementChild?.classList.contains('md-plain') ? paper.firstElementChild : paper;
+      const s = plain.innerText.replace(/\u00a0/g,' ');
+      return d.crlf?normalLF(s).replace(/\n/g,'\r\n'):s;
+    }
+    const parts = [];
+    for (const el of paper.childNodes) {
+      if (el.nodeType===3) {
+        if (el.nodeValue.trim()) parts.push((parts.length?'\n\n':'')+el.nodeValue);
+        continue;
+      }
+      if (el.nodeType!==1 || el.tagName==='BR') continue;
+      const ref = sourceBlocks.get(el);
+      const current = serializePaperBlock(el).join('\n');
+      const raw = ref && ref.canonical===current ? ref.raw : current;
+      const gap = parts.length ? (ref?.gap || '\n\n') : (ref && el===paper.firstElementChild && lastBlocks[0]?.[0] ? ref.gap:'');
+      parts.push(gap+raw);
+    }
+    const s = parts.join('')+(parts.length?ending:'');
+    return d.crlf?s.replace(/\n/g,'\r\n'):s;
+  }
+
+  const histories = new WeakMap();
+  function historyFor(d) {
+    if (!histories.has(d)) histories.set(d,{undo:[],redo:[],size:0});
+    return histories.get(d);
+  }
+  function cursor() {
+    if (state.editing) return [editorArea.selectionStart,editorArea.selectionEnd];
+    const s = getSelection();
+    if (!s.rangeCount || !paper.contains(s.anchorNode)) return [0,0];
+    const r = s.getRangeAt(0).cloneRange();
+    const length = r.toString().length;
+    r.setStart(paper,0);
+    const end = r.toString().length;
+    return [end-length,end];
+  }
+  function setCursor(pair,focus=true) {
+    if (state.editing) {
+      if (focus) editorArea.focus({preventScroll:true});
+      editorArea.setSelectionRange(pair[0],pair[1]);
+      return;
+    }
+    if (focus) paper.focus({preventScroll:true});
+    const w = document.createTreeWalker(paper,NodeFilter.SHOW_TEXT);
+    let at = 0, node, first, last;
+    while ((node=w.nextNode())) {
+      const next = at+node.length;
+      if (!first && pair[0]<=next) first=[node,pair[0]-at];
+      if (pair[1]<=next) {last=[node,pair[1]-at];break;}
+      at=next;
+    }
+    if (first && last) getSelection().setBaseAndExtent(...first,...last);
+  }
+  function beforeEdit() {
+    const d = currentDoc();
+    if (!d || d.kind!=='text') return;
+    d.before = {body:d.body,source:state.editing,range:cursor()};
+  }
+  function remember(d,kind) {
+    const before=d.before;
+    d.before=null;
+    if (!before || d.body===before.body) return;
+    const h=historyFor(d), prev=h.undo.at(-1), now=Date.now();
+    const group = /^(insertText|deleteContentBackward|deleteContentForward|insertCompositionText)$/.test(kind)
+      && prev && prev.kind===kind && now-prev.time<750 && before.source===prev.source
+      && prev.afterPos===before.range[0] && before.range[0]===before.range[1];
+    if (group) {
+      prev.time=now; prev.afterPos=cursor()[1];
+    } else {
+      h.undo.push({...before,kind,time:now,afterPos:cursor()[1]});
+      h.size+=before.body.length;
+      while ((h.undo.length>120 || h.size>5000000) && h.undo.length>1) h.size-=h.undo.shift().body.length;
+    }
+    h.redo.length=0;
+  }
+  function changed(d) {
+    d.rev=(d.rev||0)+1; d.failure='';
+    markDirty(d,d.body!==d.baseline || !!d.writing);
+    if (!state.dirty[d.id]) clearSnapshotIf(d);
+    else { scheduleSnapshot(); scheduleAutosave(); }
+    refreshControls();
+  }
+  function afterEdit(kind) {
+    const d=currentDoc();
+    if (!d || d.kind!=='text') return;
+    if (state.editing) {
+      d.body=editorText(d);
+      updateEditorCount(); autoGrowEditor();
+    } else {
+      if (!wysiwygActive()) return;
+      d.paperPending=true; syncFromPaper(d);
+    }
+    remember(d,kind); changed(d);
+    if (kind!=='gloss') watchShortcut();
+  }
+  function replaceSource(start,end,text,selection,kind='format') {
+    beforeEdit();
+    editorArea.setRangeText(text,start,end,'end');
+    if (selection) editorArea.setSelectionRange(...selection);
+    afterEdit(kind);
+  }
+  function restoreEdit(d,entry) {
+    d.body=entry.body; d.paperPending=false;
+    const y=window.scrollY;
+    if (entry.source) enterEditor(d);
+    else renderDoc();
+    setCursor(entry.range);
+    window.scrollTo(0,y);
+    changed(d);
+  }
+  function travel(redo) {
+    const d=currentDoc();
+    if (!d || d.kind!=='text') return;
+    const h=historyFor(d), from=redo?h.redo:h.undo, to=redo?h.undo:h.redo;
+    const entry=from.pop();
+    if (!entry) return;
+    to.push({body:d.body,range:cursor(),source:state.editing,kind:'history'});
+    h.size+=redo?d.body.length:-entry.body.length;
+    if (h.undo.length) h.undo.at(-1).time=0;
+    hideShortcut();
+    restoreEdit(d,entry);
+  }
+  function refreshControls() {
+    const d=currentDoc();
+    if (!d || d.kind!=='text') return;
+    const h=historyFor(d);
+    $('qUndo').disabled=!h.undo.length;
+    $('qRedo').disabled=!h.redo.length;
+    const label=$('qSaved');
+    label.textContent=d.failure?L('تعذّر الحفظ','Save failed'):d.writing?L('جارٍ الحفظ…','Saving…'):
+      state.dirty[d.id]?L('غير محفوظ','Unsaved'):FS.virtual&&!d.fileHandle?L('محفوظ محليًا','Stored locally'):L('محفوظ','Saved');
+    label.title=d.failure || L('سجل النسخ','Version history');
+    label.classList.toggle('has-error',!!d.failure);
+  }
+  function iconButton(id,paths) {
+    $(id).innerHTML='<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="'+paths+'"/></svg>';
+  }
+  function labelButton(id,label) {
+    const b=$(id); b.title=label;b.setAttribute('aria-label',label);
+  }
+  function refreshLabels() {
+    labelButton('qCopy',L('نسخ الملف كاملًا بصيغته الأصلية','Copy entire source')+' · Ctrl+Shift+C');
+    labelButton('qUndo',L('تراجع','Undo')+' · Ctrl+Z');
+    labelButton('qRedo',L('إعادة','Redo')+' · Ctrl+Shift+Z');
+    labelButton('qFormat',L('تنسيق ماركداون','Markdown formatting'));
+    labelButton('qWords',L('معاني الكلمات','Vocabulary')+' · Ctrl+Shift+L');
+    labelButton('qVersions',L('سجل النسخ','Version history'));
+    labelButton('qRoot',L('مجلد جديد','New folder'));
+    labelButton('qCollapse',L('طيّ الكل','Collapse all'));
+    labelButton('qSort',L('ترتيب الملفات','Sort files'));
+    labelButton('qLocate',L('إظهار الملف الحالي','Reveal active file'));
+    $('qFilter').placeholder=L('ابحث عن ملف…','Find a file…');
+    $('qFilter').setAttribute('aria-label',$('qFilter').placeholder);
+    labelButton('qFilter',L('فتح سريع','Quick open')+' · Ctrl+P');
+    refreshControls();
+  }
+  function panel(title,small=false) {
+    const box=document.createElement('dialog');
+    box.className='q-panel'+(small?' q-small':'');
+    const head=document.createElement('header');
+    const h=document.createElement('strong'); h.textContent=title; h.dir='auto';
+    box.setAttribute('aria-label',title);
+    const close=document.createElement('button');
+    close.type='button';close.textContent='×';close.className='q-close';
+    close.setAttribute('aria-label',L('إغلاق','Close')); close.onclick=()=>box.close();
+    head.append(h,close); box.append(head); document.body.append(box);
+    box.onclose=()=>box.remove();
+    box.onclick=e=>{if(e.target===box && !inside(e,box.getBoundingClientRect())) box.close();};
+    return box;
+  }
+  function inside(e,r) {return e.clientX>=r.left && e.clientX<=r.right && e.clientY>=r.top && e.clientY<=r.bottom;}
+  function action(label,fn,cls='') {
+    const b=document.createElement('button');
+    b.type='button'; b.className='q-action '+cls; b.textContent=label;b.onclick=fn;
+    return b;
+  }
+  function note(s) {const p=document.createElement('p');p.textContent=s;return p;}
+  async function showVersions() {
+    const d=currentDoc();
+    if (!d) return;
+    const box=panel(L('سجل النسخ','Version history'));
+    box.append(note(d.title));
+    box.showModal();
+    try {
+      const list=await versions(d);
+      if (!list.length) box.append(note(L('تظهر هنا آخر ١٢ نسخة سابقة بعد حفظ التعديلات على الملفات العادية.','Up to 12 past versions appear here after saving changes to regular files.')));
+      list.forEach(item=>{
+        const details=document.createElement('details'),summary=document.createElement('summary'),pre=document.createElement('pre');
+        summary.textContent=new Date(item.ts).toLocaleString(state.lang)+' · '+fmtCount(item.body.length)+' '+L('حرف','chars');
+        pre.textContent=item.body;pre.dir='auto';
+        details.append(summary,pre,action(L('استعادة هذه النسخة','Restore this version'),()=>{
+          if (d!==currentDoc()) return box.close();
+          beforeEdit(); d.body=item.body; remember(d,'version');
+          box.close();restoreEdit(d,{body:item.body,source:true,range:[0,0]});
+        },'primary'));
+        box.append(details);
+      });
+    } catch (_) {box.append(note(storageError()));}
+  }
+  function formatSource(kind) {
+    const a=editorArea,s=a.selectionStart,e=a.selectionEnd,val=a.value;
+    const text=val.slice(s,e);
+    if (['bold','italic','strike','code','link','fence'].includes(kind)) {
+      const mark={bold:'**',italic:'*',strike:'~~',code:'`',link:'[',fence:'```\n'}[kind];
+      const tail=kind==='link'?'](https://)':kind==='fence'?'\n```':mark;
+      if (s>=mark.length && val.slice(s-mark.length,s)===mark && val.slice(e,e+tail.length)===tail) {
+        return replaceSource(s-mark.length,e+tail.length,text,[s-mark.length,e-mark.length]);
+      }
+      const inner=text || L('نص','text');
+      return replaceSource(s,e,mark+inner+tail,[s+mark.length,s+mark.length+inner.length]);
+    }
+    if (kind==='table') return replaceSource(s,e,'\n\n| Deutsch | '+L('العربية','Meaning')+' |\n| --- | --- |\n| '+(text || 'das Wort')+' | '+L('الكلمة','word')+' |\n\n');
+    const from=val.lastIndexOf('\n',s-1)+1;
+    const br=val.indexOf('\n',Math.max(e-1,s)),to=br<0?val.length:br;
+    const lines=val.slice(from,to).split('\n');
+    const leader={h1:'# ',h2:'## ',h3:'### ',quote:'> ',list:'- ',task:'- [ ] ',number:'1. '}[kind];
+    if (!leader) return;
+    const remove=lines.every(l=>l.startsWith(leader));
+    const out=lines.map((l,i)=>remove?l.slice(leader.length):(kind==='number'?(i+1)+'. ':leader)+l).join('\n');
+    replaceSource(from,to,out,[from+out.length,from+out.length]);
+  }
+  function format(kind) {
+    if (state.editing) return formatSource(kind);
+    if (!wysiwygActive()) return;
+    paper.focus({preventScroll:true});
+    const cmd={bold:'bold',italic:'italic',strike:'strikeThrough',list:'insertUnorderedList',number:'insertOrderedList'}[kind];
+    beforeEdit();
+    if (cmd) document.execCommand(cmd);
+    else if (['h1','h2','h3','quote'].includes(kind)) document.execCommand('formatBlock',false,kind==='quote'?'blockquote':kind);
+    else if (kind==='code') document.execCommand('insertHTML',false,'<code>'+escapeHtml(getSelection().toString()||'code')+'</code>');
+    if (currentDoc()?.before) afterEdit('format');
+  }
+  function showFormat() {
+    const saved=cursor(), box=panel(L('تنسيق النص','Formatting'),true);
+    const items=[
+      ['bold',L('عريض','Bold')+'   Ctrl+B'],['italic',L('مائل','Italic')+'   Ctrl+I'],
+      ['strike',L('مشطوب','Strikethrough')],['h1',L('عنوان رئيسي','Heading 1')],['h2',L('عنوان فرعي','Heading 2')],
+      ['list',L('قائمة','List')],['number',L('ترقيم','Numbered list')],['quote',L('اقتباس','Quote')],['code',L('كود','Inline code')]
+    ];
+    if (state.editing) items.push(['task',L('مهمة','Task')],['table',L('جدول','Table')],['link',L('رابط','Link')],['fence',L('كتلة كود','Code block')]);
+    for (const [k,v] of items) box.append(action(v,()=>{box.close();setCursor(saved);format(k);}));
+    if (state.editing) {
+      const field=document.createElement('input');field.type='color';field.value=preferred;
+      field.setAttribute('aria-label',L('اللون','Colour'));
+      box.append(field);
+      const styled=(value)=>{
+        box.close();setCursor(saved);
+        const [s,e]=saved;
+        const text=editorArea.value.slice(s,e)||L('نص','text');
+        replaceSource(s,e,'['+text+']{'+value+'}',[s+1,s+1+text.length]);
+      };
+      box.append(action(L('لون النص','Text colour'),()=>styled(field.value)),action(L('لون الخلفية','Background'),()=>styled('bg:'+field.value)),
+        action('RTL',()=>styled('rtl')),action('LTR',()=>styled('ltr')));
+    }
+    if (!state.editing) box.append(action(L('تحرير المصدر للجداول والروابط…','Edit source for tables and links…'),()=>{box.close();toggleEditor();}));
+    box.showModal();
+  }
+  function sourceKeys(e) {
+    const a=editorArea,s=a.selectionStart,end=a.selectionEnd,v=a.value;
+    if (e.key==='Tab') {
+      e.preventDefault();
+      if (s===end && !e.shiftKey) {replaceSource(s,end,'  ');return;}
+      const start=v.lastIndexOf('\n',s-1)+1;
+      const lines=v.slice(start,end).split('\n').map(l=>e.shiftKey?l.replace(/^(  ?|\t)/,''):'  '+l);
+      const result=lines.join('\n');
+      return replaceSource(start,end,result,[start,start+result.length]);
+    }
+    if (e.key!=='Enter' || e.shiftKey || s!==end) return;
+    const line=v.slice(v.lastIndexOf('\n',s-1)+1,s);
+    const m=line.match(/^(\s*)([-+*]|\d+[.)]|>)\s+(\[[ xX]\]\s+)?(.*)$/);
+    if (!m || inFence(v.slice(0,s))) return;
+    e.preventDefault();
+    if (!m[4].trim()) return replaceSource(s-line.length,s,'');
+    const leader=m[2].replace(/^\d+/,n=>String(Number(n)+1));
+    replaceSource(s,s,'\n'+m[1]+leader+' '+(m[3]? '[ ] ':''));
+  }
+  for (const area of [editorArea,paper]) {
+    area.addEventListener('beforeinput',e=>{
+      if (/^history(Undo|Redo)$/.test(e.inputType) && e.cancelable) {
+        e.preventDefault();travel(e.inputType==='historyRedo');return;
+      }
+      beforeEdit();
+    });
+    area.addEventListener('input',e=>afterEdit(e.inputType||'edit'));
+  }
+  document.addEventListener('keydown',e=>{
+    if (e.isComposing || e.defaultPrevented || document.querySelector('dialog[open]')) return;
+    const mod=(e.ctrlKey||e.metaKey) && !e.altKey;
+    const key=e.key.toLowerCase(),d=currentDoc();
+    const inEditor=e.target===editorArea || paper.contains(e.target);
+    if (mod && key==='p') { e.preventDefault();quickFind();return; }
+    if (!d || d.kind!=='text' || (!inEditor && e.target.matches('input,textarea,[contenteditable=true]'))) return;
+    if (mod && (key==='z'||key==='y'||(key.charCodeAt(0)>127 && ['KeyZ','KeyY'].includes(e.code)))) {
+      e.preventDefault();travel(e.shiftKey||key==='y'||(key.charCodeAt(0)>127 && e.code==='KeyY'));return;
+    }
+    if (mod && e.shiftKey && key==='c') {e.preventDefault();$('qCopy').click();return;}
+    if (mod && e.shiftKey && key==='l') {e.preventDefault();addSelectedWord();return;}
+    if (!inEditor) return;
+    if (e.target.closest('.md-check,.q-word,button')) return;
+    if (mod && ['b','i','k'].includes(key)) {
+      if (key==='k' && !state.editing) return;
+      e.preventDefault();format({b:'bold',i:'italic',k:'link'}[key]);return;
+    }
+    if (e.key==='Enter' && !e.shiftKey && captureMeaning()) {e.preventDefault();return;}
+    if (e.key==='Escape' && !$('qCue').hidden) {hideShortcut();e.preventDefault();return;}
+    if (state.editing) sourceKeys(e);
+  },true);
+  $('qUndo').onclick=()=>travel(false);
+  $('qRedo').onclick=()=>travel(true);
+  $('qFormat').onclick=showFormat;
+  $('qVersions').onclick=$('qSaved').onclick=showVersions;
+  $('quietTools').onmousedown=e=>e.preventDefault();
+  iconButton('qUndo','M9 5 3 11l6 6M3 11h11a6 6 0 0 1 6 6v2');
+  iconButton('qRedo','m15 5 6 6-6 6m6-6H10a6 6 0 0 0-6 6v2');
+  iconButton('qVersions','M3 11a9 9 0 1 1 2 7M3 5v6h6m3-4v5l4 2');
+  iconButton('qWords','M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14');
+
+
+  $('qCopy').onclick=()=>{
+    const d=currentDoc();
+    if (d?.kind==='text') {pullEditorInto(d);copyText(d.body);}
+  };
+  function applyTask(cb) {
+    const d=currentDoc(), n=Number(cb.dataset.line);
+    const lines=normalLF(d.body).split('\n');
+    const line=lines[n]||'';
+    const re=/^((?:\s*>\s*)*\s*(?:[-*+]|\d+[.)])\s+\[)([ xX])(\]\s)/;
+    if(!re.test(line) || d.taskSource!==d.body) return false;
+    beforeEdit();
+    lines[n]=line.replace(re,(_,a,b,c)=>a+(b===' '?'x':' ')+c);
+    d.body=lines.join(d.crlf?'\r\n':'\n');
+    remember(d,'task');changed(d);
+    const y=scrollY;renderDoc();window.scrollTo(0,y);
+    return true;
+  }
+  paper.addEventListener('keydown',e=>{
+    if(e.target.matches('.md-check') && (e.key===' '||e.key==='Enter')){e.preventDefault();e.target.click();}
+  });
+
+  // Table editing stays out of the reading area. Every operation is a single undo step.
+  function tableMenu(cell) {
+    const table=cell.closest('table'), row=cell.parentElement, col=cell.cellIndex;
+    const rows=[...table.rows], head=table.rows[0];
+    const box=panel(L('تحرير الجدول','Edit table'),true);
+    function run(cb) {
+      box.close();
+      if (!table.isConnected || !wysiwygActive())return;
+      beforeEdit();
+      const dest=cb();
+      applyPerBlockDir(table.parentElement);
+      afterEdit('table');
+      if (dest?.isConnected) {
+        const range=document.createRange();range.selectNodeContents(dest);range.collapse(false);
+        paper.focus({preventScroll:true});const s=getSelection();s.removeAllRanges();s.addRange(range);
+      }
+    }
+    function add(label,fn,cls) {box.append(action(label,()=>run(fn),cls));}
+    add(L('إضافة صف أسفل هذا الصف','Insert row below'),()=>{
+      const body=table.tBodies[0]||table.createTBody();
+      const r=body.insertRow(row===head?0:row.sectionRowIndex+1);
+      for(const h of head.cells) {
+        const td=r.insertCell();td.style.textAlign=h.style.textAlign;
+      }
+      return r.cells[col];
+    });
+    function column(offset) {
+      const idx=col+offset;
+      for(const r of rows) {
+        const td=document.createElement(r===head?'th':'td');
+        r.insertBefore(td,r.cells[idx]||null);
+      }
+      return row.cells[idx];
+    }
+    add(L('إضافة عمود قبل هذا العمود','Insert column before'),()=>column(0));
+    add(L('إضافة عمود بعد هذا العمود','Insert column after'),()=>column(1));
+    for (const [align,ar,en] of [['left','محاذاة لليسار','Align left'],['center','توسيط العمود','Centre column'],['right','محاذاة لليمين','Align right'],['','اتجاه تلقائي','Automatic']]) {
+      add(L(ar,en),()=>{for(const r of rows) r.cells[col].style.textAlign=align;return cell;});
+    }
+    if(row!==head) add(L('حذف الصف','Remove row'),()=>{row.remove();return head.cells[col];},'q-danger');
+    if(head.cells.length>1) add(L('حذف العمود','Remove column'),()=>{for(const r of rows)r.deleteCell(col);return row.cells[0];},'q-danger');
+    box.showModal();
+  }
+  paper.addEventListener('contextmenu',e=>{
+    const cell=e.target.closest('td,th');
+    if(cell && wysiwygActive() && getSelection().isCollapsed) {e.preventDefault();tableMenu(cell);}
+  });
+  paper.addEventListener('keydown',e=>{
+    if(e.key!=='Tab' || !wysiwygActive())return;
+    const node=getSelection().anchorNode;
+    const cell=(node?.nodeType===1?node:node?.parentElement)?.closest('td,th');
+    if(!cell)return;
+    const cells=[...cell.closest('table').querySelectorAll('td,th')];
+    const next=cells[cells.indexOf(cell)+(e.shiftKey?-1:1)];
+    if (!next)return;
+    e.preventDefault();const range=document.createRange();range.selectNodeContents(next);
+    const s=getSelection();s.removeAllRanges();s.addRange(range);
+  });
+
+
+
+  // Personal glossary. No translation or hidden markers are written into the user's documents.
+  const palette=['#b4864b','#258d77','#487eb8','#9a68b7','#c55d58'];
+  const words=new Map();
+  const validColor=c=>/^#[\da-f]{6}$/i.test(c||'');
+  function parseWords(raw) {
+    const items=JSON.parse(raw);
+    if (!Array.isArray(items)) throw Error('format');
+    return items.filter(v=>typeof v?.word==='string' && v.word.trim() && v.word.length<=120 &&
+      typeof v.meaning==='string' && v.meaning.trim() && v.meaning.length<=3000 && validColor(v.color));
+  }
+  try { for (const v of parseWords(quietGet('words')||'[]')) words.set(v.word,v); } catch (_) {}
+  let preferred=quietGet('pen');
+  if (!validColor(preferred)) preferred=palette[0];
+  function commitWords(next) {
+    if (!quietSet('words',JSON.stringify([...next.values()]))) {toast(storageError());return false;}
+    words.clear(); next.forEach((v,k)=>words.set(k,v));return true;
+  }
+  function paintWords() {
+    for (const old of paper.querySelectorAll('.q-word')) old.replaceWith(document.createTextNode(old.textContent));
+    paper.normalize();
+    if (!words.size) return;
+    const nodes=[], w=document.createTreeWalker(paper,NodeFilter.SHOW_TEXT);
+    let node;
+    while ((node=w.nextNode())) if (!node.parentElement.closest('pre,code,a,button,mark,[data-equation],.katex') && node.data.trim()) nodes.push(node);
+    const candidates=new Map();
+    for (const key of words.keys()) {
+      if (!candidates.has(key[0])) candidates.set(key[0],[]);
+      candidates.get(key[0]).push(key);
+    }
+    for (const group of candidates.values()) group.sort((a,b)=>b.length-a.length);
+    const letter=/[\p{L}\p{M}\p{N}_]/u;
+    for (const n of nodes) {
+      const text=n.data, frag=document.createDocumentFragment();
+      let from=0;
+      for (let i=0;i<text.length;i++) {
+        const choices=candidates.get(text[i]);
+        if (!choices || (i && letter.test(text[i-1]))) continue;
+        const key=choices.find(k=>text.startsWith(k,i) && !letter.test(text[i+k.length]||''));
+        if (!key) continue;
+        const span=document.createElement('span');
+        span.className='q-word'; span.textContent=key;
+        span.dataset.term=key; span.style.setProperty('--pen',words.get(key).color);
+        span.tabIndex=0; span.setAttribute('role','button');
+        span.setAttribute('aria-label',key+' · '+L('عرض المعنى','Reveal meaning'));
+        frag.append(text.slice(from,i),span);
+        from=i+key.length; i=from-1;
+      }
+      if (from) {frag.append(text.slice(from));n.replaceWith(frag);}
+    }
+  }
+  function paintKeepingCursor() {
+    if (state.editing || paper.hidden) return;
+    const c=cursor();paintWords();setCursor(c,false);
+  }
+  function colors(parent,selected,onchange) {
+    const group=document.createElement('div');group.className='q-colors';
+    const custom=document.createElement('input');custom.type='color'; custom.value=selected;
+    custom.setAttribute('aria-label',L('لون مخصص','Custom colour'));
+    const choose=c=>{
+      custom.value=c;onchange(c);
+      for (const b of group.querySelectorAll('button')) b.setAttribute('aria-pressed',String(b.dataset.color===c));
+    };
+    for (const color of palette) {
+      const b=action('',()=>choose(color)); b.dataset.color=color;b.style.background=color;
+      b.setAttribute('aria-label',color);group.append(b);
+    }
+    custom.oninput=()=>choose(custom.value);
+    group.append(custom);parent.append(group);choose(selected);
+  }
+  function inFence(before) {
+    let ch='';
+    for (const line of before.split('\n')) {
+      const m=line.match(/^\s*(`{3,}|~{3,})/);
+      if (m) ch=!ch?m[1][0]:ch===m[1][0]?'':ch;
+    }
+    return !!ch;
+  }
+  function shortcut() {
+    const d=currentDoc();
+    if (!d || d.kind!=='text' || d.body.length>HUGE_FILE || (!state.editing&&!wysiwygActive())) return;
+    let prefix,range;
+    if (state.editing) {
+      if (editorArea.selectionStart!==editorArea.selectionEnd) return;
+      prefix=editorArea.value.slice(0,editorArea.selectionStart);
+    } else {
+      const s=getSelection();
+      if (!s.isCollapsed || !s.rangeCount || !paper.contains(s.anchorNode) || s.anchorNode.parentElement?.closest('pre,code,a')) return;
+      range=s.getRangeAt(0).cloneRange();
+      const p=range.endContainer.parentElement?.closest('p,h1,h2,h3,h4,h5,h6,li,td,th,div.md-plain') || paper;
+      range.setStart(p,0);prefix=range.toString();
+    }
+    const line=prefix.slice(prefix.lastIndexOf('\n')+1);
+    if (!line.includes('==') || /==[^=]+==/.test(line)) return;
+    const m=line.match(/([\p{L}\p{M}\p{N}][\p{L}\p{M}\p{N}_'’-]{0,119})([ \t]*==([^=\n]{0,3000}))$/u);
+    if (!m || (state.editing && (inFence(prefix) || line.split('`').length%2===0))) return;
+    if (range) {
+      let left=prefix.length-m[2].length;
+      const w=document.createTreeWalker(range.startContainer,NodeFilter.SHOW_TEXT);
+      let n,found=false;
+      while ((n=w.nextNode())) {
+        if (left<=n.length) {range.setStart(n,left);found=true;break;}
+        left-=n.length;
+      }
+      if (!found || range.toString()!==m[2]) return;
+    }
+    return {word:m[1],meaning:m[3].trim(),range,start:prefix.length-m[2].length,end:prefix.length};
+  }
+  let pendingWord='', pen=preferred;
+  function hideShortcut() {$('qCue').hidden=true;pendingWord='';}
+  function watchShortcut() {
+    const v=shortcut();
+    if (!v) {hideShortcut();return;}
+    if (v.word===pendingWord) return;
+    pendingWord=v.word;
+    const bar=$('qCue');bar.hidden=false;bar.replaceChildren();
+    bar.append(note(v.word+'  ·  '+L('اكتب المعنى ثم اضغط Enter','Type the meaning and press Enter')));
+    colors(bar,words.get(v.word)?.color||preferred,c=>{pen=c;});
+  }
+  $('qCue').onmousedown=e=>{if(e.target.tagName!=='INPUT') e.preventDefault();};
+  function captureMeaning() {
+    const v=shortcut();
+    if (!v?.meaning) return false;
+    const color=pendingWord===v.word?pen:preferred;
+    const next=new Map(words); next.set(v.word,{word:v.word,meaning:v.meaning,color});
+    if (!commitWords(next)) return true;
+    preferred=color;quietSet('pen',color);
+    const src=state.editing;
+    if (src) {
+      replaceSource(v.start,v.end,'',null,'gloss');
+      exitEditor({silent:true});
+    } else {
+      beforeEdit(); v.range.deleteContents();afterEdit('gloss');
+      paintWords();
+    }
+    hideShortcut();
+    const matches=Array.from(paper.querySelectorAll('.q-word')).filter(n=>n.dataset.term===v.word);
+    const before=src ? normalLF(currentDoc().body).slice(0,v.start) : '';
+    const target=src ? matches[Math.max(0,before.split(v.word).length-2)]||matches.at(-1):matches.at(-1);
+    if (target) {
+      const r=document.createRange();r.setStartAfter(target);r.collapse(true);
+      paper.focus({preventScroll:true});getSelection().removeAllRanges();getSelection().addRange(r);
+      target.scrollIntoView({block:'nearest'});
+    }
+    return true;
+  }
+  function editWord(term='') {
+    const prior=words.get(term);
+    const box=panel(L('معنى كلمة أو عبارة','Word or phrase'),true);
+    const form=document.createElement('form'),word=document.createElement('input'),meaning=document.createElement('input');
+    for (const el of [word,meaning]) {el.dir='auto';el.required=true;el.className='q-input';}
+    word.placeholder=L('الكلمة','Word');meaning.placeholder=L('المعنى','Meaning');
+    word.maxLength=120;meaning.maxLength=3000;
+    word.value=term;meaning.value=prior?.meaning||'';
+    form.append(word,meaning);
+    let color;
+    colors(form,prior?.color||preferred,c=>color=c);
+    const submit=action(L('حفظ','Save'),null,'primary');submit.type='submit';form.append(submit);
+    if (prior) form.append(action(L('إزالة المعنى','Remove meaning'),()=>{
+      const next=new Map(words); next.delete(term);
+      if (commitWords(next)) {box.close();paintKeepingCursor();}
+    }));
+    form.onsubmit=e=>{
+      e.preventDefault();
+      const k=word.value.trim(),v=meaning.value.trim();if(!k||!v)return;
+      const next=new Map(words);if(prior) next.delete(term);
+      next.set(k,{word:k,meaning:v,color});
+      if(commitWords(next)) {
+        preferred=color;quietSet('pen',color);
+        box.close(); if (state.editing) exitEditor({silent:true}); else paintKeepingCursor();
+      }
+    };
+    box.append(form);box.showModal();(term?meaning:word).focus();
+  }
+  function addSelectedWord() {
+    const s=state.editing?editorArea.value.slice(editorArea.selectionStart,editorArea.selectionEnd):getSelection().toString();
+    editWord(s.trim().slice(0,120));
+  }
+  function revealWord(span) {
+    const v=words.get(span.dataset.term);if(!v)return;
+    const box=panel(v.word,true);box.classList.add('q-definition');
+    const p=note(v.meaning);p.dir='auto';p.style.borderInlineStart='3px solid '+v.color;
+    box.append(p,action(L('تعديل المعنى واللون','Edit meaning and colour'),()=>{box.close();editWord(v.word);}));
+    box.showModal();
+    const r=span.getBoundingClientRect();
+    box.style.left=Math.max(10,Math.min(innerWidth-box.offsetWidth-10,r.left+r.width/2-box.offsetWidth/2))+'px';
+    box.style.top=Math.max(10,Math.min(innerHeight-box.offsetHeight-10,r.bottom+10+box.offsetHeight<innerHeight?r.bottom+10:r.top-box.offsetHeight-10))+'px';
+  }
+  paper.addEventListener('click',e=>{
+    const span=e.target.closest('.q-word');
+    if(span && getSelection().isCollapsed) {e.preventDefault();revealWord(span);}
+  });
+  paper.addEventListener('keydown',e=>{
+    if (e.target.matches('.q-word') && ['Enter',' '].includes(e.key)) {e.preventDefault();revealWord(e.target);}
+  });
+  function wordBook() {
+    const box=panel(L('مفرداتي','My vocabulary'));
+    box.append(note(L('اكتب warten==ينتظر ثم اضغط Enter. أو حدّد عبارة واضغط Ctrl+Shift+L.','Type warten==to wait and press Enter. Or select a phrase and press Ctrl+Shift+L.')));
+    const field=document.createElement('input');field.className='q-input';field.type='search';field.dir='auto';
+    field.placeholder=L('ابحث في المفردات','Find a word');
+    const list=document.createElement('div');list.className='q-list';
+    function draw() {
+      list.replaceChildren();
+      for (const v of [...words.values()].reverse()) {
+        if (!(v.word+' '+v.meaning).toLocaleLowerCase().includes(field.value.toLocaleLowerCase())) continue;
+        const el=document.createElement('details'),s=document.createElement('summary');
+        s.textContent=v.word;s.dir='auto';s.style.setProperty('--pen',v.color);
+        const info=note(v.meaning);info.dir='auto';
+        el.append(s,info,action(L('تعديل','Edit'),()=>{box.close();editWord(v.word);}));list.append(el);
+      }
+    }
+    field.oninput=draw;draw();
+    const imp=document.createElement('input');imp.type='file';imp.accept='.json';imp.hidden=true;
+    imp.onchange=async()=>{
+      try {
+        const items=parseWords(await imp.files[0].text());
+        const next=new Map(words);for(const v of items) if (!next.has(v.word)) next.set(v.word,v);
+        if(commitWords(next)) {draw();paintKeepingCursor();}
+      } catch(_) {box.append(note(L('ملف غير صالح','Invalid vocabulary file')));}
+    };
+    box.append(field,list,action(L('إضافة كلمة','Add word'),()=>{box.close();editWord();},'primary'),
+      action(L('تصدير','Export'),()=>downloadBlob('Quiet-Words.json',new Blob([JSON.stringify([...words.values()],null,2)],{type:'application/json'}))),
+      action(L('استيراد','Import'),()=>imp.click()),imp);
+    box.showModal();field.focus();
+  }
+  $('qWords').onclick=wordBook;
+
+
+
+  // Search collapsed branches on demand, leaving the expansion state untouched.
+  let ordering=quietGet('sort')||'name', findSeq=0;
+  const natural = new Intl.Collator(undefined,{numeric:true,sensitivity:'base'});
+  function sortEntry(a,b) {
+    const byName=natural.compare(a.name,b.name);
+    if (ordering==='reverse') return -byName;
+    if (ordering==='kind' && !a.isDir) return treeKindOf(a.name).localeCompare(treeKindOf(b.name)) || byName;
+    return byName;
+  }
+  function attachRowMenu(row) {
+    row.title=row.dataset.path;
+    const btn=action('•••',null,'q-more');
+    btn.dataset.action='menu';btn.setAttribute('aria-label',L('خيارات','Actions')+' · '+row.dataset.name);
+    btn.title=btn.getAttribute('aria-label'); row.append(btn);
+    row.oncontextmenu=e=>{if (!row.classList.contains('is-renaming')) {e.preventDefault();showRowMenu(row);}};
+  }
+  function showRowMenu(row) {
+    const box=panel(row.dataset.name,true);
+    const p=note(row.dataset.path);p.dir='auto'; p.className='q-path';box.append(p);
+    box.append(action(L('نقل إلى…','Move to…'),()=>{box.close();moveDialog(row);},'q-move'));
+    if(row.dataset.kind==='file' && !isPdfName(row.dataset.name)) box.append(action(L('إنشاء نسخة','Duplicate'),()=>{box.close();duplicateText(row);},'q-duplicate'));
+    box.append(action(L('نسخ المسار','Copy path'),()=>{box.close();copyText(row.dataset.path);}));
+    for(const original of row.querySelectorAll('.tree-actions button')) {
+      const a=original.dataset.action;
+      const title=({rename:L('إعادة تسمية','Rename'),delete:L('حذف','Delete'),'new-folder':L('مجلد جديد','New folder'),'new-file':L('ملف جديد','New file')})[a];
+      const b=action(title,()=>{box.close();original.click();},a==='delete'?'q-danger':'');
+      b.prepend(original.querySelector('svg').cloneNode(true));
+      box.append(b);
+    }
+    box.showModal();
+  }
+  const filter=$('qFilter'),results=$('qResults');
+  function quickFind() {
+    if (!state.sidebarOpen) toggleSidebar();
+    if (state.focus) setFocus(false);
+    setSideTab('files');filter.focus();filter.select();
+  }
+  function resetFilter() {filter.value='';applyTreeFilter();}
+  async function applyTreeFilter() {
+    const seq=++findSeq;
+    const q=buildNorm(filter.value.trim()).norm;
+    folderTreeEl.hidden=!!q;results.hidden=!q; results.replaceChildren();
+    if (!q) return;
+    const root=nfRootPath(), todo=[root];
+    if (!FS.virtual && !root) {results.append(note(t('side.noFolderShort')));return;}
+    const summary=note(L('جارٍ البحث…','Searching…'));results.append(summary);
+    let count=0,dirs=0;
+    while (todo.length && dirs<600 && count<150) {
+      const path=todo.shift();
+      const items=(await FS.listDir(path) || []).sort(sortEntry);
+      if (seq!==findSeq) return;
+      dirs++;
+      for (const item of items) {
+        if (item.name.startsWith('.')) continue;
+        const full=treeJoin(path,item.name);
+        if (item.isDir && !item.name.startsWith('.')) todo.push(full);
+        if (!item.isDir && !treeFileVisible(item.name)) continue;
+        if (!buildNorm(item.name).norm.includes(q)) continue;
+        const btn=action('',async()=>{
+          resetFilter();
+          if (item.isDir) {
+            openTreeDirs.add(full);expandChainToDoc({path:full});persistTreeState();
+            treeSelectedPath=full;await renderFolderTree();revealRow(full);
+          } else if (FS.virtual) openVfsFile(item);
+          else await openLocalPath(full);
+        },'q-match');
+        const name=document.createElement('bdi'),dir=document.createElement('small');
+        name.textContent=item.name;dir.textContent=path.slice(root.length)||nfRootLabel();dir.dir='auto';
+        btn.append(name,dir);results.append(btn);
+        if (++count>=150) break;
+      }
+    }
+    summary.textContent=(count?fmtCount(count)+' '+L('نتيجة','matches'):L('لا توجد نتائج','No matches'))+
+      (todo.length||count>=150?L(' · نتائج جزئية',' · Partial results'):'');
+  }
+  function revealRow(path) {
+    let count=0;
+    const find=()=>{
+      const row=[...folderTreeEl.querySelectorAll('.tree-row')].find(x=>x.dataset.path===path);
+      if(row) {row.scrollIntoView({block:'nearest'});row.focus({preventScroll:true});}
+      else if(count++<15) setTimeout(find,50);
+    };
+    find();
+  }
+  const queueFilter=debounce(applyTreeFilter,120);
+  filter.oninput=()=>{findSeq++;results.replaceChildren();queueFilter();};
+  filter.onkeydown=e=>{
+    if (e.key==='Escape') {e.preventDefault();resetFilter();filter.blur();}
+    else if (e.key==='Enter'||e.key==='ArrowDown') {
+      e.preventDefault();const first=results.querySelector('button');
+      if(first) e.key==='Enter'?first.click():first.focus();
+    }
+  };
+  $('panelFiles').addEventListener('keydown',e=>{
+    if(e.target.matches('input,.q-more'))return;
+    if(e.key==='Escape' && filter.value) {resetFilter();filter.focus();e.preventDefault();return;}
+    if (!e.target.matches('.tree-row,.q-match')) return;
+    const rows=[...$('panelFiles').querySelectorAll('.tree-row,.q-match')].filter(r=>r.getClientRects().length);
+    const i=rows.indexOf(e.target);
+    const target=({ArrowUp:rows[i-1]||filter,ArrowDown:rows[i+1],Home:rows[0],End:rows.at(-1)})[e.key];
+    if (target) {e.preventDefault();target.focus();return;}
+    if (!['ArrowLeft','ArrowRight'].includes(e.key))return;
+    const open=(e.key==='ArrowRight')!==(state.uiDir==='rtl');
+    const r=e.target;
+    if (r.dataset.kind==='dir' && (r.getAttribute('aria-expanded')==='true')!==open) r.click();
+    else if (open) r.parentElement.querySelector('.tree-children .tree-row')?.focus();
+    else r.parentElement.parentElement.closest('.tree-folder')?.querySelector('.tree-row')?.focus();
+    e.preventDefault();
+  });
+  $('qRoot').onclick=()=>{resetFilter();quickCreateFolder(nfRootPath());};
+  $('qCollapse').onclick=()=>{resetFilter();openTreeDirs.clear();persistTreeState();renderFolderTree();};
+  $('qLocate').onclick=async()=>{
+    resetFilter(); const d=currentDoc();const p=pathOfDoc(d);
+    if (!p) return;
+    expandChainToDoc(d);await renderFolderTree();revealRow(p);
+  };
+  $('qSort').onclick=()=>{
+    const box=panel(L('ترتيب الملفات','Sort files'),true);
+    for (const [k,v] of [['name',L('الاسم تصاعديًا','Name A–Z')],['reverse',L('الاسم تنازليًا','Name Z–A')],['kind',L('نوع الملف','File type')]]) {
+      box.append(action((ordering===k?'✓  ':'')+v,()=>{ordering=k;quietSet('sort',k);box.close();renderFolderTree();}));
+    }
+    box.append(action(L('تحديث الشجرة','Refresh tree'),()=>{box.close();renderFolderTree();}));
+    box.showModal();
+  };
+  $('qRoot').innerHTML=sideIco('i-folder-plus');
+  iconButton('qCollapse','M5 8h14M5 16h14M9 2l3 3 3-3M9 22l3-3 3 3');
+  iconButton('qLocate','M12 2v4m0 12v4M2 12h4m12 0h4M5 12a7 7 0 1 1 14 0 7 7 0 1 1-14 0m5 0a2 2 0 1 1 4 0 2 2 0 1 1-4 0');
+  iconButton('qSort','M4 5h11M4 11h8M4 17h5M18 5v15m-4-4 4 4 4-4');
+
+
+  async function moveDialog(row) {
+    const old=row.dataset.path, name=row.dataset.name;
+    const box=panel(L('نقل إلى مجلد','Move to folder'));
+    const body=document.createElement('div'), label=note('');
+    label.dir='auto'; box.append(label,body);
+    let at=nfRootPath(), seq=0;
+    async function list(dir) {
+      confirm.disabled=true;at=dir;const request=++seq;
+      label.textContent=nfRootLabel()+' / '+dir.slice(nfRootPath().length).replace(/^[\\/]+/,'');
+      const entries=await FS.listDir(dir);
+      if (request!==seq || !entries)return;
+      body.replaceChildren();
+      if(dir!==nfRootPath())body.append(action(L('↑ المجلد الأعلى','↑ Up'),()=>list(treeParent(dir)),'q-match'));
+      for(const folder of entries.filter(f=>f.isDir && !f.name.startsWith('.')).sort(sortEntry)) {
+        const path=treeJoin(dir,folder.name);
+        if (path===old)continue;
+        const btn=action(folder.name,()=>list(path),'q-match');
+        btn.prepend(sideIcoNode());body.append(btn);
+      }
+      confirm.disabled=treeParent(old)===dir || entries.some(v=>v.name===name);
+    }
+    const confirm=action(L('نقل هنا','Move here'),async()=>{
+      confirm.disabled=true;
+      const dest=treeJoin(at,name),ids=docIdsUnderPath(old);
+      if (dest===old || at===old || at.startsWith(old+'/') || at.startsWith(old+'\\')) return;
+      if (!await settlePaths(ids)) {box.close();return;}
+      if (!await FS.renamePath(old,dest)) {label.textContent=L('تعذّر النقل. تحقق من الاسم والمجلد.','Could not move. Check the name and destination.');return;}
+      await moveOpenDocs(old,dest,ids);
+      box.close(); resetFilter();expandChainToDoc({path:dest});await renderFolderTree();revealRow(dest);
+    },'primary');
+    confirm.disabled=true;
+    box.append(confirm);box.showModal();list(at);
+    function sideIcoNode() {const el=document.createElement('span');el.innerHTML=sideIco('i-folder');return el;}
+  }
+  async function duplicateText(row) {
+    const path=row.dataset.path, dir=treeParent(path);
+    const d=state.docs.find(d=>pathOfDoc(d)===path);
+    if (d===currentDoc() && d) pullEditorInto(d);
+    let text=d?.body;
+    if (text===undefined && !FS.virtual) text=(await Bridge.readPaths([path]))?.[0]?.text;
+    if (typeof text!=='string') return toast(t('toast.cannotOpen'));
+    const name=row.dataset.name.replace(/(\.[^.]+)?$/,m=>L(' - نسخة',' - Copy')+m);
+    await createNewFileIn(dir,name,isMarkdownName(name)?'.md':'.txt',text);
+  }
+
+
+
   /* =====================================================
      KEYBOARD
      ===================================================== */
@@ -8421,6 +9417,7 @@ Reading is not consumption. It is closer to walking — you cover less ground, b
     const mod = e.ctrlKey || e.metaKey;
     const pdfMode = typeof PDF !== 'undefined' && PDF.active;
 
+    if (e.defaultPrevented || document.querySelector('dialog[open]')) return;
     if (e.key === 'Escape') {
       if (modalScrim.classList.contains('is-open')) { e.preventDefault(); closeModal(); return; }
       if (nfIsOpen()) { e.preventDefault(); closeNfSheet(); return; }
@@ -8523,24 +9520,12 @@ Reading is not consumption. It is closer to walking — you cover less ground, b
       try { await restoreSnapshot(); } catch (e) {}
     }
 
-    /* تنظيف الكتب المكررة في المكتبة: نفس الكتاب دخل من أكثر من مسار —
-       تبقى النسخة الأدق (ذات المسار القرصي أو الأحدث) وتُحذف البقية */
-    (() => {
-      const seen = new Map();
-      const dupIds = [];
-      state.docs.filter((d) => d.kind === 'pdf' && !d.ephemeral).forEach((d) => {
-        const key = (d.title || '') + '|' + (d.size || 0);
-        const prev = seen.get(key);
-        if (!prev) { seen.set(key, d); return; }
-        /* الأفضل: النسخة ذات المسار القرصي (تبقى بعد الإقلاع)؛ ثم الأحدث */
-        const pScore = (prev.path ? 1 : 0), dScore = (d.path ? 1 : 0);
-        const keepPrev = pScore > dScore || (pScore === dScore && (prev.savedAt || 0) >= (d.savedAt || 0));
-        const drop = keepPrev ? d : prev;
-        seen.set(key, keepPrev ? prev : d);
-        dupIds.push(drop.id);
-      });
-      if (dupIds.length) { purgeDocsByIds(dupIds); renderFileList(); }
-    })();
+    refreshLabels();
+    if (Bridge.kind === 'browser' && !state.activeId) {
+      const last = quietGet('last');
+      const doc = state.docs.find(d => d.id === last && d.kind === 'text' && d.body.length <= HUGE_FILE);
+      if (doc) state.activeId = doc.id;
+    }
 
     renderFileList();
     renderRecentsUI();
@@ -8562,7 +9547,7 @@ Reading is not consumption. It is closer to walking — you cover less ground, b
   init();
 
   window.addEventListener('pywebviewready', () => {
-    if (Bridge.kind === 'browser') bootNative();
+    if (Bridge.kind === 'browser') { Bridge.kind = 'pywebview'; rootPickBtn.hidden = false; bootNative(); }
   });
 
   /* small debug/test surface */

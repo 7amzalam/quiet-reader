@@ -371,9 +371,15 @@
   }
 
   function upsertDocFromRecord(rec) {
-    const id = 'p-' + hashPath(rec.path);
-    let doc = state.docs.find((d) => d.id === id);
+    const candidate='p-'+hashPath(rec.path);
+    const id=state.docs.some(x=>x.id===candidate && x.path!==rec.path)?freshId('p-'):candidate;
+    let doc = state.docs.find((d) => d.path === rec.path && d.kind === 'text');
+    if (doc && (state.dirty[doc.id] || doc.writing || doc.id === state.activeId)) {
+      state.lastAddedId = doc.id;
+      return doc;
+    }
     if (doc) {
+      if (doc.body !== rec.text) histories.delete(doc);
       doc.title = rec.name || doc.title;
       doc.body = rec.text;
       doc.md = !!rec.md;
@@ -384,15 +390,18 @@
       doc.addedAt = Date.now();
       state.docs.push(doc);
     }
-    state.lastAddedId = id;
+    doc.baseline = rec.text;
+    state.lastAddedId = doc.id;
     return doc;
   }
 
   function addBrowserDoc(name, text) {
     docCounter++;
-    const doc = { id: 'doc-user-' + docCounter, title: name || 'Untitled', body: text, path: '', md: isMarkdownName(name), renderMode: '', kind: 'text' };
+    const doc = { id: freshId('doc-user-'), title: name || 'Untitled', body: text, path: '', md: isMarkdownName(name), renderMode: '', kind: 'text' };
     doc.addedAt = Date.now();
     doc.savedAt = doc.addedAt;
+    doc.baseline = text;
+    doc.title = uniqueVirtualName('', doc.title);
     state.docs.push(doc);
     state.lastAddedId = doc.id;
     return doc;
@@ -831,11 +840,11 @@
     const rootLabel = nfRootLabel();
     const out = [{ path: rootPath, label: rootLabel }];
     async function walk(path, label, depth) {
-      if (depth > 6) return;
+      if (depth > 12 || out.length>=500) return;
       let entries = [];
       try { entries = await FS.listDir(path); } catch (e) { entries = []; }
       for (const en of entries) {
-        if (!en.isDir) continue;
+        if (!en.isDir || en.name.startsWith('.')) continue;
         const p = treeJoin(path, en.name);
         const l = label + ' / ' + en.name;
         out.push({ path: p, label: l });
@@ -913,8 +922,10 @@
       const doCreate = async () => {
         const nm = inp.value.trim();
         if (!nm) { renderNfPathList(); return; }
+        if (!validLeaf(nm)) {toast(L('اسم غير صالح','Invalid name'));return;}
         const np = treeJoin(nfState.dir || nfRootPath(), nm);
-        try { await FS.createDir(np); } catch (e) { /* موجود أو فشل */ }
+        if (!await FS.createDir(np)) {toast(t('toast.cannotOpen'));return;}
+        renderFolderTree();
         nfState.folders.push({ path: np, label: nfRootLabel() + ' / ' + nm });
         await renderNfPathList();
         setNfPath(np);
@@ -944,6 +955,7 @@
     if (!w) return;
     /* اللوحة تعيش داخل تبويب «الملفات» — افتح التبويب أولًا */
     if (typeof setSideTab === 'function') setSideTab('files', false);
+    resetFilter();
     nfState.mode = 'create';
     nfState.doc = null;
     /* المسار المحدد في الشجرة أولوية أولى، ثم المطلوب، ثم الجذر */
@@ -956,6 +968,9 @@
     if (noRoot) noRoot.hidden = !needsRoot;
     const form = $('nfForm');
     if (form) form.hidden = needsRoot;
+    if (state.focus) setFocus(false);
+    if (!state.sidebarOpen) toggleSidebar();
+    w.classList.add('is-open');
     if (needsRoot) return;
     const name = $('nfName');
     if (name) name.value = '';
@@ -965,8 +980,7 @@
     if (confirm) confirm.textContent = t('nf.create');
     setNfPath(nfState.dir);
     w.classList.add('is-open');
-    renderNfPathList();
-    setTimeout(() => { const n = $('nfName'); if (n) n.focus(); }, 240);
+    setTimeout(() => { const n = $('nfName'); if (n && nfIsOpen()) n.focus(); }, 40);
   }
 
   function openSaveSheet(doc) {
@@ -986,8 +1000,7 @@
     if (confirm) confirm.textContent = t('nf.saveHere');
     setNfPath(nfState.dir);
     w.classList.add('is-open');
-    renderNfPathList();
-    setTimeout(() => { const n = $('nfName'); if (n) { n.focus(); n.select(); } }, 240);
+    setTimeout(() => { const n = $('nfName'); if (n && nfIsOpen()) { n.focus(); n.select(); } }, 40);
   }
 
   function closeNfSheet() {
@@ -1010,10 +1023,10 @@
       const doc = nfState.doc;
       let name = (($('nfName') && $('nfName').value) || '').trim() || doc.title || 'untitled';
       if (!/\.[a-z0-9]{1,6}$/i.test(name)) name += (doc.ext || '.md');
-      doc.title = name;
-      doc.targetDir = nfState.dir || '';
+      const copy = makeCopy(doc, name, nfState.dir || '');
       closeNfSheet();
-      await saveBrowserDownload(doc);
+      await saveTextDoc(copy);
+      openDoc(copy.id);
       return;
     }
     /* إنشاء ملف جديد في المسار المختار */
@@ -1021,7 +1034,8 @@
     const seg = $('nfType') ? $('nfType').querySelector('button.is-active') : null;
     const ext = seg ? seg.getAttribute('data-ext') : '.md';
     if (!/\.(md|txt)$/i.test(name)) name += ext;
-    createNewFileIn(nfState.dir || '', name, ext);
+    if (!validLeaf(name)) {toast(L('اسم غير صالح','Invalid name'));return;}
+    await createNewFileIn(nfState.dir || '', name, isMarkdownName(name)?'.md':'.txt');
     closeNfSheet();
   }
 
@@ -1058,9 +1072,16 @@
      ===================================================== */
   function renderDoc() {
     const doc = currentDoc();
+    const tools = $('quietTools');
+    hideShortcut();
+    if (tools) tools.hidden = !doc || doc.kind !== 'text';
+    updateStatusBar(doc?.body);
+    if (doc && doc.kind === 'text') prepareDoc(doc);
+    refreshControls();
     updateEditButtons();
 
     if (!doc) {
+      state.editing=false;
       PDF.closeIfActive(true);
       bodyEl.setAttribute('data-mode', 'text');
       editorWrap.hidden = true;
@@ -1078,6 +1099,7 @@
     }
 
     if (doc.kind === 'pdf') {
+      disablePaperEditing();
       /* PDF — يديره محرك PDF (معرف مسبقًا في نطاق واحد) */
       PDF.open(doc);
       return;
@@ -1085,6 +1107,7 @@
 
     bodyEl.setAttribute('data-mode', 'text');
     PDF.closeIfActive();
+    updateEditButtons();
 
     let mode = currentMode(doc);
     const huge = doc.body.length > BIG_FILE;
@@ -1096,6 +1119,7 @@
     paper.hidden = false;
     editorWrap.hidden = true;
     state.editing = false;
+    updateEditButtons();
 
     paper.setAttribute('data-doc-id', doc.id);
     const hugeMode = doc.body.length > HUGE_FILE;
@@ -1128,7 +1152,7 @@
          بلا قفزة للأعلى: موضع القراءة الحالي يبقى كما هو */
       const d0 = currentDoc();
       if (d0 && d0.kind === 'text' && !state.editing) {
-        enterEditor(d0);
+        syncFromPaper(d0); enterEditor(d0);
       }
       return;
     }
@@ -1162,7 +1186,7 @@
            النص لعشرات الثواني) — زر القلم يدخل المحرر عند طلب التحرير الكامل.
            الماركداون يفتح في القارئ المنسق: المحرر الخام كان يظهر المصدر غير منسقًا
            ويوحي بأن التنسيق «ملخبط» — زر القلم يحرر كما هو */
-        if ((doc.body || '').length <= HUGE_FILE && currentMode(doc) !== 'markdown') enterEditor(doc);
+        if (currentDoc() !== doc) return;
         /* استعادة موضع القراءة المحفوظ لهذا الملف (أو البداية إن لم يُحفظ بعد) */
         restorePositionSoon(id);
       });
@@ -1213,15 +1237,8 @@
   function persistOutgoing(doc) {
     if (!doc || doc.kind !== 'text') return;
     pullEditorInto(doc);
-    snapshotNow(doc);
-    if (state.dirty[doc.id]) {
-      if (doc.path && Bridge.kind !== 'browser') {
-        /* الحفظ التلقائي المباشر في المسار الأصلي عند مغادرة الملف */
-        saveTextDoc(doc, { auto: true });
-      } else if (Bridge.kind === 'browser' && !doc.fileHandle) {
-        /* المتصفح: «القرص» هو IndexedDB — ثبّت المحتوى بلا تنزيل */
-        try { bsStoreDoc(doc); markDirty(doc, false); doc.savedAt = Date.now(); } catch (e) {}
-      }
-    }
     clearAutoTimers();
+    if (!state.dirty[doc.id]) return;
+    snapshotNow(doc);
+    saveTextDoc(doc, {auto:true});
   }

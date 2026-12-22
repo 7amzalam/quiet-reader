@@ -408,19 +408,16 @@ fn atomic_write(path: &Path, bytes: &[u8]) -> Result<(), String> {
     ));
 
     let result = (|| -> std::io::Result<()> {
-        let mut f = fs::File::create(&tmp)?;
+        let mut f = fs::OpenOptions::new().create_new(true).write(true).open(&tmp)?;
+        #[cfg(unix)]
+        if let Ok(meta) = fs::metadata(path) {
+            f.set_permissions(meta.permissions())?;
+        }
         f.write_all(bytes)?;
         f.sync_all()?;
         drop(f);
-        if let Err(e1) = fs::rename(&tmp, path) {
-            /* احتياط Windows/أنظمة ترفض الاستبدال: أزل الهدف ثم أعِد التسمية */
-            if path.exists() {
-                fs::remove_file(path)?;
-                fs::rename(&tmp, path)?;
-            } else {
-                return Err(e1);
-            }
-        }
+        // Never unlink the original if replacement fails.
+        fs::rename(&tmp, path)?;
         #[cfg(unix)]
         {
             /* تثبيت الاستبدال نفسه في المجلد (POSIX) — أفضل جهد */
@@ -436,6 +433,42 @@ fn atomic_write(path: &Path, bytes: &[u8]) -> Result<(), String> {
         Err(e) => {
             let _ = fs::remove_file(&tmp);
             Err(friendly_io_error(&e))
+        }
+    }
+}
+
+#[tauri::command]
+fn write_checked(path: String, content: String, expected: Option<String>) -> bool {
+    let target = Path::new(&path);
+    if let Some(old) = expected {
+        let bytes = match fs::read(target) {
+            Ok(b) => b,
+            Err(e) => { set_last_error(&friendly_io_error(&e)); return false; }
+        };
+        if target.is_symlink() || decode_bytes(&bytes).map(|p| p.0) != Some(old) {
+            set_last_error("QR_CONFLICT");
+            return false;
+        }
+        let mut data = Vec::new();
+        if bytes.starts_with(&[0xFF,0xFE]) || bytes.starts_with(&[0xFE,0xFF]) {
+            data.extend_from_slice(&bytes[..2]);
+            for unit in content.encode_utf16() {
+                data.extend(if bytes[0] == 0xFF { unit.to_le_bytes() } else { unit.to_be_bytes() });
+            }
+        } else {
+            if bytes.starts_with(&[0xEF,0xBB,0xBF]) { data.extend_from_slice(&bytes[..3]); }
+            if std::str::from_utf8(&bytes).is_err() { set_last_error("QR_ENCODING"); return false; }
+            data.extend_from_slice(content.as_bytes());
+        }
+        match atomic_write(target, &data) {
+            Ok(()) => true,
+            Err(e) => { set_last_error(&e); false }
+        }
+    } else {
+        // Only used to create an empty document. Never truncate a name collision.
+        match fs::OpenOptions::new().write(true).create_new(true).open(target) {
+            Ok(_) => true,
+            Err(e) => { set_last_error(&friendly_io_error(&e)); false }
         }
     }
 }
@@ -789,6 +822,7 @@ pub fn run() {
             read_paths,
             save_dialog,
             pick_folder,
+            write_checked,
             write_file,
             write_bytes,
             last_error,

@@ -108,7 +108,9 @@
 
     /* ---------- بناء الصفحات ---------- */
     function buildPlaceholders() {
+      Ink.end();
       cancelAllRenders();
+      if (P.curObserver) P.curObserver.disconnect();
       pdfPagesEl.replaceChildren();
       P.pages.clear();
       for (let n = 1; n <= P.pageCount; n++) {
@@ -148,27 +150,40 @@
       P.pageObserver = new IntersectionObserver((entries) => {
         for (const en of entries) {
           const n = parseInt(en.target.getAttribute('data-page'), 10);
-          if (en.isIntersecting) {
-            renderPage(n);
+          const entry=P.pages.get(n);
+          if (!entry || en.target!==entry.wrap) continue;
+          entry.near=en.isIntersecting;
+          if (entry.near) renderPage(n);
+          else {
+            if(entry.task && entry.rendering) {entry.retry=true;entry.task.cancel();}
+            releasePage(entry);
           }
         }
       }, { rootMargin: '700px 0px' });
 
-      const curObserver = new IntersectionObserver((entries) => {
-        for (const en of entries) {
-          if (en.isIntersecting && en.intersectionRatio >= 0.4) {
-            const n = parseInt(en.target.getAttribute('data-page'), 10);
-            if (n && n !== P.currentPage) setCurrentPage(n, false);
-          }
-        }
-      }, { threshold: [0.4] });
-
-      P.pages.forEach((entry, n) => {
-        P.pageObserver.observe(entry.wrap);
-        curObserver.observe(entry.wrap);
-      });
-      P.curObserver = curObserver;
+      P.pages.forEach(entry=>P.pageObserver.observe(entry.wrap));
     }
+    function releasePage(entry) {
+      if(entry.tlTask?.cancel) entry.tlTask.cancel();
+      entry.canvas.width=entry.canvas.height=0;
+      entry.textLayer.replaceChildren();entry.overlay.replaceChildren();
+      entry.rendered=false;
+    }
+    let scrollFrame;
+    window.addEventListener('scroll',()=>{
+      if (!P.active || scrollFrame) return;
+      scrollFrame=requestAnimationFrame(()=>{
+        scrollFrame=0;
+        if(!P.active||!P.pages.size)return;
+        let lo=1, hi=P.pageCount;
+        while(lo<hi) {
+          const mid=(lo+hi)>>1;
+          if(P.pages.get(mid).wrap.getBoundingClientRect().bottom<innerHeight*0.42)lo=mid+1;
+          else hi=mid;
+        }
+        if(lo!==P.currentPage && document.activeElement!==pdfPageInput)setCurrentPage(lo,false);
+      });
+    },{passive:true});
 
     function cancelAllRenders() {
       P.renderTasks.forEach((task) => {
@@ -183,9 +198,10 @@
       entry.rendering = true;
       try {
         const page = await P.pdf.getPage(n);
+        if (P.pages.get(n)!==entry || entry.near===false) return;
         const scale = currentScale();
         const viewport = page.getViewport({ scale });
-        const dpr = Math.min(2, window.devicePixelRatio || 1);
+        const dpr = Math.min(2, window.devicePixelRatio || 1, Math.sqrt(9000000/(viewport.width*viewport.height)), 8192/Math.max(viewport.width,viewport.height));
 
         entry.wrap.style.width = Math.round(viewport.width) + 'px';
         entry.wrap.style.height = Math.round(viewport.height) + 'px';
@@ -215,10 +231,12 @@
         const task = page.render(renderCtx);
         entry.task = task;
         P.renderTasks.add(task);
-        await task.promise;
-        P.renderTasks.delete(task);
+        try {await task.promise;} finally {P.renderTasks.delete(task); entry.task=null;}
+        if (P.pages.get(n)!==entry || entry.near===false) return;
         /* نسخ النتيجة إلى الكانفس المعروض */
         canvas.getContext('2d').drawImage(off, 0, 0);
+        off.width=off.height=0;
+        Ink.page(entry.wrap,n);
         entry.rendered = true;
         entry.renderedScale = scale;
 
@@ -231,6 +249,8 @@
         }
       } finally {
         entry.rendering = false;
+        if(entry.near===false)releasePage(entry);
+        else if(entry.retry && P.pages.get(n)===entry) {entry.retry=false;renderPage(n);}
       }
     }
 
@@ -241,6 +261,7 @@
         if (entry.tlTask && entry.tlTask.cancel) { try { entry.tlTask.cancel(); } catch (e) {} }
         entry.textLayer.replaceChildren();
         const content = await page.getTextContent();
+        if (P.pages.get(n)!==entry || entry.near===false)return;
         cachePageText(n, content);
         let task;
         if (typeof P.lib.TextLayer === 'function') {
@@ -312,12 +333,15 @@
     }
 
     function renderAllOverlays() {
-      P.pages.forEach((_e, n) => renderPageOverlays(n));
+      P.pages.forEach((entry,n)=>{if(entry.rendered)renderPageOverlays(n);});
     }
 
     /* ---------- البحث داخل PDF ---------- */
+    let searchNo=0;
     async function search(query) {
+      const call=++searchNo, source=P.pdf;
       P.searchQuery = query;
+      P.searching=false;
       P.searchMatches = [];
       P.searchCurrent = -1;
       if (!query) { renderAllOverlays(); updateSearchUIExternal(); return; }
@@ -325,11 +349,16 @@
       P.searching = true;
       try {
         const q = buildNorm(query).norm;
+        if(!q){renderAllOverlays();updateSearchUIExternal();return;}
         for (let n = 1; n <= P.pageCount && P.searchQuery === query; n++) {
+          if (source!==P.pdf || call!==searchNo || P.searchMatches.length>=600) break;
+          if (n%12===0) await new Promise(resolve=>setTimeout(resolve,0));
+          if (source!==P.pdf || call!==searchNo) return;
           let pageText = P.textCache.get(n);
           if (!pageText) {
             const page = await P.pdf.getPage(n);
             const content = await page.getTextContent();
+            if(source!==P.pdf||call!==searchNo)return;
             cachePageText(n, content);
             pageText = P.textCache.get(n);
           }
@@ -347,14 +376,15 @@
             from = idx + Math.max(1, q.length);
           }
         }
+        if (source!==P.pdf || call!==searchNo)return;
         await computeSearchRects();
-        if (P.searchQuery === query) {
+        if (source===P.pdf && call===searchNo && P.searchQuery === query) {
           if (P.searchMatches.length) focusSearchHit(0);
           else { toast(t('toast.searchNoResults')); updateSearchUIExternal(); }
           renderAllOverlays();
         }
       } finally {
-        P.searching = false;
+        if(call===searchNo) P.searching = false;
       }
     }
 
@@ -443,6 +473,7 @@
       focusSearchHit((P.searchCurrent - 1 + P.searchMatches.length) % P.searchMatches.length);
     }
     function clearSearchUI() {
+      searchNo++;P.searching=false;
       P.searchQuery = '';
       P.searchMatches = [];
       P.searchCurrent = -1;
@@ -494,14 +525,23 @@
     function rebuildForScale() {
       updateZoomUI();
       if (!P.active) return;
+      if (!P.pdf || !P.pages.size) return;
       const keep = P.currentPage;
+      const prior=P.pages.get(keep)?.wrap.getBoundingClientRect();
+      const pct=prior?(innerHeight/2-prior.top)/prior.height:0;
+      const old=P.pdf;
       buildPlaceholders();
       renderAllOverlays();
       updateZoomUI();
       if (P.searchQuery && P.searchMatches.length) {
         computeSearchRects().then(() => renderAllOverlays());
       }
-      requestAnimationFrame(() => gotoPage(keep));
+      requestAnimationFrame(() => {
+        if (old!==P.pdf)return;
+        const r=P.pages.get(keep)?.wrap.getBoundingClientRect();
+        if (r)window.scrollBy(0,r.top+r.height*pct-innerHeight/2);
+        renderPage(keep);
+      });
     }
 
     /* ---------- المصغرات ---------- */
@@ -576,9 +616,11 @@
     }
 
     /* ---------- فتح وإغلاق ---------- */
+    let openSeq=0;
     async function open(doc) {
       if (P.active && P.doc && P.doc.id === doc.id) return;
       closeIfActive(true);
+      const call=++openSeq;
       P.active = true;
       P.doc = doc;
       bodyEl.setAttribute('data-mode', 'pdf');
@@ -599,8 +641,10 @@
 
       try {
         const lib = await ensureLib();
+        if (call!==openSeq)return;
         P.lib = lib;
         const bytes = await getDocBytes(doc);
+        if (call!==openSeq)return;
         const task = lib.getDocument({
           data: new Uint8Array(bytes).slice(),
           cMapUrl: new URL('vendor/pdf3/cmaps/', document.baseURI).href,
@@ -609,13 +653,19 @@
           isEvalSupported: false
         });
         const pdfDoc = await task.promise;
+        if(call!==openSeq){pdfDoc.destroy();return;}
         P.pdf = pdfDoc;
+        Ink.open(pdfDoc);$('pdfTone').hidden=false;
+        labelButton('pdfTone',L('لون الصفحة','Page colour'));
         P.pageCount = pdfDoc.numPages;
 
         const page1 = await pdfDoc.getPage(1);
+        if(call!==openSeq)return;
         const vp1 = page1.getViewport({ scale: 1 });
         P.pageDims = { w: vp1.width, h: vp1.height };
-        cachePageText(1, await page1.getTextContent());
+        const text1=await page1.getTextContent();
+        if(call!==openSeq)return;
+        cachePageText(1,text1);
 
         P.searchQuery = '';
         P.searchMatches = [];
@@ -637,6 +687,7 @@
         setCurrentPage(startPage, false);
         pdfLoading.hidden = true;
         requestAnimationFrame(() => {
+          if(call!==openSeq)return;
           gotoPage(startPage);
           if (savedPct > 0) {
             /* استعادة الموضع الدقيق (نسبة كامل المستند) بعد نزول الصفحة في مكانها —
@@ -654,12 +705,14 @@
         renderRecentsUI();
         /* صورة الغلاف المصغرة للمكتبة */
         makeThumb(1).then((url) => {
-          if (url && P.doc) recordThumb(P.doc.id, { cover: url, lastPage: P.currentPage, pages: P.pageCount });
+          if (call===openSeq && url && P.doc) recordThumb(P.doc.id, { cover: url, lastPage: P.currentPage, pages: P.pageCount });
         });
         if (state.desktop && doc.path) Bridge.noteOpen(doc.path);
         toast(t('toast.pdfOpened'));
         if (bodyEl.classList.contains('thumbs-open')) buildThumbs();
       } catch (err) {
+        if(call!==openSeq)return;
+        Ink.close(); $('pdfTone').hidden=true;
         pdfLoading.hidden = true;
         const errStr = String((err && err.message) || err);
         pdfPagesEl.innerHTML = '<div class="pdf-error">' + escapeHtml(t('toast.pdfFail', { e: errStr })) + '</div>';
@@ -675,8 +728,11 @@
 
     function closeIfActive(silent) {
       if (!P.active) return;
+      openSeq++;searchNo++;
+      Ink.close();$('pdfTone').hidden=true;
       savePosition();
       flushLastThumb();
+      if(P.doc?.path && !FS.virtual) delete P.doc.bytes;
       cancelAllRenders();
       if (P.pageObserver) { P.pageObserver.disconnect(); P.pageObserver = null; }
       if (P.curObserver) { P.curObserver.disconnect(); P.curObserver = null; }
@@ -727,6 +783,7 @@
       off.height = Math.round(vp.height);
       const task = page.render({ canvasContext: off.getContext('2d', { alpha: false }), viewport: vp });
       await task.promise;
+      if(scale===2)Ink.burn(off,n);
       return off;
     }
 
@@ -755,8 +812,9 @@
       lastThumbTimer = setTimeout(async () => {
         lastThumbTimer = null;
         if (!P.active || !P.doc) return;
+        const prior=P.doc;
         const url = await makeThumb(P.currentPage);
-        if (url) recordThumb(P.doc.id, { last: url, lastPage: P.currentPage, pages: P.pageCount });
+        if (url && P.doc===prior) recordThumb(P.doc.id, { last: url, lastPage: P.currentPage, pages: P.pageCount });
       }, 3000);
     }
 

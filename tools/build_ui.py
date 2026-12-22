@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """
 تجميع واجهة Quiet Reader من الأجزاء + نسخ مكتبات PDF المحلية.
-الاستخدام:  python3 scripts/build_ui.py
+الاستخدام:  python3 tools/build_ui.py
 """
 import os
 import shutil
@@ -40,7 +40,12 @@ JS_PARTS = [
     "p05-core-b.js",
     "p06-core-c.js",
     "p07-wiring.js",
+    "p08-ink.js",
     "p08-pdf.js",
+    "p08b-workspace.js",
+    "p08c-editor.js",
+    "p08d-words.js",
+    "p08e-tree.js",
     "p09-init.js",
 ]
 
@@ -51,10 +56,13 @@ def read(path):
 
 
 def main():
+    if not os.path.isfile(os.path.join(UI, "vendor", "markdown", "engine.js")):
+        raise SystemExit("Build tools/markdown with npm ci and npm run build first")
     html_parts = [read(os.path.join(SRC, p)) for p in PARTS]
     js = "\n".join(read(os.path.join(SRC, p)) for p in JS_PARTS)
 
     doc = "\n".join(html_parts)
+    doc = doc.replace("</style>", read(os.path.join(SRC, "quiet.css")) + "\n</style>")
     doc = doc.replace(
         "<!--JS:VENDOR-->",
         '<script src="vendor/pdf-lib.min.js"></script>',
